@@ -1,0 +1,1177 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>식물 온실 연구소</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #12301f; font-family: 'Jua', sans-serif; color: #fff; }
+  #wrap { display: grid; grid-template-columns: 720px 560px; gap: 16px; padding: 16px; justify-content: center; }
+  canvas { display: block; background: #000; border-radius: 16px; border: 4px solid #0a1d12; width: 720px; height: 720px; }
+  .card { background: #1d4a31; border-radius: 16px; padding: 14px 16px; border: 4px solid #0a1d12; }
+  h1 { margin: 0; font-size: 30px; color: #ffe08a; }
+  .sub { color: #b9dcc4; margin: 2px 0 8px; font-size: 15px; }
+  .label { font-size: 16px; margin: 10px 0 6px; color: #dff3e5; }
+  .label small { color: #9cc6aa; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .grid.g4 { grid-template-columns: repeat(4, 1fr); }
+  .grid.g6 { grid-template-columns: repeat(6, 1fr); }
+  .opt { background: #2c6844; border: 3px solid #0a1d12; border-radius: 10px; color: #fff; padding: 5px 7px; font: inherit; font-size: 14px; cursor: pointer; text-align: left; line-height: 1.2; }
+  .opt small { display: block; font-size: 11px; color: #b9dcc4; }
+  .opt.on { background: #ffe08a; color: #222; }
+  .opt.on small { color: #6b5200; }
+  .opt.diff { outline: 2px dashed #ff9e7a; outline-offset: -5px; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .num { background: #0f2a1a; border-radius: 10px; padding: 5px 10px; font-size: 18px; min-width: 64px; text-align: center; }
+  .pm { width: 34px; height: 32px; font: inherit; font-size: 18px; border-radius: 10px; border: 3px solid #0a1d12; background: #2c6844; color: #fff; cursor: pointer; }
+  input[type=range] { width: 100%; accent-color: #ffe08a; }
+  .tabs { display: flex; gap: 5px; }
+  .tab { flex: 1; border: 3px solid #0a1d12; border-radius: 10px 10px 0 0; color: #fff; padding: 6px; font: inherit; font-size: 16px; cursor: pointer; opacity: .65; }
+  .tab.on { opacity: 1; box-shadow: inset 0 -4px 0 #ffe08a; }
+  .tab.off { text-decoration: line-through; }
+  .potbox { background: #24583a; border-radius: 0 0 12px 12px; padding: 2px 10px 10px; border: 3px solid #0a1d12; border-top: none; }
+  .warn { color: #ffb38f; font-size: 14px; min-height: 18px; margin-top: 8px; line-height: 1.4; }
+  .ok { color: #9ff0b8; }
+  #go { flex: 1; font: inherit; font-size: 24px; padding: 9px; border-radius: 14px; border: 4px solid #0a1d12; background: #ef6f4f; color: #fff; cursor: pointer; }
+  #go:disabled { background: #50665a; cursor: default; }
+  .small { font: inherit; font-size: 15px; padding: 8px 10px; border-radius: 12px; border: 3px solid #0a1d12; background: #2c6844; color: #fff; cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 5px 5px; text-align: left; border-bottom: 1px solid #2c6844; vertical-align: top; }
+  th { color: #b9dcc4; font-weight: normal; }
+  tr.best td { color: #ffe08a; }
+  tr.sep td { border-bottom: 2px solid #ffe08a55; }
+  #logCard { margin-top: 16px; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; border: 2px solid #0a1d12; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div>
+    <canvas id="cv" width="720" height="720"></canvas>
+    <div class="card" style="margin-top:16px">
+      <div class="row"><div class="label" style="margin:0;flex:1">📈 날짜별 그래프</div><div class="row" id="graphTabs"></div></div>
+      <canvas id="gr" width="720" height="240" style="width:100%;height:auto;border:none;border-radius:10px;margin-top:8px"></canvas>
+    </div>
+    <!--BELOW-->
+    <div class="card" id="logCard">
+      <div class="label" style="margin-top:0">📋 실험 기록판</div>
+      <table><thead><tr><th>실험</th><th>화분</th><th>조건</th><th>키</th><th>본잎</th><th>열매</th><th>거둔 것</th><th>상태</th><th>전기·연료비</th></tr></thead><tbody id="log"><tr><td colspan="9" style="color:#9cc6aa">아직 키운 화분이 없어요</td></tr></tbody></table>
+    </div>
+  </div>
+  <div class="card" id="panel">
+    <h1>🌱 식물 온실 연구소</h1>
+    <div class="sub">조건을 한 가지씩 바꿔 화분 4개를 나란히 키워 보고, 무엇이 달라지는지 잰다 · 실험실 또는 서울 날씨 온실</div>
+    <div class="label">작물 고르기 <small>— 화분 4개에 같은 작물을 심어요</small></div>
+    <div class="grid" id="cropOpts"></div>
+    <div class="label">키우는 곳</div>
+    <div class="grid" id="placeOpts" style="grid-template-columns:1fr 1fr"></div>
+    <div class="label">화분 고르기 <small>— 끄면 그 화분은 비워 둬요</small></div>
+    <div class="tabs" id="potTabs"></div>
+    <div class="potbox" id="potBox"></div>
+    <div class="warn" id="warn"></div>
+    <div class="label">🤔 키우기 전에 맞혀 보기 — <span id="guessQ"></span></div>
+    <div class="grid g4" id="guessOpts"></div>
+    <div class="label">키우는 날 수</div>
+    <div class="grid g4" id="daysOpts"></div>
+    <div class="row" style="margin-top:10px">
+      <button id="go">▶ 키우기 시작</button>
+      <button class="small" id="speed">빠르기 ×1</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <span style="font-size:14px;color:#b9dcc4">날짜</span>
+      <input type="range" id="scrub" min="0" max="0" value="0" style="flex:1" disabled>
+    </div>
+    <!--EXTRA-->
+  </div>
+</div>
+<script>
+// ===== ① 자료: 작물 · 흙 · 빛 · 비료 · 화분 =====
+// est: 공개 자료로 확인하지 못해 어림한 값
+const CROPS = {
+  bean: {
+    kind: 'bean', name: '강낭콩', sci: 'Phaseolus vulgaris · 덩굴 없는 종', emoji: '🫘',
+    tBase: 10, tCap: 30,             // 쌓인 온도 기준 · 이 위로는 빨라지지 않음
+    tPhoto: [8, 20, 28, 42],         // 광합성: 최저 · 알맞음 시작 · 알맞음 끝 · 최고 (est)
+    germMinT: 12, germGDD: 70,       // 싹 트는 최저 온도 · 싹까지 쌓인 온도
+    phyllo: 55,                      // 본잎 하나 나오는 데 쌓인 온도 (est)
+    maxNodes: 7,                     // 덩굴 없는 강낭콩은 본잎 6~8장에서 멈추고 꽃이 핀다
+    flowerGDD: 480, matureGDD: 1150, // 꽃 · 마른 콩 (1100~1300, 기준 10°C)
+    seedDry: 0.45, cotyArea: 14, sla: 300, kStem: 2, hypocotyl: 7, maxHeight: 45,
+    dliSat: 22, lcp: 2.2, rue: 0.95, space: 0.12, nFix: true, dryDeathDays: 4,
+    heatDrop: [32, 27], coldSet: 0, coldNight: 10, frost: 0,
+    perNode: 3, fruitDry: 1.6, fillGDD: 330, seedsPerPod: 5,
+  },
+  tomato: {
+    kind: 'tomato', name: '방울토마토', sci: 'Solanum lycopersicum · 계속 자라는 종', emoji: '🍅',
+    tBase: 10, tCap: 30, tPhoto: [10, 20, 28, 40],
+    germMinT: 13, germGDD: 75, phyllo: 58, maxNodes: 45,
+    firstTruss: 9, trussEvery: 3, perTruss: 12, // 잎 9장 뒤 첫 꽃송이, 그 뒤 잎 3장마다 (est)
+    flowerGDD: 0, matureGDD: 0,
+    seedDry: 0.003, cotyArea: 1.5, sla: 230, slaYoung: 0.9, kStem: 60, fruitPerMass: 1.0, hypocotyl: 4, maxHeight: 220,
+    dliSat: 30, lcp: 2.5, rue: 0.95, space: 0.25, nFix: false, dryDeathDays: 5,
+    heatDrop: [32, 24], coldSet: 13, coldNight: 10, frost: 0, // 낮 32°C · 밤 24°C 넘거나 밤 13°C 아래면 잘 안 맺힌다
+    fruitDry: 1.1, fillGDD: 550, dmc: 0.07,                  // 열매 마른 무게 · 익는 데 쌓인 온도 · 열매 속 마른 비율
+  },
+  sunflower: {
+    kind: 'sunflower', name: '해바라기', sci: 'Helianthus annuus · 꽃이 하나인 종', emoji: '🌻',
+    tBase: 6.7, tCap: 32, tPhoto: [5, 22, 32, 42],
+    germMinT: 8, germGDD: 97, phyllo: 21, maxNodes: 24,
+    budGDD: 569, flowerGDD: 883, matureGDD: 1276,           // NDSU: 싹 97 · 봉오리 569 · 꽃 883 · 다 익음 1276
+    seedDry: 0.06, cotyArea: 6, sla: 220, kStem: 25, hypocotyl: 6, maxHeight: 260,
+    dliSat: 38, lcp: 2.5, rue: 1.0, space: 0.3, nFix: false, dryDeathDays: 6,
+    heatDrop: [38, 30], coldSet: 0, coldNight: 5, frost: -2,
+    kernel: 0.065,                                           // 씨 한 알 마른 무게 (est)
+  },
+};
+const POLLEN = {
+  none:  { name: '그대로 두기', note: '온실 안은 바람 · 벌이 없다', p: 0.35 },
+  shake: { name: '손으로 흔들기', note: '날마다 꽃대를 톡톡', p: 0.75 },
+  bee:   { name: '뒤영벌 넣기', note: '진짜 온실처럼', p: 0.92 },
+};   // 맺히는 비율 (est)
+const SOILS = {
+  sand:  { name: '모래',        awc: 0.07, drain: 0.95, n0: 0.03, leach: 0.55, root: 1.0,  note: '물이 금방 빠진다' },
+  loam:  { name: '밭흙',        awc: 0.18, drain: 0.60, n0: 0.18, leach: 0.25, root: 1.0,  note: '알맞게 머금는다' },
+  clay:  { name: '진흙',        awc: 0.20, drain: 0.12, n0: 0.22, leach: 0.10, root: 0.75, note: '물이 오래 고인다' },
+  mix:   { name: '배양토',      awc: 0.30, drain: 0.85, n0: 0.30, leach: 0.30, root: 1.1,  note: '가볍고 양분이 들어 있다' },
+};
+// 하루 빛의 양(DLI, mol/m²/일). 실내 창가 5~15, 온실 20~30, 한여름 바깥 40 이상
+const LIGHTS = [
+  { key: 'dark',   name: '어두운 방',     dli: 1.5 },
+  { key: 'room',   name: '거실 안쪽',     dli: 4 },
+  { key: 'north',  name: '북쪽 창가',     dli: 7 },
+  { key: 'south',  name: '남쪽 창가',     dli: 14 },
+  { key: 'house',  name: '유리 온실',     dli: 25 },
+  { key: 'led',    name: '식물 LED 가득', dli: 32 },
+  { key: 'sun',    name: '한여름 마당',   dli: 40 },
+];
+const FERTS = [
+  { key: 0, name: '안 줌',   n: 0 },
+  { key: 1, name: '조금',    n: 0.03 },
+  { key: 2, name: '알맞게',  n: 0.08 },
+  { key: 3, name: '아주 많이', n: 0.35 },
+];   // 1주일에 흙 1L당 질소 g (est)
+const POTS = [
+  { key: 1, name: '작은 화분', liters: 1,  area: 0.035 },
+  { key: 3, name: '보통 화분', liters: 3,  area: 0.07 },
+  { key: 10, name: '큰 화분',  liters: 10, area: 0.16 },
+];
+
+// 서울 평년 날씨 (1991~2020 근사: 1월 최고 2.1 · 최저 -5.5, 8월 최고 30.0). 햇빛 · 비 오는 날 비율은 어림값 (est)
+const SEOUL = {
+  tMax: [2.1, 5.2, 11.0, 17.8, 23.4, 27.6, 29.4, 30.0, 26.2, 19.9, 11.9, 4.0],
+  tMin: [-5.5, -3.3, 1.8, 7.6, 13.1, 18.4, 22.2, 22.6, 17.6, 10.5, 3.4, -3.3],
+  sunMJ: [7.4, 10.3, 13.6, 16.6, 18.3, 17.3, 14.4, 14.9, 13.4, 11.2, 7.8, 6.5],   // 하루 햇빛 에너지 (MJ/m²)
+  rain: [0.15, 0.15, 0.22, 0.25, 0.27, 0.33, 0.55, 0.45, 0.3, 0.2, 0.25, 0.2],     // 7월은 장마
+};
+const DEVICES = {
+  heat:  [{ key: 0, name: '끔' }, { key: 10, name: '밤 10°C 유지' }, { key: 15, name: '밤 15°C 유지' }],
+  vent:  [{ key: 99, name: '닫아 둠' }, { key: 28, name: '28°C 넘으면 열기' }, { key: 24, name: '24°C 넘으면 열기' }],
+  shade: [{ key: 0, name: '없음' }, { key: 0.3, name: '30% 가림' }, { key: 0.5, name: '50% 가림' }],
+  led:   [{ key: 0, name: '끔' }, { key: 4, name: '4시간 더' }, { key: 8, name: '8시간 더' }],
+  co2:   [{ key: 420, name: '바깥 공기 420' }, { key: 800, name: '800ppm' }, { key: 1000, name: '1000ppm' }],
+};
+const MONTHS = ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'];
+const WON_PER_KWH = 120;                                   // 전기 · 난방 1kWh 값 (est)
+
+// ===== ③ 계산 도우미 (부작용 없음) =====
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function tempFactor(t, [tmin, o1, o2, tmax]) {
+  if (t <= tmin || t >= tmax) return 0;
+  if (t < o1) return (t - tmin) / (o1 - tmin);
+  if (t <= o2) return 1;
+  return (tmax - t) / (tmax - o2);
+}
+function meanTemp(env) { return (env.tDay * env.hours + env.tNight * (24 - env.hours)) / 24; }
+function dliOf(env) { return LIGHTS.find(l => l.key === env.light).dli; }
+
+// 그날의 환경: 실험실은 늘 같고, 온실은 서울 날씨 + 장치로 정해진다 (순수)
+function outsideWeather(month, dayOfYear, seed) {
+  const m = month - 1, f = (dayOfYear % 30) / 30, n = (m + 1) % 12;
+  const lerp = (arr) => arr[m] + (arr[n] - arr[m]) * f;               // 달 사이를 부드럽게
+  const rainy = hash(dayOfYear, seed) < lerp(SEOUL.rain);
+  const cloudy = !rainy && hash(dayOfYear + 400, seed) < 0.3;
+  const swing = (hash(dayOfYear + 800, seed) - 0.5) * 6;              // 날마다 ±3°C
+  const sky = rainy ? 0.35 : cloudy ? 0.65 : 1.15;
+  const doy = Math.round(m * 30.4 + f * 30);
+  return {
+    tMax: lerp(SEOUL.tMax) + swing - (rainy ? 2.5 : 0), tMin: lerp(SEOUL.tMin) + swing * 0.7,
+    dli: lerp(SEOUL.sunMJ) * 2.0 * sky,                                  // 햇빛 1MJ ≈ 광합성에 쓰는 빛 2mol
+    hours: 12.2 + 2.4 * Math.sin(2 * Math.PI * (doy - 80) / 365),        // 서울 낮 길이 9.6~14.7시간
+    icon: rainy ? '🌧' : cloudy ? '☁' : '☀',
+  };
+}
+function dayEnv(env, day) {
+  if (env.place !== 'house') return { tDay: env.tDay, tNight: env.tNight, dli: dliOf(env) * (env.hours / 14), hours: env.hours, co2: 420, humid: 0, cost: 0 };
+  const startDoy = (env.month - 1) * 30.4, doy = startDoy + day;
+  const month = Math.floor((doy % 365) / 30.4) + 1;
+  const out = outsideWeather(month, Math.floor(doy), 7);
+  const inDli = out.dli * 0.65 * (1 - env.shade);                     // 유리를 지나며 35% 줄고, 차광막이 더 가린다
+  const gain = out.dli * 0.55 * (1 - env.shade);                      // 닫힌 온실은 해가 나면 뜨거워진다 (est)
+  let tDay = out.tMax + gain, vented = false;
+  if (tDay > env.vent) { vented = true; tDay = Math.max(env.vent, out.tMax + gain * 0.2); }
+  let tNight = out.tMin + 2, heatKwh = 0;
+  if (env.heat && tNight < env.heat) { heatKwh += (env.heat - tNight) * 0.006 * (24 - out.hours); tNight = env.heat; } // 화분 하나 자리 (est)
+  if (env.heat && tDay < env.heat + 3) { heatKwh += (env.heat + 3 - tDay) * 0.006 * out.hours; tDay = env.heat + 3; }    // 낮에도 춥지 않게
+  const ledDli = env.led * 3600 * 250 / 1e6;                         // 250µmol 조명을 더 켠 만큼
+  const ledKwh = env.led * 0.05;
+  const co2 = vented ? 420 + (env.co2 - 420) * 0.3 : env.co2;         // 창을 열면 넣은 이산화탄소가 빠져나간다
+  const co2Kwh = (env.co2 - 420) / 580 * 0.08 * (vented ? 2.5 : 1);
+  return {
+    tDay: Math.round(tDay * 10) / 10, tNight: Math.round(tNight * 10) / 10, dli: inDli + ledDli, hours: Math.min(18, out.hours + env.led * 0.5),
+    co2, humid: vented ? 0 : 1, cost: Math.round((heatKwh + ledKwh + co2Kwh) * WON_PER_KWH),
+    out, vented, heatOn: heatKwh > 0, month,
+  };
+}
+
+function newPlant(crop, env) {
+  const pot = POTS.find(p => p.key === env.pot), soil = SOILS[env.soil];
+  const cap = pot.liters * soil.awc * 1000;
+  return {
+    day: 0, gdd: 0, stage: 'seed', alive: true, cause: '',
+    water: cap * 0.8, waterCap: cap, excessCap: pot.liters * 120, excess: 0,
+    soilN: pot.liters * soil.n0, salt: 0,
+    seed: crop.seedDry, leaf: 0, stem: 0, root: 0, fruitDry: 0,
+    leafArea: 0, height: 0, nodes: 0, leavesLost: 0, cotyledons: 0,
+    coldDays: 0, dryDays: 0, rot: 0, wet: 0, chill: 0, scorch: 0,
+    flowers: 0, dropped: 0, fruits: [], harvested: 0,
+    hungry: 0, rotSaid: false, fW: 1, fN: 1, fT: 1, fRoot: 1, etiol: 1, events: [],
+  };
+}
+
+// 하루 계산: 어제 상태 + 환경 → 오늘 상태 (새 객체)
+function stepDay(prev, crop, envIn) {
+  const s = JSON.parse(JSON.stringify(prev));
+  s.day += 1; s.events = [];
+  if (!s.alive) return s;
+  const E = dayEnv(envIn, s.day), env = { ...envIn, ...E };
+  s.today = { tDay: E.tDay, tNight: E.tNight, dli: Math.round(E.dli * 10) / 10, co2: Math.round(E.co2), out: E.out || null, vented: !!E.vented, heatOn: !!E.heatOn };
+  s.cost = (s.cost || 0) + E.cost;
+  const soil = SOILS[env.soil], pot = POTS.find(p => p.key === env.pot);
+  const tMean = meanTemp(env), dli = env.dli;
+  const kill = (cause) => { s.alive = false; s.cause = cause; s.events.push('💀 ' + cause); };
+
+  // 서리
+  if (env.tNight <= crop.frost && s.stage !== 'seed') { kill('서리를 맞아 얼었다'); return s; }
+
+  // --- 물 ---
+  if (env.waterEvery > 0 && s.day % env.waterEvery === 0) {
+    let w = env.waterMl;
+    const room = s.waterCap - s.water; const into = Math.min(room, w); s.water += into; w -= into;
+    s.excess += Math.min(s.excessCap - s.excess, w);                  // 남는 물은 흙 틈에 고이고, 넘치면 화분 밑으로 빠진다
+    s.soilN *= 1 - soil.leach * Math.min(1, (env.waterMl - into) / Math.max(1, s.waterCap)) * 0.5; // 빠지는 물이 양분을 씻어 간다
+  }
+  s.excess *= 1 - soil.drain;                                          // 흙마다 빠지는 빠르기가 다르다
+  const waterlogged = s.excess > s.excessCap * 0.4;                    // 하루가 지나도 물이 고여 있다
+  // 증발 + 잎으로 나가는 물
+  const vpd = clamp(0.5 + 0.045 * (env.tDay - 12), 0.3, 1.8);
+  const evap = 18 * Math.pow(pot.liters, 0.6) * vpd * (s.water / s.waterCap);
+  const transp = (s.leafArea / 1e4) * dli * 30 * vpd * s.fRoot;
+  s.water = Math.max(0, s.water - evap - transp);
+  s.fW = clamp(s.water / (0.45 * s.waterCap), 0, 1);
+
+  // --- 비료 ---
+  const fert = FERTS.find(f => f.key === env.fert);
+  if (fert.n > 0 && s.day % 7 === 0) s.soilN += fert.n * pot.liters;
+  s.salt = s.soilN / pot.liters;                                       // 흙 1L당 질소 g
+  if (s.salt > 0.9) { s.scorch += 1; if (s.scorch === 3) s.events.push('🧂 비료가 너무 진해 잎 끝이 탄다'); }
+  else s.scorch = Math.max(0, s.scorch - 0.5);
+
+  // --- 뿌리 썩음 (물이 고이고 따뜻하면) ---
+  if (waterlogged) { s.wet += 1; if (tMean > 12) s.rot += soil === SOILS.clay ? 1.3 : 0.8; }
+  else { s.wet = 0; s.rot = Math.max(0, s.rot - 0.4); }
+  if (s.rot > 6 && !s.rotSaid) { s.rotSaid = true; s.events.push('🟤 물이 계속 고여 뿌리가 썩기 시작'); }
+  s.fRoot = clamp(1 - Math.max(0, s.rot - 4) / 10, 0, 1) * soil.root;
+  // 화분이 좁으면 뿌리가 꽉 찬다
+  const rootRoom = pot.liters * 6;                                      // 흙 1L에 뿌리 6g까지 (est)
+  s.fRoot *= clamp(1.25 - s.root / rootRoom, 0.35, 1);
+
+  // --- 잿빛곰팡이병: 창을 닫아 습하고, 밤이 서늘하고, 잎이 무성하면 ---
+  if (env.humid && env.tNight >= 12 && env.tNight <= 24 && s.leafArea > 1500) { s.mold = (s.mold || 0) + 1; if (s.mold === 5) s.events.push('🍄 습해서 잿빛곰팡이병이 번진다'); }
+  else s.mold = Math.max(0, (s.mold || 0) - 1);
+  if (s.mold > 4) { s.leafArea *= 0.97; s.leaf *= 0.97; for (const f of s.fruits) if (!f.ber && hash(s.day, f.age) < 0.03) f.moldy = true; }
+
+  // --- 싹 트기 ---
+  const gddToday = Math.max(0, Math.min(tMean, crop.tCap) - crop.tBase);
+  if (s.stage === 'seed') {
+    if (waterlogged && s.wet > 6 || s.rot > 8) { kill('물에 잠겨 씨앗이 썩었다'); return s; }
+    if (s.water < s.waterCap * 0.15) { s.events.push(''); return s; }  // 흙이 말라 기다린다
+    if (tMean < crop.germMinT) { s.coldDays += 1; if (s.coldDays > 18) kill('너무 추워 씨앗이 싹트지 못하고 썩었다'); return s; }
+    s.gdd += gddToday;
+    if (s.gdd >= crop.germGDD) {
+      s.stage = 'veg'; s.cotyledons = 2; s.leafArea = crop.cotyArea; s.leaf = crop.cotyArea / crop.sla;
+      s.stem = crop.seedDry * 0.2; s.root = crop.seedDry * 0.3; s.height = crop.hypocotyl;
+      s.events.push('🌱 싹이 텄다');
+    }
+    return s;
+  }
+  s.gdd += gddToday;
+
+  // --- 온도 피해 ---
+  if (env.tNight < crop.coldNight) { s.chill += 1; } else s.chill = Math.max(0, s.chill - 1);
+  s.fT = tempFactor(env.tDay, crop.tPhoto) * (s.chill > 3 ? 0.6 : 1);
+
+  // --- 질소 ---
+  const nNeedRatio = crop.nFix && s.day > 25 ? 0.35 : 1;               // 강낭콩 뿌리혹이 공기 속 질소를 잡는다
+  s.fN = clamp((s.soilN / pot.liters) / (0.05 * nNeedRatio) * 0.5 + (nNeedRatio < 1 ? 0.5 : 0), 0.15, 1); // 흙 1L에 질소 0.05g 이상이면 넉넉 (est)
+
+  // --- 광합성 → 자라기 ---
+  const ground = Math.max(pot.area, crop.space);                      // 잎이 화분 밖으로도 퍼진다
+  const lai = (s.leafArea / 1e4) / ground;
+  const intercept = 1 - Math.exp(-0.8 * lai);
+  const dliEff = crop.dliSat * (1 - Math.exp(-Math.max(0, dli - crop.lcp) / crop.dliSat)); // 빛이 너무 약하면(보상점 아래) 버는 게 없다
+  const stress = s.fT * Math.min(s.fW, 0.45 + 0.55 * s.fN) * s.fRoot * (s.scorch > 2 ? 0.6 : 1);
+  const fCO2 = 1 + 0.3 * clamp((env.co2 - 420) / 580, 0, 1);
+  const gross = crop.rue * dliEff * ground * intercept * stress * fCO2 * (s.mold > 4 ? 0.85 : 1);
+  const biomass = s.leaf + s.stem + s.root + s.fruitDry;
+  const resp = 0.009 * (s.leaf + s.stem + s.root) * Math.pow(2, (Math.min(tMean, 32) - 20) / 10);
+  let net = gross - resp;
+  if (net > 0) s.soilN = Math.max(0, s.soilN - net * 0.03 * nNeedRatio); // 자란 만큼 질소를 꺼내 쓴다 (마른 무게의 3%)
+  if (s.seed > 0) { const use = Math.min(s.seed, crop.seedDry * 0.12); s.seed -= use; net += use * 0.7; }
+
+  // 웃자람: 빛이 모자라면 줄기가 길고 가늘어진다. 낮밤 온도 차가 크면 더 길어진다
+  s.etiol = 1 + 1.1 * clamp((12 - dli) / 10, 0, 1);
+  const dif = clamp(1 + 0.025 * (env.tDay - env.tNight), 0.8, 1.4);
+
+  // 꽃 · 열매: 열매가 끌어가는 양만큼 먼저 나눠 준다
+  const flowering = s.stage !== 'veg' && s.stage !== 'bud';
+  let fruitDemand = 0;
+  for (const f of s.fruits) if (f.fill < 1) fruitDemand += f.cap / (f.fillGDD / Math.max(1, gddToday));
+  let toFruit = net > 0 ? Math.min(fruitDemand * stress, net * 0.8) : 0;
+  const veg = net - toFruit;
+
+  if (veg >= 0) {
+    const share = flowering ? [0.45, 0.35, 0.2] : [0.55, 0.25, 0.2];
+    s.leaf += veg * share[0]; s.stem += veg * share[1]; s.root += veg * share[2];
+    const sla = crop.sla * (1 + 0.7 * clamp((14 - dli) / 12, 0, 1)) * (1 + (crop.slaYoung || 0) * Math.exp(-biomass / 6)); // 어린 잎은 얇고 넓다
+    s.leafArea += veg * share[0] * sla;
+  } else {                                                             // 버는 것보다 쓰는 게 많으면 잎이 진다
+    const loss = Math.min(s.leaf * 0.5, -veg);
+    s.leafArea *= s.leaf > 0 ? (1 - loss / s.leaf) : 1; s.leaf -= loss;
+  }
+  s.hungry = net < 0 && s.seed <= 0 ? s.hungry + 1 : 0;               // 굶는 날이 이어지면 잎이 하나씩 진다
+  if (s.hungry > 6) { s.leafArea *= 0.88; s.leaf *= 0.88; if (s.hungry === 7) s.events.push(dli < 6 ? '🍂 빛이 모자라 잎이 노래진다' : s.fT < 0.5 ? '🍂 너무 덥거나 추워 잎이 진다' : '🍂 힘이 빠져 잎이 진다'); }
+  // 물이 바닥나면 시들고, 오래가면 죽는다
+  if (s.water < s.waterCap * 0.03) {
+    s.dryDays += 1; s.leafArea *= 0.85; s.leaf *= 0.85;
+    if (s.dryDays === 2) s.events.push('🥀 물이 말라 시든다');
+    if (s.dryDays >= crop.dryDeathDays) { kill('물이 말라 죽었다'); return s; }
+  } else s.dryDays = 0;
+  if (s.rot > 14) { kill('뿌리가 썩어 죽었다'); return s; }
+  if (s.leafArea < 2 && s.seed <= 0 && s.stage !== 'mature') { kill(dli < 4 ? '빛이 모자라 굶어 죽었다' : '잎이 다 져서 죽었다'); return s; }
+
+  // 마디(본잎)와 키
+  const targetNodes = Math.min(crop.maxNodes, Math.floor((s.gdd - crop.germGDD) / crop.phyllo));
+  while (s.nodes < targetNodes && s.hungry < 3) {
+    s.nodes += 1;
+    s.events.push(s.nodes === 1 ? '🌿 첫 본잎' : '');
+  }
+  // 키: 줄기가 무거워질수록 자란다. 빛이 모자라면 같은 줄기로 더 길게(웃자람)
+  const hyp = crop.hypocotyl * Math.min(s.etiol * s.etiol, 3.5);
+  const target = hyp + crop.maxHeight * (1 - Math.exp(-s.stem / crop.kStem)) * Math.pow(s.etiol, 1.3) * dif;
+  if (s.stage !== 'mature') s.height = Math.max(s.height, Math.min(target, crop.maxHeight * 1.6));
+  if (s.cotyledons && s.nodes >= 4) { s.cotyledons = 0; s.events.push('떡잎이 떨어졌다'); }
+
+  s.vigorNow = clamp(dliEff / 16 * stress, 0, 1.2);                     // 오늘 얼마나 힘차게 자라나
+  REPRO[crop.kind](s, crop, env, gddToday, stress);
+  if (toFruit > 0 && fruitDemand > 0) {
+    for (const f of s.fruits) if (f.fill < 1) {
+      f.dry += toFruit * (f.cap / (f.fillGDD / Math.max(1, gddToday))) / fruitDemand; f.fill = Math.min(1, f.dry / f.cap);
+    }
+  }
+  s.fruitDry = s.fruits.reduce((a, f) => a + f.dry, 0);
+  for (const f of s.fruits) f.age += gddToday;
+  if (s.stage === 'mature') { s.leafArea *= 0.95; }
+
+  s.peakLA = Math.max(s.peakLA || 0, s.leafArea);                    // 가장 넓었던 잎 넓이 (진 잎 세기)
+  return s;
+}
+
+// 같은 날 같은 꽃이면 늘 같은 결과 (난수 대신)
+const hash = (a, b) => { const x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return x - Math.floor(x); };
+function setOk(s, crop, env, idx, stress, pollen) {
+  const hot = env.tDay > crop.heatDrop[0] || env.tNight > crop.heatDrop[1];
+  const cold = env.tNight < crop.coldSet;
+  if (hot) { if (!s.hotSaid) { s.hotSaid = true; s.events.push('🔥 너무 더워 꽃이 떨어진다'); } return false; }
+  if (cold) { if (!s.coldSaid) { s.coldSaid = true; s.events.push('🥶 밤이 추워 꽃가루가 약하다'); } return false; }
+  return s.fW > 0.45 && hash(idx, s.day) < pollen * clamp(0.3 + stress * 0.75, 0, 1);
+}
+const REPRO = {
+  bean(s, crop, env, gddToday, stress) {
+    if (s.gdd >= crop.flowerGDD && s.stage === 'veg') { s.stage = 'flower'; s.events.push('🌸 꽃이 피었다'); }
+    if (s.stage === 'flower' || s.stage === 'fruit') {
+      const total = Math.round(s.nodes * crop.perNode * clamp(0.4 + 0.6 * stress, 0.2, 1) * (s.etiol > 1.3 ? 0.5 : 1));
+      if (s.gdd <= crop.flowerGDD + 220 && s.flowers < total) {
+        const open = Math.max(1, Math.round(total * gddToday / 220));
+        for (let i = 0; i < open && s.flowers < total; i++) {
+          s.flowers += 1;                                                // 강낭콩은 제 꽃가루로 맺힌다
+          if (setOk(s, crop, env, s.flowers, stress, 0.95)) s.fruits.push({ age: 0, fill: 0, dry: 0, cap: crop.fruitDry, fillGDD: crop.fillGDD }); else s.dropped += 1;
+        }
+      }
+      if (s.fruits.length && s.stage === 'flower') { s.stage = 'fruit'; s.events.push('🫛 꼬투리가 맺혔다'); }
+    }
+    if (s.gdd >= crop.matureGDD && s.stage !== 'mature') { s.stage = 'mature'; s.events.push(s.fruits.length ? '🟫 콩이 여물었다 — 잎이 누렇게' : '🟫 꼬투리 없이 한살이가 끝났다'); }
+  },
+  tomato(s, crop, env, gddToday, stress) {
+    const pollen = POLLEN[env.pollen || 'none'].p;
+    const trusses = s.nodes >= crop.firstTruss ? 1 + Math.floor((s.nodes - crop.firstTruss) / crop.trussEvery) : 0;
+    while ((s.trusses || 0) < trusses) { s.trusses = (s.trusses || 0) + 1; s.trussAt = s.trussAt || []; s.trussAt.push({ node: crop.firstTruss + (s.trusses - 1) * crop.trussEvery, open: 0, gdd: s.gdd, max: Math.round(crop.perTruss * clamp(0.25 + 0.85 * s.vigorNow, 0.25, 1.15)) /* 잘 자랄수록 꽃송이에 꽃이 많다 */ }); if (s.trusses === 1) { s.stage = 'flower'; s.events.push('🌼 첫 꽃송이가 피었다'); } }
+    for (const t of s.trussAt || []) {                                 // 꽃송이마다 꽃이 아래부터 하나씩 핀다
+      const want = Math.min(t.max, Math.floor((s.gdd - t.gdd) / 9));
+      while (t.open < want) {
+        t.open += 1; s.flowers += 1;
+        const room = (s.leaf + s.stem) * crop.fruitPerMass > s.fruits.filter(f => f.fill < 1).length; // 잎 · 줄기가 버틸 만큼만
+        if (room && setOk(s, crop, env, s.flowers, stress, pollen)) s.fruits.push({ age: 0, fill: 0, dry: 0, cap: crop.fruitDry, fillGDD: crop.fillGDD, truss: s.trussAt.indexOf(t), ber: false });
+        else s.dropped += 1;
+      }
+    }
+    for (const f of s.fruits) {                                        // 어린 열매일 때 물이 모자라면 배꼽썩음병
+      if (!f.ber && f.age < 250 && s.fW < 0.3 && hash(f.truss * 7 + f.age, s.day) < 0.25) { f.ber = true; if (!s.berSaid) { s.berSaid = true; s.events.push('⚫ 물이 들쭉날쭉해 배꼽썩음병'); } }
+    }
+    if (s.fruits.length && s.stage === 'flower') { s.stage = 'fruit'; s.events.push('🟢 열매가 맺혔다'); }
+    if (s.fruits.some(f => f.age >= crop.fillGDD) && s.stage !== 'ripe') { s.stage = 'ripe'; s.events.push('🍅 첫 열매가 빨갛게 익었다'); }
+  },
+  sunflower(s, crop, env, gddToday, stress) {
+    if (s.gdd >= crop.budGDD && s.stage === 'veg') { s.stage = 'bud'; s.headCm = 3; s.events.push('🌰 꽃봉오리가 생겼다'); }
+    if (s.stage === 'bud') {                                           // 봉오리 때 잘 자랄수록 꽃이 커진다
+      s.headCm = Math.min(32, s.headCm + gddToday * 0.095 * clamp(0.2 + stress, 0.2, 1) * clamp((s.stem + s.leaf) / 40, 0.25, 1.2));
+    }
+    if (s.gdd >= crop.flowerGDD && s.stage === 'bud') {
+      s.stage = 'flower'; s.events.push('🌻 꽃이 활짝 피었다');
+      s.florets = Math.round(s.headCm * s.headCm * 3.2);               // 지름 20cm → 대롱꽃 약 1,300개
+    }
+    if (s.stage === 'flower' && s.gdd >= crop.flowerGDD + 80) {        // 대롱꽃이 바깥부터 안쪽으로 다 피고 나면
+      const pollen = POLLEN[env.pollen || 'bee'].p;
+      const hot = env.tDay > crop.heatDrop[0];
+      s.seeds = Math.round(s.florets * pollen * (hot ? 0.4 : 1) * clamp(0.5 + stress * 0.6, 0.3, 1));
+      s.flowers = s.florets; s.dropped = s.florets - s.seeds;
+      s.fruits.push({ age: 0, fill: 0, dry: 0, cap: s.seeds * crop.kernel, fillGDD: crop.matureGDD - crop.flowerGDD - 80 });
+      s.stage = 'fruit'; s.events.push('🐝 씨가 맺히기 시작');
+    }
+    if (s.gdd >= crop.matureGDD && s.stage === 'fruit') { s.stage = 'mature'; s.events.push('🟫 씨가 여물어 고개를 숙였다'); }
+  },
+};
+
+function simulate(crop, env, days) {
+  const out = [newPlant(crop, env)];
+  for (let d = 1; d <= days; d++) out.push(stepDay(out[d - 1], crop, env));
+  return out;
+}
+
+// 겉으로 보이는 결과 (기록판용)
+function summary(s, crop) {
+  const base = { alive: s.alive, cause: s.cause, stage: s.stage, height: Math.round(s.height), leaves: s.nodes, dry: +(s.leaf + s.stem + s.root + s.fruitDry).toFixed(1) };
+  if (crop.kind === 'bean') {
+    const beans = Math.round(s.fruits.reduce((a, f) => a + Math.round(crop.seedsPerPod * Math.min(1, f.fill * 1.1)), 0));
+    return { ...base, pods: s.fruits.filter(f => f.fill > 0.25).length, beans, fruitText: `꼬투리 ${s.fruits.filter(f => f.fill > 0.25).length}`, harvestText: `콩 ${beans}알`, score: beans };
+  }
+  if (crop.kind === 'tomato') {
+    const ripe = s.fruits.filter(f => f.age >= crop.fillGDD && !f.ber && !f.moldy);
+    const grams = Math.round(ripe.reduce((a, f) => a + f.dry / crop.dmc, 0));
+    const ber = s.fruits.filter(f => f.ber).length;
+    return { ...base, pods: s.fruits.length, beans: grams, ripe: ripe.length, ber, fruitText: `열매 ${s.fruits.length}` + (ber ? ` (⚫${ber})` : ''), harvestText: `익은 것 ${ripe.length}개 · ${grams}g`, score: grams };
+  }
+  const seeds = s.fruits.length ? Math.round(s.seeds * Math.min(1, s.fruits[0].fill * 1.05)) : 0;
+  const grams = s.fruits.length ? Math.round(s.fruits[0].dry) : 0;
+  return { ...base, pods: s.headCm ? Math.round(s.headCm) : 0, beans: seeds, fruitText: s.headCm ? `꽃 지름 ${Math.round(s.headCm)}cm` : '-', harvestText: `씨 ${seeds}알 · ${grams}g`, score: seeds };
+}
+
+if (typeof module !== 'undefined') module.exports = { SEOUL, DEVICES, MONTHS, dayEnv, outsideWeather, POLLEN, CROPS, SOILS, LIGHTS, FERTS, POTS, simulate, summary, stepDay, newPlant, meanTemp, dliOf, tempFactor };
+
+// ===== ⑤ 그리기 (강낭콩 · 방울토마토 · 해바라기, 화분 단면의 뿌리와 물, 낮과 밤) =====
+const POT_COLORS = ['#e4572e', '#3f88c5', '#44af69', '#f4b400'];
+const SOIL_COLORS = { sand: '#d9bb7c', loam: '#6e4b2e', clay: '#94553a', mix: '#3a2a1f' };
+const GROUND_Y = 612;
+const potX = i => 120 + i * 168;
+const potSize = liters => liters >= 10 ? { w: 150, h: 132 } : liters >= 3 ? { w: 116, h: 106 } : { w: 84, h: 80 };
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * clamp(t, 0, 1)).toString(16).padStart(2, '0')).join(''); };
+const rnd = seed => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+const STAGES = {
+  bean: { seed: '🌰 흙 속 씨앗', veg: '🌿 잎이 자라는 중', flower: '🌸 꽃이 핌', fruit: '🫛 꼬투리가 참', mature: '🟫 콩이 여묾' },
+  tomato: { seed: '🌰 흙 속 씨앗', veg: '🌿 잎이 자라는 중', flower: '🌼 꽃송이', fruit: '🟢 열매가 큼', ripe: '🍅 익기 시작' },
+  sunflower: { seed: '🌰 흙 속 씨앗', veg: '🌿 잎이 자라는 중', bud: '🌰 꽃봉오리', flower: '🌻 꽃이 핌', fruit: '🐝 씨가 참', mature: '🟫 씨가 여묾' },
+};
+const stageName = (s, crop) => STAGES[crop.kind][s.stage] || s.stage;
+function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+// 낮(0.25~0.8)과 밤: 하늘 색, 해 · 달
+function skyAt(tod) {
+  const sun = Math.sin(Math.PI * clamp((tod - 0.2) / 0.62, 0, 1));
+  return { sun, top: mix('#0e1a3a', '#8fd0f0', sun), bottom: mix('#24365e', '#e6f6ec', sun) };
+}
+function drawBackdrop(ctx, tod) {
+  const sky = skyAt(tod);
+  const g = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+  g.addColorStop(0, sky.top); g.addColorStop(1, sky.bottom);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 720, GROUND_Y);
+  if (sky.sun > 0.02) {
+    const a = clamp((tod - 0.2) / 0.62, 0, 1), sx = 60 + a * 600, sy = 150 - sky.sun * 110;
+    ctx.fillStyle = `rgba(255,226,120,${sky.sun})`; ctx.beginPath(); ctx.arc(sx, sy, 22, 0, 7); ctx.fill();
+  } else {
+    ctx.fillStyle = '#f4f1d0'; ctx.beginPath(); ctx.arc(600, 110, 16, 0, 7); ctx.fill();
+    ctx.fillStyle = sky.top; ctx.beginPath(); ctx.arc(608, 104, 14, 0, 7); ctx.fill();
+  }
+  ctx.strokeStyle = sky.sun > 0.3 ? '#ffffffaa' : '#ffffff33'; ctx.lineWidth = 4;   // 온실 유리 틀
+  ctx.beginPath(); ctx.moveTo(0, 70); ctx.lineTo(360, 20); ctx.lineTo(720, 70); ctx.stroke();
+  for (let x = 0; x <= 720; x += 120) { ctx.beginPath(); ctx.moveTo(x, x <= 360 ? 70 - x / 7.2 : 20 + (x - 360) / 7.2); ctx.lineTo(x, GROUND_Y); ctx.stroke(); }
+  ctx.fillStyle = '#6f7f77'; ctx.fillRect(0, GROUND_Y, 720, 720 - GROUND_Y);
+  ctx.fillStyle = '#56645d'; ctx.fillRect(0, GROUND_Y, 720, 8);
+  return sky;
+}
+
+function drawRuler(ctx, pxPerCm, maxCm, base) {
+  ctx.fillStyle = '#ffffffd0'; ctx.fillRect(4, 86, 36, base - 86);
+  ctx.fillStyle = '#2b3a33'; ctx.font = '12px Jua'; ctx.textAlign = 'right';
+  const step = maxCm > 150 ? 50 : maxCm > 70 ? 20 : 10;
+  for (let c = 0; c <= maxCm; c += step / 2) {
+    const y = base - c * pxPerCm; if (y < 92) break;
+    const big = c % step === 0;
+    ctx.fillRect(big ? 28 : 33, y, big ? 12 : 7, 2); if (big) ctx.fillText(c, 26, y + 4);
+  }
+  ctx.textAlign = 'left'; ctx.fillText('cm', 8, 100);
+}
+
+// 화분 단면: 흙 · 물 · 뿌리가 보인다
+function drawPot(ctx, i, x, env, s) {
+  const { w, h } = potSize(POTS.find(p => p.key === env.pot).liters);
+  const top = GROUND_Y - h, soilTop = top + 12;
+  const L = (y) => x - w / 2 + 8 + (y - top) / h * 12, R = (y) => x + w / 2 - 8 - (y - top) / h * 12;
+  ctx.fillStyle = '#b8603a';                                           // 화분 몸통
+  ctx.beginPath(); ctx.moveTo(x - w / 2, top + 8); ctx.lineTo(x + w / 2, top + 8); ctx.lineTo(x + w / 2 - 14, GROUND_Y); ctx.lineTo(x - w / 2 + 14, GROUND_Y); ctx.closePath(); ctx.fill();
+  // 단면 창
+  ctx.save(); ctx.beginPath(); ctx.moveTo(L(soilTop), soilTop); ctx.lineTo(R(soilTop), soilTop); ctx.lineTo(R(GROUND_Y - 8), GROUND_Y - 8); ctx.lineTo(L(GROUND_Y - 8), GROUND_Y - 8); ctx.closePath(); ctx.clip();
+  const wet = s ? clamp(s.water / s.waterCap, 0, 1) : 0.8;
+  const sc = SOIL_COLORS[env.soil];
+  const g = ctx.createLinearGradient(0, soilTop, 0, GROUND_Y);
+  g.addColorStop(0, mix(sc, '#1b120c', wet * 0.25)); g.addColorStop(1, mix(sc, '#12202e', wet * 0.55));
+  ctx.fillStyle = g; ctx.fillRect(x - w, soilTop, w * 2, h);
+  const r = rnd(7 + i * 31);
+  ctx.fillStyle = mix(sc, '#ffffff', 0.18);                            // 흙 알갱이
+  for (let k = 0; k < w * h / (env.soil === 'sand' ? 30 : 70); k++) ctx.fillRect(x - w / 2 + r() * w, soilTop + r() * h, env.soil === 'sand' ? 2 : 3, 2);
+  if (s && s.excess > s.excessCap * 0.4) {                             // 바닥에 고인 물
+    const lvl = (s.excess / s.excessCap) * h * 0.6;
+    ctx.fillStyle = '#3a7fc0aa'; ctx.fillRect(x - w, GROUND_Y - 8 - lvl, w * 2, lvl);
+  }
+  if (s && s.stage !== 'seed') drawRoots(ctx, x, soilTop, w, h, s, i);
+  if (s && s.stage === 'seed') { ctx.fillStyle = '#efe0c4'; ctx.beginPath(); ctx.ellipse(x, soilTop + 22, 9, 6, 0.3, 0, 7); ctx.fill(); ctx.strokeStyle = '#a3865c'; ctx.lineWidth = 1.5; ctx.stroke(); }
+  ctx.restore();
+  ctx.fillStyle = '#a65332'; ctx.fillRect(x - w / 2 - 5, top + 2, w + 10, 16);  // 화분 테
+  ctx.fillStyle = '#c87048'; ctx.fillRect(x - w / 2 - 5, top + 2, w + 10, 5);
+  // 물 눈금 (흙이 머금은 물)
+  if (s) {
+    const bx = x + w / 2 - 2, by = soilTop + 6, bh = h - 30;
+    ctx.fillStyle = '#ffffffcc'; roundRect(ctx, bx, by, 10, bh, 4); ctx.fill();
+    ctx.fillStyle = wet < 0.15 ? '#e4572e' : '#3a8fd6'; roundRect(ctx, bx + 2, by + bh * (1 - wet) + 2, 6, Math.max(0, bh * wet - 4), 3); ctx.fill();
+  }
+  return soilTop;
+}
+
+function drawRoots(ctx, x, y0, w, h, s, i) {
+  const r = rnd(100 + i * 17);
+  const grow = clamp(Math.sqrt(s.root / 3), 0.15, 1);
+  const rotten = clamp((s.rot - 4) / 8, 0, 1);
+  ctx.strokeStyle = mix('#f3ead2', '#5b3b22', rotten); ctx.lineCap = 'round';
+  const branch = (bx, by, ang, len, wdt, depth) => {
+    if (depth > 3 || len < 4) return;
+    const ex = bx + Math.sin(ang) * len, ey = by + Math.cos(ang) * len;
+    ctx.lineWidth = wdt; ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(bx + (r() - 0.5) * len * 0.4, (by + ey) / 2, ex, ey); ctx.stroke();
+    const n = depth === 0 ? 6 : 3;
+    for (let k = 1; k <= n; k++) {
+      const t = k / (n + 1), px = bx + (ex - bx) * t, py = by + (ey - by) * t;
+      branch(px, py, ang + (k % 2 ? 1 : -1) * (0.7 + r() * 0.6), len * (0.45 + r() * 0.2), wdt * 0.6, depth + 1);
+    }
+  };
+  branch(x, y0 + 4, 0, (h - 20) * grow, 3, 0);
+  if (s.root > 0.8) { ctx.fillStyle = '#f2c3c9'; for (let k = 0; k < Math.min(12, s.root * 2); k++) { ctx.beginPath(); ctx.arc(x + (r() - 0.5) * w * 0.6 * grow, y0 + 14 + r() * h * 0.6 * grow, 2.2, 0, 7); ctx.fill(); } } // 뿌리혹
+}
+
+// 강낭콩 잎 한 장(작은잎): 끝이 뾰족한 달걀 모양 + 잎맥
+function leaflet(ctx, x, y, len, ang, col, scorch) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+  ctx.fillStyle = col;
+  ctx.beginPath(); ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(len * 0.25, -len * 0.42, len * 0.8, -len * 0.3, len, 0);
+  ctx.bezierCurveTo(len * 0.8, len * 0.3, len * 0.25, len * 0.42, 0, 0); ctx.fill();
+  if (scorch) { ctx.fillStyle = '#8a5a2b'; ctx.beginPath(); ctx.moveTo(len * 0.8, -len * 0.12); ctx.lineTo(len, 0); ctx.lineTo(len * 0.8, len * 0.12); ctx.fill(); }
+  ctx.strokeStyle = mix(col, '#ffffff', 0.35); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(len * 0.95, 0);
+  for (let k = 1; k <= 3; k++) { const t = k / 4 * len; ctx.moveTo(t, 0); ctx.lineTo(t + len * 0.15, -len * 0.18); ctx.moveTo(t, 0); ctx.lineTo(t + len * 0.15, len * 0.18); }
+  ctx.stroke(); ctx.restore();
+}
+function trifoliate(ctx, x, y, size, side, droop, col, scorch) {
+  const base = side > 0 ? -0.35 : Math.PI + 0.35;
+  const a = base + side * droop;                                       // 잎자루
+  const px = x + Math.cos(a) * size * 0.7, py = y + Math.sin(a) * size * 0.7;
+  ctx.strokeStyle = '#5f9a3c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(px, py); ctx.stroke();
+  leaflet(ctx, px, py, size, a, col, scorch);
+  leaflet(ctx, px, py, size * 0.8, a - 1.25 * (side > 0 ? 1 : -1) * -1 + droop * 0.3 * side, col, scorch);
+  leaflet(ctx, px, py, size * 0.8, a + 1.25 * (side > 0 ? 1 : -1) * -1 + droop * 0.3 * side, col, scorch);
+}
+function leafColor(s, k, nodes) {
+  if (!s.alive) return '#8a6b3d';
+  const low = 1 - k / Math.max(1, nodes);                              // 아래 잎부터 누레진다
+  const yellow = Math.max((1 - s.fN) * (0.5 + low), s.stage === 'mature' ? 0.75 : 0, s.hungry > 6 ? 0.6 * low + 0.2 : 0, s.rot > 6 ? 0.6 : 0, s.chill > 3 ? 0.2 : 0);
+  const pale = clamp((8 - s.dliNow) / 9, 0, 0.55);
+  const base = s.chill > 3 ? mix('#3d8a46', '#6a3f6e', 0.25) : '#3a9145';
+  return mix(mix(base, '#dcc84a', yellow), '#c6e09a', pale);
+}
+
+function drawBean(ctx, x, soilY, s, crop, pxPerCm) {
+  if (s.stage === 'seed') return;
+  const hPx = s.height * pxPerCm;
+  const lean = s.alive ? (1 - s.fW) * 0.7 : 1.2;
+  const thin = clamp(1.5 / s.etiol, 0.45, 1.5);
+  const pt = f => { const a = lean * f * f; return [x + Math.sin(a) * hPx * f * 0.9, soilY - Math.cos(a) * hPx * f]; };
+  ctx.strokeStyle = s.alive ? mix(mix('#4b8f35', '#b9d27a', clamp((s.etiol - 1) * 0.8, 0, 0.7)), '#c9b06a', s.stage === 'mature' ? 0.6 : 0) : '#8a6b3d';
+  ctx.lineWidth = 2 + 3 * thin; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, soilY);
+  for (let f = 0.04; f <= 1.001; f += 0.04) ctx.lineTo(...pt(f));
+  ctx.stroke();
+  const hyp = Math.min(1, crop.hypocotyl * s.etiol / Math.max(1, s.height));
+  if (s.cotyledons) {                                                  // 떡잎: 두툼한 콩 반쪽
+    const [cx, cy] = pt(hyp);
+    for (const d of [-1, 1]) { ctx.fillStyle = s.alive ? '#9cc25a' : '#8a6b3d'; ctx.beginPath(); ctx.ellipse(cx + d * 10, cy + 2, 10, 6.5, d * 0.35, 0, 7); ctx.fill(); }
+  }
+  // 본잎: 위로 갈수록 어리고 작다. 잎 넓이가 줄면 아래 잎부터 진다
+  const nom = k => Math.min(1, (s.nodes - k + 1.5) / 3);
+  const nomSum = Array.from({ length: s.nodes }, (_, k) => nom(k + 1)).reduce((a, b) => a + b, 0) || 1;
+  const dropped = Math.round(s.nodes * clamp(1 - s.leafArea / Math.max(1, s.peakLA || s.leafArea), 0, 0.85));
+  const keptNom = Array.from({ length: s.nodes - dropped }, (_, k) => nom(k + 1 + dropped)).reduce((a, b) => a + b, 0) || 1;
+  const leafletCm = Math.sqrt(Math.max(s.leafArea, 1) / keptNom / 3 / 0.47);          // 작은잎 길이 (cm)
+  const fullLeaf = clamp(leafletCm * pxPerCm, 5, 40);
+  const droop = (1 - s.fW) * 1.2 + (s.alive ? 0 : 1.3);
+  for (let k = 1; k <= s.nodes; k++) {
+    const f = hyp + (1 - hyp) * k / s.nodes;
+    const [nx, ny] = pt(Math.min(1, f));
+    if (k <= dropped) { ctx.fillStyle = '#7a8a3a'; ctx.beginPath(); ctx.arc(nx, ny, 2.5, 0, 7); ctx.fill(); continue; }
+    trifoliate(ctx, nx, ny, fullLeaf * (0.35 + 0.65 * nom(k)), k % 2 ? 1 : -1, droop, leafColor(s, k, s.nodes), s.scorch > 2);
+  }
+  // 꽃: 잎겨드랑이에 나비 모양 흰 · 연분홍 꽃
+  if (s.stage === 'flower' || s.stage === 'fruit') {
+    const open = clamp(s.flowers - s.fruits.length - s.dropped + 4, 0, 10);
+    for (let i = 0; i < open; i++) {
+      const [fx, fy] = pt(clamp(hyp + (1 - hyp) * (0.45 + (i % 5) * 0.12), 0, 1)); const side = i % 2 ? 1 : -1;
+      ctx.fillStyle = '#fbe3ef'; ctx.beginPath(); ctx.ellipse(fx + side * 8, fy - 2, 5, 4, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#e7a7c7'; ctx.beginPath(); ctx.ellipse(fx + side * 11, fy - 1, 2.5, 3.5, 0, 0, 7); ctx.fill();
+    }
+  }
+  // 꼬투리: 길게 늘어지고, 콩이 차면 울퉁불퉁 · 다 익으면 누렇게 마른다
+  s.fruits.slice(0, 26).forEach((fr, i) => {
+    const [px, py] = pt(clamp(hyp + (1 - hyp) * (0.3 + (i % 6) * 0.11), 0, 1));
+    const side = i % 2 ? 1 : -1, len = (8 + 26 * Math.min(1, fr.fill * 1.4)) * pxPerCm / 4.5, bumps = fr.fill > 0.35;
+    const col = s.stage === 'mature' ? '#d2b072' : s.alive ? '#79b843' : '#8a6b3d';
+    ctx.strokeStyle = col; ctx.lineWidth = 3 + 3 * fr.fill * pxPerCm / 4.5; ctx.lineCap = 'round';
+    const x1 = px + side * (5 + (i % 3) * 3), x2 = x1 + side * 6;
+    ctx.beginPath(); ctx.moveTo(x1, py); ctx.quadraticCurveTo(x2 + side * 4, py + len * 0.6, x2, py + len); ctx.stroke();
+    if (bumps) { ctx.fillStyle = mix(col, '#000000', 0.12); for (let b = 1; b <= 4; b++) { ctx.beginPath(); ctx.arc(x1 + (x2 - x1 + side * 3) * b / 5, py + len * b / 5, 1.6 + fr.fill, 0, 7); ctx.fill(); } }
+  });
+}
+
+function drawBadges(ctx, i, x, env, s, night) {
+  const t = s && s.today, house = env.place === 'house';
+  const dli = t ? Math.round(t.dli) : house ? '?' : dliOf(env);
+  if (!night) {
+    ctx.fillStyle = `rgba(255,236,140,${0.08 + clamp(dli / 40, 0, 1) * 0.45})`;
+    ctx.beginPath(); ctx.moveTo(x - 26, 120); ctx.lineTo(x + 26, 120); ctx.lineTo(x + 76, GROUND_Y - 120); ctx.lineTo(x - 76, GROUND_Y - 120); ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = '#ffffffe6'; roundRect(ctx, x - 70, 86, 140, 44, 10); ctx.fill();
+  ctx.fillStyle = '#2b3a33'; ctx.font = '14px Jua'; ctx.textAlign = 'center';
+  const temp = t ? `${Math.round(t.tDay)}°/${Math.round(t.tNight)}°` : house ? '날씨 따라' : `${env.tDay}°/${env.tNight}°`;
+  ctx.fillText(`☀ ${dli} · 🌡 ${temp}`, x, 104);
+  if (house) {
+    const o = t && t.out, date = s ? calendarDate(env.month, s.day) : MONTHS[env.month - 1] + ' 심음';
+    ctx.fillText(o ? `${date} · 바깥 ${o.icon}${Math.round(o.tMax)}°` : date, x, 122);
+    const tags = [env.heat && '난방', env.vent === 99 && '창 닫힘', env.shade && '차광', env.led && 'LED', env.co2 > 420 && 'CO₂'].filter(Boolean);
+    if (tags.length) { ctx.font = '12px Jua'; const tw = ctx.measureText(tags.join(' · ')).width + 14; ctx.fillStyle = '#ffe9a8'; roundRect(ctx, x - tw / 2, 132, tw, 18, 8); ctx.fill(); ctx.fillStyle = '#5a3d00'; ctx.fillText(tags.join(' · '), x, 145); }
+  } else ctx.fillText(`💧 ${env.waterEvery ? env.waterMl + 'mL/' + env.waterEvery + '일' : '안 줌'} · ${SOILS[env.soil].name}`, x, 122);
+  if (t && t.vented && !night) { ctx.fillStyle = '#1f6fb2'; ctx.font = '13px Jua'; ctx.fillText('↕ 창 열림', x, 166); }
+  ctx.textAlign = 'left';
+}
+
+function drawLabel(ctx, i, x, s, crop) {
+  ctx.fillStyle = POT_COLORS[i]; ctx.beginPath(); ctx.arc(x - 56, 644, 13, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = '17px Jua'; ctx.textAlign = 'center'; ctx.fillText(i + 1, x - 56, 650);
+  ctx.textAlign = 'left'; ctx.font = '17px Jua';
+  if (!s) { ctx.fillText('비어 있음', x - 38, 650); return; }
+  const sm = summary(s, crop);
+  ctx.fillText(s.stage === 'seed' ? (s.alive ? '흙 속 씨앗' : '씨앗 썩음') : `${sm.height}cm · 잎 ${sm.leaves}`, x - 38, 650);
+  ctx.font = '14px Jua'; ctx.fillStyle = s.alive ? '#e9f5ee' : '#ffb38f';
+  ctx.fillText(!s.alive ? '💀 ' + s.cause.slice(0, 11) : sm.score || sm.pods ? `${crop.emoji} ${sm.harvestText}` : stageName(s, crop), x - 66, 676, 140);
+  ctx.fillStyle = '#c5ddd0'; ctx.font = '12px Jua';
+  if (s.alive && s.stage !== 'seed') ctx.fillText(`물 ${Math.round(s.water)}mL · 마른 무게 ${(s.leaf + s.stem + s.root + s.fruitDry).toFixed(1)}g`, x - 66, 698);
+}
+
+function drawScene(ctx, view) {
+  const tod = view.tod == null ? 0.5 : view.tod;
+  const sky = drawBackdrop(ctx, tod), night = sky.sun < 0.05;
+  const tallest = Math.max(55, ...view.pots.map(p => p.s ? p.s.height : 0));
+  const soilBase = GROUND_Y - 106;
+  const pxPerCm = Math.min(6.5, (soilBase - 150) / tallest);
+  drawRuler(ctx, pxPerCm, tallest * 1.05, soilBase);
+  view.pots.forEach((p, i) => {
+    const x = potX(i);
+    if (!p.on) { drawLabel(ctx, i, x, null); return; }
+    drawBadges(ctx, i, x, p.env, p.s, night);
+    const soilY = drawPot(ctx, i, x, p.env, p.s);
+    if (p.s) drawPlant(ctx, x, soilY, { ...p.s, dliNow: p.s.today ? p.s.today.dli : dliOf(p.env) }, p.crop, pxPerCm, tod);
+    drawLabel(ctx, i, x, p.s, p.crop);
+    if (p.bubble) {
+      ctx.font = '15px Jua'; const w = Math.min(160, ctx.measureText(p.bubble).width + 16);
+      ctx.fillStyle = '#fffbe6'; roundRect(ctx, x - w / 2, 136, w, 28, 10); ctx.fill();
+      ctx.fillStyle = '#3a2f12'; ctx.textAlign = 'center'; ctx.fillText(p.bubble, x, 156, 150); ctx.textAlign = 'left';
+    }
+  });
+  if (night) { ctx.fillStyle = '#0a1430' + '55'; ctx.fillRect(0, 0, 720, GROUND_Y); }
+  const first = view.pots.find(p => p.on && p.s && p.s.today && p.s.today.out);
+  const wide = !!first;
+  ctx.fillStyle = '#0d2a1bdd'; roundRect(ctx, wide ? 140 : 250, 30, wide ? 440 : 220, 40, 12); ctx.fill();
+  ctx.fillStyle = '#ffe08a'; ctx.font = '22px Jua'; ctx.textAlign = 'center';
+  if (wide) ctx.fillText(`📅 심은 지 ${view.day}일째 · 서울 날씨 온실 ${night ? '🌙' : '☀'}`, 360, 58);
+  else ctx.fillText(view.day === 0 ? '씨앗 심는 날' : `📅 ${view.day}일째 ${night ? '🌙' : '☀'}`, 360, 58);
+  ctx.textAlign = 'left';
+}
+
+// ===== 그래프: 날짜별로 화분 4개를 겹쳐 본다 =====
+const GRAPHS = [
+  { key: 'life', name: '한살이 띠', get: () => 0 },
+  { key: 'temp', name: '온실 안 낮 온도 (°C)', get: s => s.today ? s.today.tDay : 0 },
+  { key: 'cost', name: '쌓인 전기 · 연료비 (원)', get: s => s.cost || 0 },
+  { key: 'height', name: '키 (cm)', get: s => s.height },
+  { key: 'leaf', name: '잎 넓이 (cm²)', get: s => s.leafArea },
+  { key: 'water', name: '흙 속 물 (mL)', get: s => s.water },
+  { key: 'beans', name: '마른 무게 (g)', get: s => s.leaf + s.stem + s.root + s.fruitDry },
+];
+function drawGraph(g, results, which, upto, crop) {
+  const W = 720, H = 240, L = 54, B = 206, T = 18;
+  g.fillStyle = '#0f2a1a'; g.fillRect(0, 0, W, H);
+  const G = GRAPHS.find(x => x.key === which);
+  if (!results) { g.fillStyle = '#9cc6aa'; g.font = '16px Jua'; g.fillText('키우기를 시작하면 날마다 선이 그려져요', L, 120); return; }
+  if (which === 'life') return drawLife(g, results, upto, crop);
+  const days = Math.max(...results.filter(Boolean).map(r => r.length - 1));
+  const maxV = Math.max(1, ...results.filter(Boolean).flatMap(r => r.map(G.get))) * 1.08;
+  g.strokeStyle = '#2c6844'; g.lineWidth = 1; g.fillStyle = '#9cc6aa'; g.font = '12px Jua';
+  for (let k = 0; k <= 4; k++) { const y = B - (B - T) * k / 4; g.beginPath(); g.moveTo(L, y); g.lineTo(W - 12, y); g.stroke(); g.fillText((maxV * k / 4).toFixed(maxV < 10 ? 1 : 0), 8, y + 4); }
+  for (let d = 0; d <= days; d += 10) { const x = L + (W - 12 - L) * d / days; g.fillText(d + '일', x - 8, B + 18); }
+  results.forEach((r, i) => {
+    if (!r) return;
+    g.strokeStyle = POT_COLORS[i]; g.lineWidth = 3; g.beginPath();
+    for (let d = 0; d <= Math.min(upto, r.length - 1); d++) { const x = L + (W - 12 - L) * d / days, y = B - (B - T) * G.get(r[d]) / maxV; d ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke();
+    const dead = r.findIndex(s => !s.alive);
+    if (dead > 0 && dead <= upto) { const x = L + (W - 12 - L) * dead / days, y = B - (B - T) * G.get(r[dead]) / maxV; g.fillStyle = POT_COLORS[i]; g.font = '16px Jua'; g.fillText('✖', x - 6, y + 6); }
+  });
+  g.fillStyle = '#dff3e5'; g.font = '14px Jua'; g.fillText(G.name, L + 6, T + 4);
+}
+
+function drawPlant(ctx, x, soilY, s, crop, pxPerCm, tod) {
+  if (s.stage === 'seed') return;
+  if (crop.kind === 'tomato') return drawTomato(ctx, x, soilY, s, crop, pxPerCm);
+  if (crop.kind === 'sunflower') return drawSunflower(ctx, x, soilY, s, crop, pxPerCm, tod == null ? 0.5 : tod);
+  return drawBean(ctx, x, soilY, s, crop, pxPerCm);
+}
+
+// 줄기 모양: 시들면 휜다. f(0~1) → 화면 좌표
+function stemPath(x, soilY, s, pxPerCm) {
+  const hPx = s.height * pxPerCm, lean = s.alive ? (1 - s.fW) * 0.7 : 1.2;
+  return f => { const a = lean * f * f; return [x + Math.sin(a) * hPx * f * 0.9, soilY - Math.cos(a) * hPx * f]; };
+}
+function strokeStem(ctx, pt, x, soilY, width, col) {
+  ctx.strokeStyle = col; ctx.lineWidth = width; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, soilY); for (let f = 0.04; f <= 1.001; f += 0.04) ctx.lineTo(...pt(f)); ctx.stroke();
+}
+function keptLeaves(s) { return Math.round(s.nodes * clamp(1 - s.leafArea / Math.max(1, s.peakLA || s.leafArea), 0, 0.85)); }
+
+// ── 방울토마토: 지지대 · 깃꼴겹잎 · 노란 별 모양 꽃송이 · 초록→빨강 열매 ──
+function tomatoLeaf(ctx, x, y, len, side, droop, col) {
+  const a = (side > 0 ? -0.45 : Math.PI + 0.45) + side * droop;
+  const ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len;
+  ctx.strokeStyle = '#4d8a34'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo((x + ex) / 2, (y + ey) / 2 - len * 0.12, ex, ey); ctx.stroke();
+  ctx.fillStyle = col;
+  for (let k = 1; k <= 4; k++) {                                       // 작은잎 쌍 + 끝 잎
+    const t = k / 4.4, px = x + (ex - x) * t, py = y + (ey - y) * t - len * 0.06 * Math.sin(t * 3);
+    const sz = len * (k === 4 ? 0.26 : 0.2) * (0.7 + 0.3 * t);
+    for (const sgn of k === 4 ? [0] : [-1, 1]) {
+      const la = a + sgn * 1.1 + droop * 0.5 * side;
+      ctx.save(); ctx.translate(px + Math.cos(la) * sz * 0.5, py + Math.sin(la) * sz * 0.5); ctx.rotate(la);
+      ctx.beginPath();                                                 // 톱니 가장자리
+      for (let j = 0; j <= 10; j++) { const u = j / 10 * Math.PI * 2, r = (j % 2 ? 0.86 : 1); ctx.lineTo(Math.cos(u) * sz * 0.55 * r, Math.sin(u) * sz * 0.3 * r); }
+      ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+  }
+}
+function tomatoColor(f, crop) {
+  const r = clamp(f.age / crop.fillGDD, 0, 1.1);
+  if (r < 0.75) return mix('#5fa63a', '#8cc650', r / 0.75);
+  if (r < 1) return mix('#e9c04a', '#ef7a2e', (r - 0.75) / 0.25);
+  return '#d8382a';
+}
+function drawTomato(ctx, x, soilY, s, crop, pxPerCm) {
+  const pt = stemPath(x, soilY, s, pxPerCm);
+  if (s.height > 25) {                                                 // 지지대와 끈
+    ctx.strokeStyle = '#b9925a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x + 9, soilY + 20); ctx.lineTo(x + 9, soilY - Math.min(s.height * pxPerCm + 20, soilY - 140)); ctx.stroke();
+    ctx.strokeStyle = '#f2ecd8'; ctx.lineWidth = 1.5;
+    for (let f = 0.25; f < 1; f += 0.25) { const [sx, sy] = pt(f); ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(x + 9, sy); ctx.stroke(); }
+  }
+  strokeStem(ctx, pt, x, soilY, 3 + 4 * clamp(s.stem / 30, 0.2, 1) / Math.max(1, s.etiol * 0.8), s.alive ? '#4b8c33' : '#8a6b3d');
+  if (s.cotyledons) { const [cx, cy] = pt(0.9); ctx.fillStyle = '#7fb64a'; for (const d of [-1, 1]) { ctx.beginPath(); ctx.ellipse(cx + d * 6, cy, 6, 2.5, d * 0.3, 0, 7); ctx.fill(); } }
+  const dropped = keptLeaves(s), nom = k => Math.min(1, (s.nodes - k + 1.5) / 4);
+  const nomSum = Array.from({ length: s.nodes - dropped }, (_, k) => nom(k + 1 + dropped)).reduce((a, b) => a + b, 0) || 1;
+  const leafCm = Math.sqrt(Math.max(1, s.leafArea) / nomSum / 0.22);          // 토마토 잎 한 장(깃꼴) 길이
+  const droop = (1 - s.fW) * 1.2 + (s.alive ? 0 : 1.3);
+  for (let k = 1; k <= s.nodes; k++) {
+    const [nx, ny] = pt(Math.min(1, 0.08 + 0.92 * k / s.nodes));
+    if (k <= dropped) continue;
+    tomatoLeaf(ctx, nx, ny, clamp(leafCm * pxPerCm * (0.3 + 0.7 * nom(k)), 6, 78), k % 2 ? 1 : -1, droop + 0.25, leafColor(s, k, s.nodes));
+  }
+  (s.trussAt || []).forEach((t, ti) => {                               // 꽃송이: 잎 반대쪽으로 꽃대
+    const [tx, ty] = pt(Math.min(1, 0.08 + 0.92 * t.node / Math.max(t.node, s.nodes)));
+    const side = t.node % 2 ? -1 : 1, len = 26;
+    ctx.strokeStyle = '#5a9a3a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx + side * len * 0.6, ty - 4, tx + side * len, ty + 10); ctx.stroke();
+    const fruits = s.fruits.filter(f => f.truss === ti);
+    const flowersOpen = clamp(t.open - fruits.length - Math.max(0, t.open - t.max), 0, 4);
+    fruits.slice(0, 12).forEach((f, j) => {
+      const fx = tx + side * (8 + (j % 4) * 6), fy = ty + 8 + Math.floor(j / 4) * 9 + (j % 2) * 3;
+      const r = (1.5 + 1.25 * Math.sqrt(f.fill)) * pxPerCm * 0.9;      // 다 크면 지름 약 2.5cm
+      ctx.fillStyle = tomatoColor(f, crop); ctx.beginPath(); ctx.arc(fx, fy, clamp(r, 2, 9), 0, 7); ctx.fill();
+      if (f.ber) { ctx.fillStyle = '#2b1d14'; ctx.beginPath(); ctx.arc(fx, fy + clamp(r, 2, 9) * 0.55, clamp(r, 2, 9) * 0.45, 0, 7); ctx.fill(); }
+      ctx.fillStyle = '#3f7a2a'; ctx.fillRect(fx - 1.5, fy - clamp(r, 2, 9) - 1, 3, 3);
+    });
+    for (let j = 0; j < (s.stage === 'ripe' && ti < (s.trussAt.length - 2) ? 0 : flowersOpen); j++) {
+      const fx = tx + side * (len - 4 - j * 5), fy = ty + 4 + j * 3;
+      ctx.fillStyle = '#f6d22e';
+      for (let p = 0; p < 5; p++) { const a = p / 5 * Math.PI * 2; ctx.beginPath(); ctx.ellipse(fx + Math.cos(a) * 3, fy + Math.sin(a) * 3, 3, 1.4, a, 0, 7); ctx.fill(); }
+    }
+  });
+}
+
+// ── 해바라기: 하트 모양 큰 잎 · 해를 따라 도는 봉오리 · 황금각으로 박힌 씨 ──
+function heartLeaf(ctx, x, y, len, side, droop, col) {
+  const a = (side > 0 ? 0.25 : Math.PI - 0.25) + side * droop;
+  ctx.strokeStyle = '#5c8f30'; ctx.lineWidth = 2.5;
+  const px = x + Math.cos(a) * len * 0.45, py = y + Math.sin(a) * len * 0.45;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(px, py); ctx.stroke();
+  ctx.save(); ctx.translate(px, py); ctx.rotate(a); ctx.fillStyle = col;
+  ctx.beginPath(); ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(len * 0.1, -len * 0.55, len * 0.85, -len * 0.45, len, 0);
+  ctx.bezierCurveTo(len * 0.85, len * 0.45, len * 0.1, len * 0.55, 0, 0); ctx.fill();
+  ctx.strokeStyle = mix(col, '#ffffff', 0.3); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(len * 0.9, 0); ctx.stroke();
+  ctx.restore();
+}
+function drawHead(ctx, hx, hy, rPx, s, crop, facing) {
+  // facing: -1 동쪽 · 0 정면 · 1 서쪽 · 'down' 고개 숙임
+  if (s.stage === 'bud') {
+    ctx.fillStyle = '#4f8a2e';
+    for (let p = 0; p < 10; p++) { const a = p / 10 * Math.PI * 2; ctx.beginPath(); ctx.ellipse(hx + Math.cos(a) * rPx * 0.7, hy + Math.sin(a) * rPx * 0.7, rPx * 0.55, rPx * 0.22, a, 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#6aa83c'; ctx.beginPath(); ctx.arc(hx, hy, rPx * 0.75, 0, 7); ctx.fill();
+    return;
+  }
+  const squash = facing === 'down' ? 0.45 : 1 - Math.abs(facing) * 0.45;
+  ctx.save(); ctx.translate(hx, hy); ctx.scale(squash, 1);
+  if (facing === 'down') {                                             // 다 익어 고개를 숙이면 뒷면이 보인다
+    ctx.fillStyle = '#8a7a3a'; ctx.beginPath(); ctx.arc(0, 0, rPx, 0, 7); ctx.fill();
+    ctx.fillStyle = '#6b5f2a'; for (let p = 0; p < 16; p++) { const a = p / 16 * Math.PI * 2; ctx.beginPath(); ctx.ellipse(Math.cos(a) * rPx, Math.sin(a) * rPx, rPx * 0.25, rPx * 0.1, a, 0, 7); ctx.fill(); }
+    ctx.restore(); return;
+  }
+  const petals = s.stage === 'flower' || (s.stage === 'fruit' && s.fruits[0] && s.fruits[0].fill < 0.3);
+  if (petals) { ctx.fillStyle = '#f7c21b'; for (let p = 0; p < 26; p++) { const a = p / 26 * Math.PI * 2; ctx.beginPath(); ctx.ellipse(Math.cos(a) * rPx * 1.15, Math.sin(a) * rPx * 1.15, rPx * 0.5, rPx * 0.16, a, 0, 7); ctx.fill(); } }
+  ctx.fillStyle = '#5a3418'; ctx.beginPath(); ctx.arc(0, 0, rPx, 0, 7); ctx.fill();
+  // 씨: 137.5°(황금각)씩 돌며 바깥으로. 맺힌 씨는 진하게
+  const n = Math.min(500, s.florets || 300), set = s.seeds ? s.seeds / s.florets : 0, fill = s.fruits[0] ? s.fruits[0].fill : 0;
+  const ga = Math.PI * (3 - Math.sqrt(5));
+  for (let k = 0; k < n; k++) {
+    const rr = rPx * 0.96 * Math.sqrt((k + 0.5) / n), a = k * ga;
+    const filled = hash(k, 3) < set;
+    ctx.fillStyle = filled ? mix('#7a5a2a', '#1e1a16', fill) : (s.stage === 'flower' ? (rr > rPx * (1 - clamp((s.gdd - crop.flowerGDD) / 80, 0, 1)) ? '#d9901e' : '#6b4220') : '#9a8a6a');
+    ctx.beginPath(); ctx.arc(Math.cos(a) * rr, Math.sin(a) * rr, Math.max(0.8, rPx / Math.sqrt(n) * 0.75), 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+function drawSunflower(ctx, x, soilY, s, crop, pxPerCm, tod) {
+  const pt = stemPath(x, soilY, s, pxPerCm);
+  strokeStem(ctx, pt, x, soilY, 3 + 6 * clamp(s.stem / 40, 0.15, 1) / Math.max(1, s.etiol * 0.8), s.alive ? (s.stage === 'mature' ? '#9a9a4a' : '#5f9a35') : '#8a6b3d');
+  if (s.cotyledons) { const [cx, cy] = pt(0.92); ctx.fillStyle = '#86b84c'; for (const d of [-1, 1]) { ctx.beginPath(); ctx.ellipse(cx + d * 8, cy, 8, 4, d * 0.3, 0, 7); ctx.fill(); } }
+  const dropped = keptLeaves(s), nom = k => Math.min(1, (s.nodes - k + 2) / 5);
+  const nomSum = Array.from({ length: s.nodes - dropped }, (_, k) => nom(k + 1 + dropped)).reduce((a, b) => a + b, 0) || 1;
+  const leafCm = Math.sqrt(Math.max(1, s.leafArea) / nomSum / 0.6);
+  const droop = (1 - s.fW) * 1.0 + (s.alive ? 0 : 1.2);
+  const gap = s.height * pxPerCm / Math.max(1, s.nodes);
+  const every = s.nodes > 14 ? 2 : 1;                                  // 잎이 많으면 두 장에 한 장만 그린다
+  for (let k = s.nodes; k >= 1; k--) {
+    if (k <= dropped || (s.nodes - k) % every) continue;
+    const [nx, ny] = pt(Math.min(1, 0.06 + 0.88 * k / s.nodes));
+    heartLeaf(ctx, nx, ny, clamp(leafCm * pxPerCm * (0.35 + 0.65 * nom(k)), 6, Math.min(62, gap * every * 2.4 + 14)), Math.floor(k / every) % 2 ? 1 : -1, droop, leafColor(s, k, s.nodes));
+  }
+  if (s.headCm) {
+    const [hx, hy] = pt(1);
+    // 꽃이 피기 전에는 낮에 해를 따라 동→서로, 밤에 다시 동쪽으로 돈다. 핀 뒤로는 동쪽만 본다
+    const facing = s.stage === 'mature' || !s.alive ? 'down' : s.stage === 'bud' || s.stage === 'veg' ? clamp((tod - 0.5) * 3, -1, 1) * (tod > 0.2 && tod < 0.82 ? 1 : -1) : -0.35;
+    const rPx = clamp(s.headCm / 2 * pxPerCm, 5, 40);
+    drawHead(ctx, hx + (facing === 'down' ? 6 : 0), hy + (facing === 'down' ? rPx * 0.8 : 0), rPx, s, crop, facing);
+  }
+}
+
+// 한살이 띠: 화분마다 언제 싹 · 꽃 · 열매 · 익음이 왔나
+const LIFE_COLORS = { seed: '#8a6b3d', veg: '#4caf50', bud: '#9ccc65', flower: '#f48fb1', fruit: '#ffb74d', ripe: '#e53935', mature: '#a1887f' };
+function drawLife(g, results, upto, crop) {
+  const W = 720, L = 54, T = 30, rowH = 40;
+  const days = Math.max(...results.filter(Boolean).map(r => r.length - 1));
+  g.font = '12px Jua';
+  results.forEach((r, i) => {
+    if (!r) return;
+    const y = T + i * rowH;
+    g.fillStyle = POT_COLORS[i]; g.beginPath(); g.arc(24, y + 12, 10, 0, 7); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(i + 1, 24, y + 16); g.textAlign = 'left';
+    for (let d = 1; d <= Math.min(upto, r.length - 1); d++) {
+      const s = r[d], x0 = L + (W - 12 - L) * (d - 1) / days, x1 = L + (W - 12 - L) * d / days;
+      g.fillStyle = s.alive ? LIFE_COLORS[s.stage] : '#40403a'; g.fillRect(x0, y, x1 - x0 + 0.5, 24);
+    }
+  });
+  let lx = L; g.font = '13px Jua';
+  for (const [k, name] of Object.entries(STAGES[crop.kind])) {
+    g.fillStyle = LIFE_COLORS[k]; g.fillRect(lx, T + 4 * rowH + 6, 12, 12); g.fillStyle = '#dff3e5'; g.fillText(name.replace(/^\S+ /, ''), lx + 16, T + 4 * rowH + 17); lx += g.measureText(name).width + 18;
+  }
+  g.fillStyle = '#9cc6aa'; for (let d = 0; d <= days; d += 10) g.fillText(d + '일', L + (W - 12 - L) * d / days - 8, T - 8);
+}
+
+// 심은 달 + 지난 날 → 「4월 12일」
+function calendarDate(month, day) {
+  const doy = Math.floor((month - 1) * 30.4) + day, m = Math.floor((doy % 365) / 30.4);
+  return `${m + 1}월 ${Math.floor(doy % 365 - m * 30.4) + 1}일`;
+}
+
+// ===== ② 규칙: 무엇을 비교하나 =====
+const ENV_LABELS = { light: '빛', temp: '온도', water: '물', soil: '흙', fert: '비료', pot: '화분 크기', pollen: '꽃가루받이', month: '심는 달', heat: '난방', vent: '환기', shade: '차광막', led: 'LED 보광', co2: '이산화탄소' };
+const HOUSE = { month: 4, heat: 0, vent: 28, shade: 0, led: 0, co2: 420 };
+const HOUSE_KEYS = ['month', 'heat', 'vent', 'shade', 'led', 'co2'];
+const WATER_EVERY = [[1, '매일'], [2, '2일마다'], [3, '3일마다'], [5, '5일마다'], [7, '7일마다'], [0, '안 줌']];
+// 작물마다: 알맞은 조건 · 처음 놓아 둘 비교 · 키우는 날 수 · 맞혀 볼 질문
+const PLANS = {
+  bean: {
+    base: { light: 'south', hours: 14, tDay: 25, tNight: 18, waterMl: 200, waterEvery: 2, soil: 'mix', fert: 0, pot: 3, pollen: 'none' },
+    tries: [{ light: 'north' }, { waterEvery: 7 }, { soil: 'clay' }],
+    house: { month: 4 }, houseTries: [{ month: 7 }, { month: 9 }, { vent: 99 }],
+    days: [[30, '본잎 대여섯 장'], [60, '꽃이 지고 꼬투리'], [95, '콩이 여무는 때'], [120, '오래 두기']], day: 95,
+    q: '콩이 가장 많이 열릴 화분은?',
+  },
+  tomato: {
+    base: { light: 'house', hours: 14, tDay: 26, tNight: 17, waterMl: 1500, waterEvery: 1, soil: 'mix', fert: 2, pot: 10, pollen: 'shake' },
+    tries: [{ pollen: 'none' }, { pollen: 'bee' }, { waterEvery: 3 }],
+    house: { month: 3 }, houseTries: [{ heat: 15 }, { co2: 1000 }, { month: 5 }],
+    days: [[60, '첫 꽃송이'], [100, '첫 빨간 열매'], [130, '한창 딸 때'], [160, '오래 두기']], day: 130,
+    q: '익은 토마토를 가장 많이(무게) 딸 화분은?',
+  },
+  sunflower: {
+    base: { light: 'sun', hours: 14, tDay: 27, tNight: 18, waterMl: 2000, waterEvery: 1, soil: 'mix', fert: 2, pot: 10, pollen: 'bee' },
+    tries: [{ light: 'south' }, { pollen: 'none' }, { pot: 3 }],
+    house: { month: 4 }, houseTries: [{ month: 6 }, { shade: 0.5 }, { vent: 99 }],
+    days: [[40, '꽃봉오리'], [70, '꽃이 활짝'], [100, '씨가 여묾'], [120, '오래 두기']], day: 100,
+    q: '씨가 가장 많이 맺힐 화분은?',
+  },
+};
+const baseFor = (crop, place) => ({ ...PLANS[crop].base, ...HOUSE, ...(place === 'house' ? PLANS[crop].house : {}), place });
+const potsFor = (crop, place = 'lab') => [{ on: true, env: baseFor(crop, place) }, ...(place === 'house' ? PLANS[crop].houseTries : PLANS[crop].tries).map(t => ({ on: true, env: { ...baseFor(crop, place), ...t } }))];
+
+// 화분 1과 다른 조건 이름들 (순수)
+function diffKeys(a, b) {
+  const d = [];
+  if (a.place !== 'house' && a.light !== b.light) d.push('light');
+  if (a.place !== 'house' && (a.tDay !== b.tDay || a.tNight !== b.tNight)) d.push('temp');
+  if (a.waterMl !== b.waterMl || a.waterEvery !== b.waterEvery) d.push('water');
+  if (a.soil !== b.soil) d.push('soil');
+  if (a.fert !== b.fert) d.push('fert');
+  if (a.pot !== b.pot) d.push('pot');
+  if (a.pollen !== b.pollen) d.push('pollen');
+  if (a.place === 'house') for (const k of HOUSE_KEYS) if (a[k] !== b[k]) d.push(k);
+  return d;
+}
+function envText(env, key) {
+  return {
+    light: () => LIGHTS.find(l => l.key === env.light).name,
+    temp: () => `${env.tDay}°/${env.tNight}°`,
+    water: () => env.waterEvery ? `${env.waterMl}mL ${WATER_EVERY.find(w => w[0] === env.waterEvery)[1]}` : '물 안 줌',
+    soil: () => SOILS[env.soil].name,
+    fert: () => '비료 ' + FERTS.find(f => f.key === env.fert).name,
+    pot: () => POTS.find(p => p.key === env.pot).liters + 'L',
+    pollen: () => POLLEN[env.pollen].name,
+    month: () => MONTHS[env.month - 1] + '에 심음',
+    heat: () => '난방 ' + DEVICES.heat.find(x => x.key === env.heat).name,
+    vent: () => '환기 ' + DEVICES.vent.find(x => x.key === env.vent).name,
+    shade: () => '차광막 ' + DEVICES.shade.find(x => x.key === env.shade).name,
+    led: () => 'LED ' + DEVICES.led.find(x => x.key === env.led).name,
+    co2: () => '이산화탄소 ' + DEVICES.co2.find(x => x.key === env.co2).name,
+  }[key]();
+}
+function controlWarning(pots) {
+  const base = pots[0];
+  const lines = pots.map((p, i) => i && p.on ? [i, diffKeys(base.env, p.env)] : null).filter(Boolean);
+  const many = lines.filter(([, d]) => d.length > 1);
+  if (!base.on) return { bad: true, text: '화분 1은 기준이에요. 켜 두세요' };
+  if (many.length) return { bad: true, text: `화분 ${many.map(m => m[0] + 1).join(', ')}은 화분 1과 ${many[0][1].length}가지가 달라요 — 무엇 때문에 달라졌는지 알 수 없어요. 한 가지만 바꿔 보세요` };
+  const same = lines.filter(([, d]) => d.length === 0);
+  const txt = lines.filter(([, d]) => d.length === 1).map(([i, d]) => `화분 ${i + 1}: ${ENV_LABELS[d[0]]}`).join(' · ');
+  return { bad: false, text: (txt ? '✔ 한 가지씩만 다르다 — ' + txt : '') + (same.length ? `  (화분 ${same.map(s => s[0] + 1).join(', ')}은 화분 1과 같아요)` : '') };
+}
+function bestPot(results, crop) {
+  let best = -1, bestV = -1;
+  results.forEach((r, i) => { if (!r) return; const sm = summary(r[r.length - 1], crop), v = sm.score + sm.dry / 1e4; if (v > bestV) { bestV = v; best = i; } });
+  return best;
+}
+
+// ===== ⑥ 화면 (부작용은 여기에만) =====
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const ui = {
+  crop: 'bean',
+  place: 'lab', pots: potsFor('bean'),
+  sel: 0, guess: null, days: 95, speed: 1, runNo: 0,
+  play: null, results: null, logRows: [], graph: 'height',
+};
+
+function opt(label, sub, on, diff, fn) {
+  const b = document.createElement('button');
+  b.className = 'opt' + (on ? ' on' : '') + (diff ? ' diff' : '');
+  b.innerHTML = label + (sub ? `<small>${sub}</small>` : ''); b.onclick = fn; return b;
+}
+function stepper(val, unit, onDelta) {
+  const r = document.createElement('div'); r.className = 'row';
+  const m = document.createElement('button'); m.className = 'pm'; m.textContent = '−'; m.onclick = () => onDelta(-1);
+  const n = document.createElement('div'); n.className = 'num'; n.textContent = val + unit;
+  const p = document.createElement('button'); p.className = 'pm'; p.textContent = '+'; p.onclick = () => onDelta(1);
+  r.append(m, n, p); return r;
+}
+function section(box, title, sub) { const d = document.createElement('div'); d.className = 'label'; d.innerHTML = title + (sub ? ` <small>${sub}</small>` : ''); box.append(d); }
+function gridOf(cls, kids) { const g = document.createElement('div'); g.className = 'grid ' + cls; g.append(...kids); return g; }
+
+function renderPanel() {
+  const co = $('cropOpts'); co.innerHTML = '';
+  Object.entries(CROPS).forEach(([k, c]) => co.append(opt(c.emoji + ' ' + c.name, c.sci, ui.crop === k, false, () => {
+    if (ui.play || ui.crop === k) return;
+    ui.crop = k; ui.pots = potsFor(k, ui.place); ui.days = PLANS[k].day; ui.guess = null; ui.results = null; $('scrub').disabled = true; refresh();
+  })));
+  $('guessQ').textContent = PLANS[ui.crop].q;
+  const po = $('placeOpts'); po.innerHTML = '';
+  [['lab', '🧪 실험실', '빛 · 온도를 내가 정한다'], ['house', '🏠 서울 날씨 온실', '진짜 계절 · 날씨 + 온실 장치']].forEach(([k, n, sub]) => po.append(opt(n, sub, ui.place === k, false, () => {
+    if (ui.play || ui.place === k) return;
+    ui.place = k; ui.pots = potsFor(ui.crop, k); ui.results = null; ui.guess = null; $('scrub').disabled = true; refresh();
+  })));
+  const tabs = $('potTabs'); tabs.innerHTML = '';
+  ui.pots.forEach((p, i) => {
+    const t = document.createElement('button');
+    t.className = 'tab' + (i === ui.sel ? ' on' : '') + (p.on ? '' : ' off');
+    t.style.background = POT_COLORS[i]; t.textContent = `화분 ${i + 1}` + (i === 0 ? ' 기준' : '');
+    t.onclick = () => { if (ui.sel === i && i) { p.on = !p.on; } ui.sel = i; refresh(); };
+    tabs.append(t);
+  });
+  const p = ui.pots[ui.sel], e = p.env, base = ui.pots[0].env, box = $('potBox'); box.innerHTML = '';
+  const d = k => ui.sel > 0 && diffKeys(base, e).includes(k);
+  const set = (patch) => { Object.assign(e, patch); refresh(); };
+  const head = document.createElement('div'); head.className = 'row'; head.style.marginTop = '6px';
+  head.innerHTML = `<span style="font-size:14px;color:#b9dcc4;flex:1">${ui.sel ? (p.on ? '탭을 한 번 더 누르면 이 화분을 비워요' : '비어 있음 — 탭을 다시 누르면 써요') : '다른 화분은 이 화분과 비교해요'}</span>`;
+  const c = document.createElement('button'); c.className = 'small'; c.style.padding = '4px 8px';
+  if (ui.sel) { c.textContent = '화분 1과 같게'; c.onclick = () => set({ ...base }); } else { c.textContent = '알맞은 조건으로'; c.onclick = () => set(baseFor(ui.crop, ui.place)); }
+  head.append(c);
+  box.append(head);
+  if (e.place === 'house') {
+    section(box, '🗓 심는 달', '그 뒤로는 서울 날씨대로 계절이 흐른다');
+    box.append(gridOf('g6', MONTHS.map((m, k) => opt(m, '', e.month === k + 1, d('month') && e.month === k + 1, () => set({ month: k + 1 })))));
+    for (const [key, title, sub] of [['heat', '🔥 난방', '추운 밤에 데운다 · 연료비'], ['vent', '🪟 환기', '해가 나면 닫힌 온실은 바깥보다 20°C 넘게 뜨겁다'], ['shade', '⛱ 차광막', '햇빛과 열을 함께 가린다'], ['led', '💡 LED 보광', '해가 진 뒤 더 비춘다 · 전기료'], ['co2', '🫧 이산화탄소', '광합성 재료. 창을 열면 빠져나간다']]) {
+      section(box, title, sub);
+      box.append(gridOf('', DEVICES[key].map(o => opt(o.name, '', e[key] === o.key, d(key) && e[key] === o.key, () => set({ [key]: o.key })))));
+    }
+  } else {
+  section(box, '☀ 빛', '하루에 받는 빛의 양 (mol/m²)');
+  box.append(gridOf('', LIGHTS.map(l => opt(l.name, '하루 빛 ' + l.dli, e.light === l.key, d('light') && e.light === l.key, () => set({ light: l.key })))));
+  section(box, '🌡 온도', '빛이 있는 14시간은 낮, 나머지는 밤');
+  const tr = document.createElement('div'); tr.className = 'row';
+  const lab = t => { const s = document.createElement('span'); s.style.cssText = 'font-size:15px;color:#dff3e5'; s.textContent = t; return s; };
+  tr.append(lab('낮'), stepper(e.tDay, '°C', k => set({ tDay: clamp(e.tDay + k, 0, 45) })), lab('밤'), stepper(e.tNight, '°C', k => set({ tNight: clamp(e.tNight + k, -5, 35) })));
+  if (d('temp')) tr.style.outline = '2px dashed #ff9e7a';
+  box.append(tr);
+  }
+  section(box, '💧 물', `한 번에 ${e.waterMl}mL · 1주일에 ${e.waterEvery ? Math.round(e.waterMl * 7 / e.waterEvery) : 0}mL`);
+  const rg = document.createElement('input'); rg.type = 'range'; rg.min = 0; rg.max = 1000; rg.step = 50; rg.value = e.waterMl;
+  rg.oninput = () => { e.waterMl = +rg.value; refresh(); };
+  box.append(rg, gridOf('g6', WATER_EVERY.map(([v, n]) => opt(n, '', e.waterEvery === v, d('water') && e.waterEvery === v, () => set({ waterEvery: v })))));
+  section(box, '🪨 흙');
+  box.append(gridOf('g4', Object.entries(SOILS).map(([k, s]) => opt(s.name, s.note, e.soil === k, d('soil') && e.soil === k, () => set({ soil: k })))));
+  section(box, '🧪 비료', '1주일에 한 번');
+  box.append(gridOf('g4', FERTS.map(f => opt(f.name, '', e.fert === f.key, d('fert') && e.fert === f.key, () => set({ fert: f.key })))));
+  if (ui.crop !== 'bean') {
+    section(box, '🐝 꽃가루받이', ui.crop === 'tomato' ? '토마토 꽃은 흔들려야 꽃가루가 떨어진다' : '해바라기는 벌이 꽃가루를 옮겨 준다');
+    box.append(gridOf('', Object.entries(POLLEN).map(([k, pl]) => opt(pl.name, pl.note, e.pollen === k, d('pollen') && e.pollen === k, () => set({ pollen: k })))));
+  }
+  section(box, '🪴 화분 크기');
+  box.append(gridOf('', POTS.map(pt => opt(pt.name, pt.liters + 'L', e.pot === pt.key, d('pot') && e.pot === pt.key, () => set({ pot: pt.key })))));
+
+  const w = controlWarning(ui.pots); $('warn').textContent = w.text; $('warn').className = 'warn' + (w.bad ? '' : ' ok');
+  const g = $('guessOpts'); g.innerHTML = '';
+  ui.pots.forEach((pp, i) => { if (pp.on) g.append(opt(`화분 ${i + 1}`, '', ui.guess === i, false, () => { ui.guess = i; refresh(); })); });
+  const dd = $('daysOpts'); dd.innerHTML = '';
+  PLANS[ui.crop].days.forEach(([n, sub]) => dd.append(opt(n + '일', sub, ui.days === n, false, () => { ui.days = n; refresh(); })));
+  $('go').disabled = !!ui.play;
+}
+
+function viewAt(day, tod) {
+  return {
+    day, tod,
+    pots: ui.pots.map((p, i) => {
+      const r = ui.results && ui.results[i];
+      const s = r ? r[Math.min(day, r.length - 1)] : null;
+      let bubble = '';
+      if (r) for (let k = Math.min(day, r.length - 1); k > Math.max(0, day - 4); k--) { const ev = r[k].events.filter(Boolean); if (ev.length) { bubble = ev[ev.length - 1]; break; } }
+      return { on: p.on && (!ui.results || !!r), env: p.env, s, crop: CROPS[ui.crop], bubble: ui.play ? bubble : '' };
+    }),
+  };
+}
+
+const gctx = $('gr').getContext('2d');
+function renderGraphTabs() {
+  const box = $('graphTabs'); box.innerHTML = '';
+  GRAPHS.forEach(G => { const b = opt({ life: '한살이', temp: '온도', cost: '비용', height: '키', leaf: '잎 넓이', water: '흙 속 물', beans: '마른 무게' }[G.key], '', ui.graph === G.key, false, () => { ui.graph = G.key; renderGraphTabs(); drawGraphNow(); }); b.style.padding = '3px 8px'; box.append(b); });
+}
+function drawGraphNow(day) { drawGraph(gctx, ui.results, ui.graph, day == null ? (ui.play ? Math.floor(ui.play.t) : +$('scrub').value || ui.days) : day, CROPS[ui.crop]); }
+function refresh() { renderPanel(); renderGraphTabs(); if (!ui.play) { drawScene(ctx, viewAt(ui.results ? +$('scrub').value : 0)); drawGraphNow(); } }
+
+$('go').onclick = () => {
+  const crop = CROPS[ui.crop];
+  ui.results = ui.pots.map(p => p.on ? simulate(crop, p.env, ui.days) : null);
+  ui.runNo += 1; ui.play = { day: 0, t: 0 };
+  $('scrub').disabled = true; refresh();
+};
+$('speed').onclick = () => { ui.speed = ui.speed === 1 ? 3 : ui.speed === 3 ? 0.4 : 1; $('speed').textContent = '빠르기 ×' + ui.speed; };
+$('scrub').oninput = () => { drawScene(ctx, viewAt(+$('scrub').value)); drawGraphNow(+$('scrub').value); };
+
+function finishRun() {
+  const crop = CROPS[ui.crop], best = bestPot(ui.results, crop), base = ui.pots[0].env;
+  const rows = ui.pots.map((p, i) => {
+    if (!ui.results[i]) return '';
+    const s = ui.results[i][ui.days], sm = summary(s, crop);
+    const cond = i === 0 ? '기준: ' + (p.env.place === 'house' ? ['month', 'heat', 'vent', 'co2'] : ['light', 'temp', 'water', 'soil']).map(k => envText(p.env, k)).join(' · ')
+      : (diffKeys(base, p.env).map(k => `<b>${envText(p.env, k)}</b>`).join(' · ') || '화분 1과 같음');
+    const status = s.alive ? stageName(s, crop) : '💀 ' + s.cause;
+    return `<tr class="${i === best ? 'best' : ''}${i === 3 ? ' sep' : ''}"><td>${i === 0 ? '#' + ui.runNo + ' ' + crop.emoji + '<br>' + ui.days + '일' : ''}</td><td><span class="dot" style="background:${POT_COLORS[i]}"></span>${i + 1}</td><td>${cond}</td><td>${sm.height}cm</td><td>${sm.leaves}</td><td>${sm.fruitText}</td><td>${sm.harvestText}${i === best ? ' 🏆' : ''}</td><td>${status}</td><td>${s.cost ? s.cost.toLocaleString() + '원' : '-'}</td></tr>`;
+  }).join('');
+  const guessTxt = ui.guess == null ? '' : `<tr class="sep"><td></td><td colspan="8">${ui.guess === best ? '🎯 맞혔어요! ' : '🤔 예상은 화분 ' + (ui.guess + 1) + ' — '}${PLANS[ui.crop].q.replace(' 화분은?', '')} 화분은 <b>화분 ${best + 1}</b></td></tr>`;
+  ui.logRows.unshift(rows + guessTxt);
+  $('log').innerHTML = ui.logRows.join('');
+  $('scrub').max = ui.days; $('scrub').value = ui.days; $('scrub').disabled = false;
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (ui.play) {
+    ui.play.t += dt * ui.speed / 0.45;                                 // 하루 = 0.45초 (낮과 밤이 한 번씩)
+    const day = Math.min(ui.days, Math.floor(ui.play.t));
+    drawScene(ctx, viewAt(day, ui.speed > 2 ? 0.5 : ui.play.t % 1));    // 아주 빠를 때는 낮으로만
+    drawGraphNow(day);
+    if (day >= ui.days) { ui.play = null; finishRun(); refresh(); }
+  }
+  requestAnimationFrame(loop);
+}
+document.fonts.ready.then(() => { refresh(); requestAnimationFrame(loop); });
+
+</script>
+</body>
+</html>

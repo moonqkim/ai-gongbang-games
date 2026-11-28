@@ -84,6 +84,75 @@
   #lbLevel { font-size: 20px !important; color: #ffd166; opacity: 1 !important; font-weight: bold; }
   .mini em { display: block; font-style: normal; font-size: 12px; font-weight: bold; color: #333; }
   .mini i.exp { display: block; height: 5px; margin: 2px 6px 0; border-radius: 3px; background: linear-gradient(90deg, #2bb24c var(--p), rgba(0,0,0,.15) var(--p)); }
+  #luCols { display: flex; gap: 16px; align-items: flex-start; }
+  #luCols h3 { margin: 0 0 6px; font-size: 17px; }
+  .lulist { display: flex; flex-direction: column; gap: 4px; max-height: 470px; overflow: auto; padding: 2px; }
+  .luBtn { font-size: 14px !important; padding: 5px 10px !important; background: #fff; color: #222; text-align: left; border-left: 6px solid var(--team) !important; min-width: 190px; }
+  .luBtn.slot { min-width: 230px; }
+  .luBtn.on { background: #ffd166; }
+  .luBtn.drag { cursor: grab; touch-action: none; }
+  .luBtn.lifted { opacity: .35; }
+  .luBtn.ghost { position: fixed; z-index: 99; pointer-events: none; box-shadow: 0 6px 18px rgba(0,0,0,.5); transform: rotate(-3deg); }
+  .luSlot { display: flex; align-items: center; gap: 6px; border-radius: 10px; padding: 1px; }
+  .luSlot > span { width: 36px; font-weight: bold; font-size: 15px; }
+  .luSlot.over { outline: 3px dashed #ffd166; background: rgba(255,209,102,.15); }
+  #scStage { display: flex; gap: 28px; align-items: center; }
+  .scCard { width: 200px; height: 250px; border-radius: 16px; border: 4px solid var(--team, #888); display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 6px; color: #222; background: var(--bg, #f4f4f4); box-shadow: 0 0 24px var(--glow, transparent); }
+  .scCard.empty { background: repeating-linear-gradient(45deg, #444, #444 10px, #555 10px, #555 20px); color: #fff; }
+  .scCard.spin { animation: scSpin .12s linear infinite; }
+  @keyframes scSpin { from { transform: rotateY(0) } to { transform: rotateY(180deg) } }
+  .scCard .cTag { font-size: 15px; font-weight: bold; color: #fff; background: var(--team, #666); border-radius: 6px; padding: 2px 10px; }
+  .scCard .cNo { font-size: 52px; font-weight: 900; color: var(--team, #fff); line-height: 1; }
+  .scCard .cName { font-size: 26px; font-weight: bold; }
+  .scCard .cStat { font-size: 13px; padding: 0 8px; text-align: center; }
+  #scOdds { font-size: 14px; border-collapse: collapse; }
+  #scOdds td { padding: 2px 8px; }
+  #scOdds td:last-child { text-align: right; }
+  #scOdds tr.locked { opacity: .45; }
+  .mini.star2 { background: #e6f0ff; } .mini.star3 { background: #dff7e4; } .mini.star4 { background: #f3e2ff; } .mini.star5 { background: #ffe0e0; }
+  .mini.impact { background: linear-gradient(160deg, #ffe7d1, #ff9a52); } .mini.gg { background: linear-gradient(160deg, #fffbe0, #e6c200); }
+  .mini.allstar, .mini.mrallstar { background: linear-gradient(160deg, #e0f4ff, #7cc4ff); border-width: 3px; }
+  .mini.awake { box-shadow: 0 0 10px #b388ff; border-color: #b388ff; }
+  .mini.pickable { cursor: pointer; } .mini.picked { outline: 3px solid #ffd166; }
+  #grow { justify-content: flex-start; gap: 6px; padding: 8px 0; }
+  .grHead { display: flex; align-items: center; gap: 14px; }
+  .grHead h2 { font-size: 22px; } #grItems { font-size: 13px; opacity: .85; max-width: 380px; }
+  #grBack, #cbBack { font-size: 14px !important; padding: 5px 12px !important; background: #fff; color: #222; }
+  #combo { justify-content: flex-start; gap: 6px; padding: 10px 0; }
+  #combo > *, .tiles { flex-shrink: 0; }
+  .step { margin: 0 0 4px; font-size: 14px; color: #ffd166; font-weight: bold; text-align: left; }
+  .cardgrid.small { grid-template-columns: repeat(3, 76px); max-height: 450px; gap: 4px; }
+  .cardgrid.small .mini b { font-size: 16px; } .cardgrid.small .mini span { font-size: 12px; } .cardgrid.small .mini em { font-size: 10px; }
+  #grCols { display: flex; gap: 12px; align-items: flex-start; }
+  #grRight { width: 380px; text-align: left; }
+  #grCard { background: rgba(255,255,255,.1); border-radius: 12px; padding: 6px 10px; border-left: 8px solid var(--team); }
+  #grCard b { font-size: 19px; } #grCard .big { float: right; font-size: 26px; font-weight: 900; color: #ffd166; }
+  #grCard div { font-size: 12px; opacity: .85; }
+  #grTabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 6px 0; }
+  #grTabs button { font-size: 14px; padding: 6px 2px; background: rgba(255,255,255,.15); color: #fff; }
+  #grTabs button.on { background: #ffd166; color: #222; }
+  #grBody { background: rgba(255,255,255,.08); border-radius: 12px; padding: 8px 10px; font-size: 14px; }
+  #grBody .what { margin: 0 0 6px; } #grBody .now { margin: 0 0 6px; font-size: 16px; font-weight: bold; }
+  .tiles { display: flex; flex-wrap: wrap; gap: 4px; max-height: 150px; overflow: auto; margin-bottom: 6px; }
+  .tile { width: 70px; border-radius: 8px; padding: 3px 2px; text-align: center; background: #f4f4f4; color: #222; border: 2px solid var(--team, #999); font-size: 11px; cursor: pointer; }
+  .tile b { display: block; font-size: 15px; } .tile.item { background: #fff3c4; border-color: #e0a800; }
+  .tile.sel { outline: 3px solid #ffd166; transform: translateY(-2px); box-shadow: 0 0 10px #ffd166; }
+  .goBtn { width: 100%; font-size: 19px !important; padding: 10px !important; background: #ffd166 !important; color: #222 !important; }
+  .goBtn:disabled { opacity: .35; cursor: default; }
+  .why { margin: 4px 0 0; font-size: 13px; color: #ffb4b4; } .result { margin: 6px 0 0; font-size: 16px; font-weight: bold; color: #ffd166; min-height: 20px; }
+  .potRow { display: flex; gap: 8px; margin-bottom: 6px; } .potRow span { flex: 1; text-align: center; font-size: 22px; font-weight: 900; border-radius: 8px; padding: 4px; background: rgba(255,255,255,.12); }
+  .pot-S { color: #ff8cf0; } .pot-A { color: #ffd166; } .pot-B { color: #7dff9a; } .pot-C { color: #ddd; }
+  .gauge { display: inline-block; width: 120px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #2bb24c var(--p), rgba(255,255,255,.2) var(--p)); vertical-align: middle; }
+  .shopBox { background: rgba(255,255,255,.1); border-radius: 14px; padding: 14px 20px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .shopBox b { font-size: 24px; } .shopBox span { font-size: 15px; text-align: center; }
+  #shOpen, #grBack, #shBack, #msBack { font-size: 17px; padding: 9px 16px; background: #fff; color: #222; }
+  #shBuy:disabled, #shOpen:disabled { opacity: .35; cursor: default; }
+  #msList { display: flex; flex-direction: column; gap: 6px; width: min(560px, 92%); }
+  .msRow { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.08); border-radius: 10px; padding: 7px 12px; font-size: 16px; }
+  .msRow span { flex: 1; text-align: left; } .msRow small { opacity: .7; }
+  .msRow button { font-size: 15px; padding: 6px 12px; background: #ffd166; color: #222; }
+  .msRow button:disabled { background: #fff; opacity: .4; cursor: default; }
   .mini small { display: block; font-size: 11px; opacity: .75; }
 </style>
 </head>
@@ -125,6 +194,59 @@
     <div id="mcGrid" class="cardgrid"></div>
     <button id="mcBack" class="bigBtn">◀ 로비로</button>
   </div>
+  <div id="lineupEdit" class="panel" style="display:none">
+    <h2>📋 라인업 설정</h2>
+    <p class="note" style="color:#ffd166;opacity:1;font-size:16px">✋ 타자를 끌어다 원하는 타순에 놓으세요 · 투수는 누르면 선발이 돼요</p>
+    <div id="luCols">
+      <div><h3>⚾ 선발 투수</h3><div id="luPitchers" class="lulist"></div></div>
+      <div><h3>🏏 타순</h3><div id="luOrder" class="lulist"></div></div>
+      <div><h3>🪑 후보 타자</h3><div id="luBench" class="lulist"></div></div>
+    </div>
+    <div class="lgrow"><button id="luSave" class="bigBtn">저장</button><button id="luReset">처음 라인업으로</button><button id="luBack">취소</button></div>
+  </div>
+  <div id="scout" class="panel" style="display:none">
+    <h2>🔍 스카우트</h2>
+    <p id="scGp" style="margin:0;font-size:20px;font-weight:bold;color:#ffd166"></p>
+    <div id="scStage"><div id="scCard" class="scCard empty"><span class="cTag">?</span><span class="cNo">?</span><span class="cName">누가 올까요?</span><span class="cStat"></span></div>
+      <table id="scOdds"></table></div>
+    <p id="scMsg" style="margin:0;font-size:19px;min-height:26px"></p>
+    <div class="lgrow"><button id="scGo" class="bigBtn"></button><button id="scBack">◀ 로비로</button></div>
+  </div>
+  <div id="grow" class="panel" style="display:none">
+    <div class="grHead"><button id="grBack">◀ 로비로</button><h2>💪 선수 육성</h2><span id="grItems"></span></div>
+    <div id="grCols">
+      <div><p class="step">① 키울 선수를 누르세요</p><div id="grGrid" class="cardgrid small"></div></div>
+      <div id="grRight">
+        <div id="grCard"></div>
+        <div id="grTabs"></div>
+        <div id="grBody"></div>
+      </div>
+    </div>
+  </div>
+  <div id="combo" class="panel" style="display:none">
+    <div class="grHead"><button id="cbBack">◀ 로비로</button><h2>🧪 조합</h2><span id="cbInfo"></span></div>
+    <p class="step">① 넣을 선수 카드를 2~5장 누르세요 (약한 카드부터 보여요)</p>
+    <div id="cbTiles" class="tiles" style="width:min(680px,94%);max-height:150px"></div>
+    <p class="step">② 보장권 (쓰면 그 카드가 꼭 나와요)</p>
+    <div id="cbTickets" class="tiles" style="width:min(680px,94%)"></div>
+    <div class="lgrow"><button id="cbGo" class="goBtn" style="width:300px"></button>
+      <div id="cbCard" class="scCard empty" style="width:150px;height:150px"><span class="cTag">?</span><span class="cNo">?</span><span class="cName"></span><span class="cStat"></span></div></div>
+    <p id="cbMsg" class="result"></p>
+  </div>
+  <div id="shop" class="panel" style="display:none">
+    <h2>🛒 상점</h2>
+    <p id="shGp" style="margin:0;font-size:20px;font-weight:bold;color:#ffd166"></p>
+    <div class="shopBox"><b>📦 육성 박스</b><span>🏋️ 훈련 카드 2~3 · 🔨 강화 카드 1~2<br>📜 계승 카드 20% · 🔥 특훈 카드 15%</span>
+      <div class="lgrow"><button id="shBuy" class="bigBtn"></button><button id="shOpen"></button></div></div>
+    <p id="shMsg" style="margin:0;font-size:18px;min-height:24px"></p>
+    <p class="note">박스는 도전과제를 깨도 받아요</p>
+    <button id="shBack">◀ 로비로</button>
+  </div>
+  <div id="mission" class="panel" style="display:none">
+    <h2>🎯 도전과제</h2>
+    <div id="msList"></div>
+    <button id="msBack">◀ 로비로</button>
+  </div>
   <div id="menu" style="display:none">
     <h2 id="lbTitle"></h2>
     <p id="lbLevel"></p>
@@ -133,7 +255,8 @@
     <p>내가 먼저 공격, AI는 나중 공격 · 전적에 기록돼요</p>
     <button id="lbFriend">👫 친구와 경기</button>
     <p>한 컴퓨터로 번갈아 투수·타자 · 친구는 팀을 골라요</p>
-    <div class="lgrow"><button id="lbCards" class="small">🃏 내 카드</button><button id="lbHow" class="small">❓ 하는 법</button><button id="lbOut" class="small">🚪 다른 별명</button></div>
+    <div class="lgrow"><button id="lbGrow" class="small">💪 육성</button><button id="lbCombine" class="small">🧪 조합</button><button id="lbShop" class="small">🛒 상점</button><button id="lbMission" class="small">🎯 도전과제</button></div>
+    <div class="lgrow"><button id="lbScout" class="small">🔍 스카우트</button><button id="lbLineup" class="small">📋 라인업</button><button id="lbCards" class="small">🃏 내 카드</button><button id="lbHow" class="small">❓ 하는 법</button><button id="lbOut" class="small">🚪 다른 별명</button></div>
     <p style="font-size:12px;opacity:.55;margin-top:6px">관중 소리: Work With Sounds / Torsten Nilsson (CC BY 4.0, Wikimedia Commons)</p>
   </div>
   <div id="teamPick" class="panel" style="display:none">
@@ -211,14 +334,14 @@ let TEAM_COLOR = { A: '#c0392b', B: '#1f4fa8' };   // 팀을 고르면 그 팀 �
 // sig = 시그니처 카드 후보: 2026 정규시즌에 팀에서 가장 잘한 타자 2 · 투수 2 (KBO 공식 기록실 2026-11-28 확인). 주요 선수(투수 1 · 타자 1)는 사람이 고르고 나머지 타자는 뽑기
 // ═════════════════════════════════════════════
 const TEAMS = [
-  { id: 'kia',     name: 'KIA 타이거즈',  short: 'KIA',  color: '#ea0029', pitchers: ['양현종', '이의리', '윤영철', '김도현', '정해영', '네일', '올러', '조상우', '전상현', '최지민'],
-    batters: ['김도영', '나성범', '김선빈', '김태군', '한준수', '오선우', '김호령', '윤도현', '김석환', '이창진', '박민', '김규성', '카스트로', '박정우', '변우혁', '고종욱', '정해원', '주효상', '하주석'],
-    nums: { '양현종': 54, '이의리': 48, '윤영철': 13, '김도현': 60, '정해영': 62, '네일': 40, '올러': 33, '조상우': 11, '전상현': 51, '최지민': 39, '김도영': 5, '나성범': 47, '김선빈': 3, '김태군': 42, '한준수': 25, '오선우': 56, '김호령': 27, '윤도현': 16, '김석환': 35, '이창진': 8, '박민': 2, '김규성': 14, '카스트로': 26, '박정우': 1, '변우혁': 29, '고종욱': 57, '정해원': 9, '주효상': 22, '하주석': 30 },
+  { id: 'kia',     name: 'KIA 타이거즈',  short: 'KIA',  color: '#ea0029', pitchers: ['양현종', '이의리', '윤영철', '김도현', '정해영', '네일', '올러', '조상우', '전상현', '최지민', '성영탁', '김태형'],
+    batters: ['김도영', '나성범', '김선빈', '김태군', '한준수', '오선우', '김호령', '윤도현', '김석환', '이창진', '박민', '김규성', '카스트로', '박정우', '변우혁', '고종욱', '정해원', '주효상', '하주석', '박재현', '이호연'],
+    nums: { '이호연': 36, '박재현': 15, '김태형': 10, '성영탁': 65, '양현종': 54, '이의리': 48, '윤영철': 13, '김도현': 60, '정해영': 62, '네일': 40, '올러': 33, '조상우': 11, '전상현': 51, '최지민': 39, '김도영': 5, '나성범': 47, '김선빈': 3, '김태군': 42, '한준수': 25, '오선우': 56, '김호령': 27, '윤도현': 16, '김석환': 35, '이창진': 8, '박민': 2, '김규성': 14, '카스트로': 26, '박정우': 1, '변우혁': 29, '고종욱': 57, '정해원': 9, '주효상': 22, '하주석': 30 },
     sig: { batters: [{ name: '김도영', stat: '.308 · 45홈런 · 118타점' }, { name: '나성범', stat: '.303 · 31홈런 · 97타점' }],
             pitchers: [{ name: '올러', stat: '11승 · 3.13 · 180탈삼진' }, { name: '네일', stat: '13승 · 3.49 · 156탈삼진' }] } },
-  { id: 'samsung', name: '삼성 라이온즈', short: '삼성', color: '#074ca1', pitchers: ['원태인', '최원태', '이승현', '배찬승', '김재윤', '후라도', '페덱', '이호성', '김태훈', '양창섭'],
+  { id: 'samsung', name: '삼성 라이온즈', short: '삼성', color: '#074ca1', pitchers: ['원태인', '최원태', '이승현', '배찬승', '김재윤', '후라도', '페덱', '이호성', '김태훈', '양창섭', '이승민'],
     batters: ['구자욱', '김영웅', '강민호', '최형우', '김지찬', '이재현', '김성윤', '류지혁', '김헌곤', '이성규', '전병우', '박승규', '디아즈', '김도환', '박세혁', '박계범', '심재훈', '김재혁'],
-    nums: { '원태인': 18, '최원태': 20, '이승현': 57, '배찬승': 55, '김재윤': 62, '후라도': 75, '페덱': 59, '이호성': 1, '김태훈': 27, '양창섭': 42, '구자욱': 5, '김영웅': 30, '강민호': 47, '최형우': 34, '김지찬': 58, '이재현': 7, '김성윤': 39, '류지혁': 16, '김헌곤': 32, '이성규': 13, '전병우': 61, '박승규': 66, '디아즈': 0, '김도환': 24, '박세혁': 52, '박계범': 9, '심재훈': 6, '김재혁': 8 },
+    nums: { '이승민': 28, '원태인': 18, '최원태': 20, '이승현': 57, '배찬승': 55, '김재윤': 62, '후라도': 75, '페덱': 59, '이호성': 1, '김태훈': 27, '양창섭': 42, '구자욱': 5, '김영웅': 30, '강민호': 47, '최형우': 34, '김지찬': 58, '이재현': 7, '김성윤': 39, '류지혁': 16, '김헌곤': 32, '이성규': 13, '전병우': 61, '박승규': 66, '디아즈': 0, '김도환': 24, '박세혁': 52, '박계범': 9, '심재훈': 6, '김재혁': 8 },
     sig: { batters: [{ name: '구자욱', stat: '.371 · 15홈런 · 102타점' }, { name: '디아즈', stat: '.305 · 26홈런 · 129타점' }],
             pitchers: [{ name: '후라도', stat: '9승 · 3.54 · 98탈삼진' }, { name: '김재윤', stat: '35세이브 · 3.22' }] } },
   { id: 'lg',      name: 'LG 트윈스',     short: 'LG',   color: '#c30452', pitchers: ['임찬규', '손주영', '송승기', '김영우', '유영찬', '톨허스트', '카라스코', '박시원', '김윤식', '김진성'],
@@ -262,10 +385,107 @@ const TEAMS = [
     sig: { batters: [{ name: '데이비슨', stat: '.297 · 28홈런 · 89타점' }, { name: '서건창', stat: '.308 · 3홈런 · 32타점' }],
             pitchers: [{ name: '알칸타라', stat: '9승 · 3.87 · 137탈삼진' }, { name: '안우진', stat: '5승 · 3.54 · 132탈삼진' }] } },
 ];
+// 특별 카드 대상(실제 기록). { team, name, role: 'B'|'P', note: 카드에 적을 한 줄 }
+// 골든글러브 = 2025 수상자 중 2026 KBO 선수(폰세 · 송성문은 해외 진출로 뺌. 2026 시상식은 12월 8일)
+// 올스타 = 2026 올스타전 베스트12(KBO 6월 24일 발표), 미스터올스타 = 2026(7월 11일), 임팩트 = 2026 대기록 · 타이틀 (2026-11-28 확인)
+// 옛날(은퇴) 선수: { team, name, role, no, year, note }. 스카우트 · 조합에서 그 해 카드로 나옴
+// KBO 공식 은퇴선수 기록(2026-11-28 확인). 해커 · 유한준은 그 시즌 등번호를 확인 못 해 뺌
+const LEGENDS = [
+  { team: 'kia', name: '이종범', role: 'B', no: '7', year: 1994, note: '1994 · 타율 .393 · 196안타 · 84도루' },
+  { team: 'kia', name: '김성한', role: 'B', no: '11', year: 1988, note: '1988 · 30홈런 · 89타점 · 타율 .324' },
+  { team: 'samsung', name: '이승엽', role: 'B', no: '36', year: 2003, note: '2003 · 56홈런 · 144타점' },
+  { team: 'samsung', name: '양준혁', role: 'B', no: '10', year: 1993, note: '1993 · 타율 .341 · 23홈런 · 90타점' },
+  { team: 'lg', name: '박용택', role: 'B', no: '33', year: 2009, note: '2009 · 타율 .372 · 168안타' },
+  { team: 'lg', name: '이병규', role: 'B', no: '9', year: 1999, note: '1999 · 타율 .349 · 30홈런 · 192안타' },
+  { team: 'hanwha', name: '장종훈', role: 'B', no: '35', year: 1992, note: '1992 · 41홈런 · 119타점' },
+  { team: 'lotte', name: '이대호', role: 'B', no: '10', year: 2010, note: '2010 · 타율 .364 · 44홈런 · 133타점' },
+  { team: 'ssg', name: '박경완', role: 'B', no: '26', year: 2004, note: '2004 · 34홈런 · 79타점' },
+  { team: 'ssg', name: '정근우', role: 'B', no: '8', year: 2009, note: '2009 · 타율 .350 · 168안타 · 53도루' },
+  { team: 'kiwoom', name: '박병호', role: 'B', no: '52', year: 2015, note: '2015 · 53홈런 · 146타점' },
+  { team: 'nc', name: '테임즈', role: 'B', no: '14', year: 2015, note: '2015 · 타율 .381 · 47홈런 · 40도루' },
+  { team: 'kt', name: '박경수', role: 'B', no: '6', year: 2015, note: '2015 · 22홈런 · 73타점' },
+  { team: 'kia', name: '선동열', role: 'P', no: '18', year: 1986, note: '1986 · 24승 · 평균자책 0.99 · 214탈삼진' },
+  { team: 'samsung', name: '오승환', role: 'P', no: '21', year: 2011, note: '2011 · 47세이브 · 평균자책 0.63' },
+  { team: 'lg', name: '김용수', role: 'P', no: '41', year: 1995, note: '1995 · 30세이브 · 평균자책 1.43' },
+  { team: 'doosan', name: '박철순', role: 'P', no: '21', year: 1982, note: '1982 · 24승 · 평균자책 1.84' },
+  { team: 'doosan', name: '니퍼트', role: 'P', no: '40', year: 2016, note: '2016 · 22승 · 평균자책 2.95' },
+  { team: 'hanwha', name: '송진우', role: 'P', no: '21', year: 1992, note: '1992 · 19승 · 17세이브' },
+  { team: 'hanwha', name: '구대성', role: 'P', no: '15', year: 1996, note: '1996 · 18승 · 24세이브 · 평균자책 1.88' },
+  { team: 'lotte', name: '최동원', role: 'P', no: '11', year: 1984, note: '1984 · 27승 · 223탈삼진' },
+  { team: 'kiwoom', name: '손승락', role: 'P', no: '1', year: 2013, note: '2013 · 46세이브 · 평균자책 2.30' },
+];
+const SPECIAL = {
+  gg: [
+    { team: 'doosan', name: '양의지', role: 'B', note: '2025 포수' },
+    { team: 'samsung', name: '디아즈', role: 'B', note: '2025 1루수' },
+    { team: 'lg', name: '신민재', role: 'B', note: '2025 2루수' },
+    { team: 'nc', name: '김주원', role: 'B', note: '2025 유격수' },
+    { team: 'kt', name: '안현민', role: 'B', note: '2025 외야수' },
+    { team: 'samsung', name: '구자욱', role: 'B', note: '2025 외야수' },
+    { team: 'lotte', name: '레이예스', role: 'B', note: '2025 외야수' },
+    { team: 'samsung', name: '최형우', role: 'B', note: '2025 지명타자' }],
+  allstar: [
+    { team: 'doosan', name: '곽빈', role: 'P', note: '드림 선발' },
+    { team: 'samsung', name: '이승민', role: 'P', note: '드림 중간' },
+    { team: 'doosan', name: '이영하', role: 'P', note: '드림 마무리' },
+    { team: 'doosan', name: '양의지', role: 'B', note: '드림 포수' },
+    { team: 'samsung', name: '디아즈', role: 'B', note: '드림 1루' },
+    { team: 'doosan', name: '박준순', role: 'B', note: '드림 2루' },
+    { team: 'ssg', name: '최정', role: 'B', note: '드림 3루' },
+    { team: 'doosan', name: '박찬호', role: 'B', note: '드림 유격' },
+    { team: 'samsung', name: '구자욱', role: 'B', note: '드림 외야' },
+    { team: 'doosan', name: '정수빈', role: 'B', note: '드림 외야' },
+    { team: 'kt', name: '최원준', role: 'B', note: '드림 외야' },
+    { team: 'samsung', name: '최형우', role: 'B', note: '드림 지명' },
+    { team: 'kia', name: '올러', role: 'P', note: '나눔 선발' },
+    { team: 'kia', name: '정해영', role: 'P', note: '나눔 중간' },
+    { team: 'kia', name: '성영탁', role: 'P', note: '나눔 마무리' },
+    { team: 'hanwha', name: '허인서', role: 'B', note: '나눔 포수' },
+    { team: 'lg', name: '오스틴', role: 'B', note: '나눔 1루' },
+    { team: 'nc', name: '박민우', role: 'B', note: '나눔 2루' },
+    { team: 'kia', name: '김도영', role: 'B', note: '나눔 3루' },
+    { team: 'nc', name: '김주원', role: 'B', note: '나눔 유격' },
+    { team: 'lg', name: '박해민', role: 'B', note: '나눔 외야' },
+    { team: 'hanwha', name: '문현빈', role: 'B', note: '나눔 외야' },
+    { team: 'kia', name: '박재현', role: 'B', note: '나눔 외야' },
+    { team: 'hanwha', name: '강백호', role: 'B', note: '나눔 지명' }],
+  mrallstar: [
+    { team: 'hanwha', name: '허인서', role: 'B', note: '2026 올스타전 5타수 4안타' }],
+  impact: [
+    { team: 'lotte', name: '레이예스', role: 'B', note: '10월 12일 시즌 211안타 신기록' },
+    { team: 'kt', name: '최원준', role: 'B', note: '10월 시즌 204안타' },
+    { team: 'ssg', name: '박성한', role: 'B', note: '개막 22경기 연속 안타 신기록' },
+    { team: 'samsung', name: '최형우', role: 'B', note: '5월 3일 통산 최다 안타 1위' },
+    { team: 'hanwha', name: '류현진', role: 'P', note: '5월 24일 한·미 통산 200승' },
+    { team: 'kia', name: '김태형', role: 'P', note: '5월 26일 6이닝 무안타 첫 승' },
+    { team: 'ssg', name: '김재환', role: 'B', note: '6월 20일 3연타석 홈런' },
+    { team: 'kiwoom', name: '안치홍', role: 'B', note: '5월 10일 끝내기 만루홈런' },
+    { team: 'kia', name: '이호연', role: 'B', note: '8월 25일 대타 역전 끝내기 만루홈런' },
+    { team: 'samsung', name: '강민호', role: 'B', note: '4월 1일 최초 2,500경기 출장' },
+    { team: 'ssg', name: '최정', role: 'B', note: '최초 21시즌 연속 두 자릿수 홈런' },
+    { team: 'kia', name: '김도영', role: 'B', note: '홈런왕 45개' },
+    { team: 'doosan', name: '곽빈', role: 'P', note: '평균자책점 · 탈삼진 2관왕' },
+    { team: 'samsung', name: '구자욱', role: 'B', note: '수위타자 타율 .371' }],
+};
 const LINEUP_SIZE = 9, STAR_SLOT = 3;   // 시그니처 타자는 4번 자리(0부터 세어 3)
 const SIG_YEAR = 2026;                  // 시그니처 카드 = 이 해에 잘한 선수
-// 카드 종류: 지금은 1성(시즌) · 시그니처 두 가지만 씀
-const CARD = { star1: { label: '★1 시즌', mark: '★1' }, sig: { label: `시그니처 ${SIG_YEAR}`, mark: '✍️' } };
+// 카드 종류. power = 카드 힘(레벨처럼 능력에 더해짐), unlock = 스카우트에서 나오기 시작하는 팀 레벨
+const CARD = {
+  star1:     { label: '1성 시즌',      mark: '★1', power: 0, unlock: 1 },
+  star2:     { label: '2성 시즌',      mark: '★2', power: 1, unlock: 1 },
+  star3:     { label: '3성 시즌',      mark: '★3', power: 2, unlock: 1 },
+  star4:     { label: '4성 시즌',      mark: '★4', power: 3, unlock: 1 },
+  star5:     { label: '5성 시즌',      mark: '★5', power: 4, unlock: 1 },
+  impact:    { label: '임팩트 2026',   mark: '💥', power: 5, unlock: 1 },
+  sig:       { label: `시그니처 ${SIG_YEAR}`, mark: '✍️', power: 6, unlock: 1 },
+  gg:        { label: '골든글러브 2025',     mark: '🧤', power: 7, unlock: 10 },
+  allstar:   { label: '올스타 2026',    mark: '🌟', power: 7, unlock: 10 },
+  mrallstar: { label: '미스터올스타',   mark: '👑', power: 8, unlock: 10 },
+};
+const cardId = (teamId, name) => `${teamId}:${name}`;
+const CARD_YEAR = { gg: 2025 };          // 그 밖의 카드는 모두 2026 시즌
+const yearOf = grade => CARD_YEAR[grade] || 2026;
+const idName = id => id.slice(id.indexOf(':') + 1);
 // 후보에서 n명 뽑기 (rs: 0~1 난수 n개). 같은 선수는 두 번 나오지 않음
 function drawPlayers(pool, n, rs) {
   const rest = [...pool];
@@ -278,17 +498,17 @@ function buildSide(choice) {
   const others = choice.team.sig.batters.map(c => c.name).filter(name => name !== choice.batter);
   const pool = [...others, ...choice.team.batters.filter(name => name !== choice.batter && !others.includes(name))];
   const order = [pool[1], pool[2], pool[0], ...pool.slice(3, LINEUP_SIZE - 1)];   // 잘 치는 후보는 4번 앞(3번)
-  const rest = order
-    .map(name => ({ name, card: 'star1' }));
-  return { team: choice.team, pitcher: choice.pitcher,
-           batters: [...rest.slice(0, STAR_SLOT), { name: choice.batter, card: 'sig' }, ...rest.slice(STAR_SLOT)] };
+  const t = choice.team, player = (name, card) => ({ name, card, id: cardId(t.id, name), no: backNumber(t, name) });
+  const rest = order.map(name => player(name, 'star1'));
+  return { team: t, pitcher: choice.pitcher, pitcherCard: 'sig', pitcherId: cardId(t.id, choice.pitcher), pitcherNo: backNumber(t, choice.pitcher),
+           batters: [...rest.slice(0, STAR_SLOT), player(choice.batter, 'sig'), ...rest.slice(STAR_SLOT)] };
 }
 // 출전 선수 화면에 보일 줄: 「✍️ 4번 김도영 (5)」 · 「★1 1번 박찬호 (1)」
-// levels: 이름 → 레벨 (상대 팀은 {} 로 넘겨 레벨을 안 보임)
+// levels: 카드 id → 레벨 (상대 팀은 {} 로 넘겨 레벨을 안 보임)
 function lineupRows(side, levels) {
-  const no = name => `${name} (${backNumber(side.team, name)})${name in levels ? ` Lv.${levels[name]}` : ''}`;
-  return [`${CARD.sig.mark} 투수 ${no(side.pitcher)}`,
-          ...side.batters.map((p, i) => `${CARD[p.card].mark} ${i + 1}번 ${no(p.name)}`)];
+  const no = (name, num, id) => `${name} (${num})${id in levels ? ` Lv.${levels[id]}` : ''}`;
+  return [`${CARD[side.pitcherCard].mark} 투수 ${no(side.pitcher, side.pitcherNo, side.pitcherId)}`,
+          ...side.batters.map((p, i) => `${CARD[p.card].mark} ${i + 1}번 ${no(p.name, p.no, p.id)}`)];
 }
 // 시그니처 카드 후보에서 그 선수의 기록 찾기
 function sigStat(team, name) {
@@ -306,20 +526,60 @@ function randomChoice(teams, rs) {
 // 저장 데이터 (순수 함수). 별명 하나 = 저장 하나. 시각은 인자(now)로 받음
 // ═════════════════════════════════════════════
 const SAVE_VERSION = 1;
+const START_GP = 300;           // 처음 주는 게임포인트
 function isValidNick(nick) { const t = nick.trim(); return t.length >= 2 && t.length <= 10; }
 function newSave(nick, now) {
   return { version: SAVE_VERSION, nick, createdAt: now, lastPlayedAt: now,
-           team: '', sigPitcher: '', sigBatter: '', cards: [], tutorialDone: false, record: { win: 0, loss: 0, draw: 0 } };
+           team: '', sigPitcher: '', sigBatter: '', cards: [], lineup: { pitcher: '', batters: [] }, gp: START_GP,
+           items: { ...ITEMS0 }, spares: [], uidSeq: 1, claimed: [], stats: { ...STATS0 },
+           tutorialDone: false, record: { win: 0, loss: 0, draw: 0 } };
 }
 // 처음 받는 카드: 고른 시그니처 2장 + 그 팀 나머지 선수 전부 1성
 function starterCards(team, sigPitcher, sigBatter) {
-  const card = (name, role) => ({ name, role, grade: name === sigPitcher || name === sigBatter ? 'sig' : 'star1', level: 1, exp: 0 });
+  const card = (name, role) => newCard({ team: team.id, name, role, grade: name === sigPitcher || name === sigBatter ? 'sig' : 'star1', note: '',
+                                         no: backNumber(team, name) });
   return [...team.pitchers.map(n => card(n, 'P')), ...team.batters.map(n => card(n, 'B'))];
 }
 function withTeam(save, choice) {
-  return { ...save, team: choice.team.id, sigPitcher: choice.pitcher, sigBatter: choice.batter,
-           cards: starterCards(choice.team, choice.pitcher, choice.batter) };
+  const base = { ...save, team: choice.team.id, sigPitcher: choice.pitcher, sigBatter: choice.batter,
+                 cards: starterCards(choice.team, choice.pitcher, choice.batter) };
+  return { ...base, lineup: defaultLineup(choice) };
 }
+// ═════════════════════════════════════════════
+// 라인업 (순수 함수). lineup = { pitcher: 선발 투수 카드 id, batters: 1~9번 타자 카드 id 9개 }. id = 「팀:이름」
+// ═════════════════════════════════════════════
+// 처음 라인업: 시그니처 타자 4번 · 시그니처 투수 선발 (buildSide와 같은 순서)
+function defaultLineup(choice) {
+  const side = buildSide(choice);
+  return { pitcher: side.pitcherId, batters: side.batters.map(p => p.id) };
+}
+// 타순 칸(slot)에 타자(name)를 넣음. 이미 다른 칸에 있으면 두 칸을 맞바꿈
+function placeBatter(lineup, slot, name) {
+  const batters = [...lineup.batters], from = batters.indexOf(name);
+  if (from >= 0) batters[from] = batters[slot];
+  batters[slot] = name;
+  return { ...lineup, batters };
+}
+function swapSlots(lineup, a, b) { return placeBatter(lineup, b, lineup.batters[a]); }
+function withPitcher(lineup, name) { return { ...lineup, pitcher: name }; }
+// 가진 카드로만, 타자 9명이 서로 다르게
+function isValidLineup(lineup, cards) {
+  const has = role => id => cards.some(c => c.id === id && c.role === role);
+  return lineup.batters.length === LINEUP_SIZE && new Set(lineup.batters).size === LINEUP_SIZE &&
+         lineup.batters.every(has('B')) && has('P')(lineup.pitcher);
+}
+// 저장된 라인업으로 경기용 출전 선수 만들기 (카드 등급 그대로)
+// 다른 팀에서 온 선수도 유니폼은 내 팀(team) 것, 등번호는 원래 팀 번호
+function sideFromSave(save, teams) {
+  const team = teams.find(t => t.id === save.team);
+  if (team === undefined) throw new Error(`저장된 팀 없음: ${save.team}`);
+  if (!isValidLineup(save.lineup, save.cards)) throw new Error('라인업이 올바르지 않음');
+  const card = id => save.cards.find(c => c.id === id), no = c => c.no;
+  const p = card(save.lineup.pitcher);
+  return { team, pitcher: p.name, pitcherCard: p.grade, pitcherId: p.id, pitcherNo: no(p),
+           batters: save.lineup.batters.map(id => { const c = card(id); return { name: c.name, card: c.grade, id, no: no(c) }; }) };
+}
+function benchBatters(lineup, cards) { return cards.filter(c => c.role === 'B' && !lineup.batters.includes(c.id)).map(c => c.id); }
 // 로딩이 끝난 뒤 갈 곳: 팀이 없으면 팀 설정 → 하는 법을 안 봤으면 하는 법 → 로비
 function nextStep(save) { return save.team === '' ? 'team' : !save.tutorialDone ? 'howto' : 'lobby'; }
 // AI 경기 결과 기록 (내 팀 = A)
@@ -348,7 +608,19 @@ function parseStore(text) {
 // ═════════════════════════════════════════════
 const EXP_PER_LEVEL = 100, EXP_PLAY = 20, EXP_WIN_BONUS = 10, TEAM_LEVEL_STEP = 3;
 // 예전 저장(레벨 없음)도 Lv.1 · 경험치 0으로 맞춤
-function normalizeSave(save) { return { ...save, cards: save.cards.map(c => ({ level: 1, exp: 0, ...c })) }; }
+// 라인업이 없거나(예전 저장) 깨졌으면 처음 라인업으로
+function normalizeSave(save, teams) {
+  const fill = c => { const id = cardId(c.team, c.name);
+    return { id, skill: defaultSkill(id, c.role), pot: defaultPot(id), no: c.no || backNumber(teams.find(t => t.id === c.team), c.name), ...c }; };
+  const cards = save.cards.map(c => ({ level: 1, exp: 0, team: save.team, ...GROWTH0, year: yearOf(c.grade), note: '', ...c })).map(fill);
+  const spares = (save.spares || []).map(c => ({ ...GROWTH0, ...c })).map(fill);
+  const toId = x => (x.includes(':') ? x : cardId(save.team, x));                 // 예전 라인업은 이름으로 저장됨
+  const lineup = save.lineup ? { pitcher: toId(save.lineup.pitcher), batters: save.lineup.batters.map(toId) } : save.lineup;
+  const n = { gp: START_GP, uidSeq: 1, claimed: [], ...save, cards, spares, lineup, items: { ...ITEMS0, ...(save.items || {}) },
+              stats: { ...STATS0, ...(save.stats || {}) } };
+  if (n.team === '') return { ...n, lineup: { pitcher: '', batters: [] } };
+  return n.lineup && isValidLineup(n.lineup, n.cards) ? n : { ...n, lineup: defaultLineup(saveChoice(n, teams)) };
+}
 function gainExp(card, exp) {
   const total = card.exp + exp;
   return { ...card, level: card.level + Math.floor(total / EXP_PER_LEVEL), exp: total % EXP_PER_LEVEL };
@@ -363,23 +635,33 @@ function activityExp(kind, msg, runs) {
            pitch: (PITCH_EXP[kind] || 0) + (strikeout ? 5 : 0) };
 }
 function addBonus(bonus, name, exp) { return exp > 0 ? { ...bonus, [name]: (bonus[name] || 0) + exp } : bonus; }
-// 레벨 능력: 타자는 Lv 하나에 타이밍 3ms 더 봐줌(최대 30ms), 투수는 Lv 하나에 구속 0.8% 빨라짐(최대 8%)
-function levelSwingBonus(level) { return Math.min(30, (level - 1) * 3); }
-function levelPitch(p, level) {
-  const k = Math.min(0.08, (level - 1) * 0.008);
+// 카드 힘 = (레벨 − 1) + 카드 종류 힘. 예) ★3 Lv.4 = 3 + 2 = 5
+// 카드 힘 = 카드 종류 + (레벨 − 1) + 강화 0.5/강 + 훈련 0.4/단계 + 특훈 1/단계 + 각성 3 + 잠재력 두 줄
+function powerParts(card) {
+  return { grade: CARD[card.grade].power, level: card.level - 1, enh: card.enh * 0.5, train: card.trainLv * 0.4,
+           special: card.special, awaken: card.awakened ? 3 : 0, pot: card.pot.reduce((a, p) => a + POT[p], 0) };
+}
+function cardPower(card) { return Object.values(powerParts(card)).reduce((a, b) => a + b, 0); }
+// 능력치(카드에 보이는 숫자) = 50 + 힘 × 3
+function abilityScore(card) { return Math.round(50 + cardPower(card) * 3); }
+// 힘 하나에 타자는 타이밍 2.5ms 더 봐줌(최대 50ms), 투수는 구속 0.7% 빨라짐(최대 12%)
+function levelSwingBonus(power) { return Math.min(50, power * 2.5); }
+function levelPitch(p, power) {
+  const k = Math.min(0.12, power * 0.007);
   return { ...p, kmh: Math.round(p.kmh * (1 + k)), ms: Math.round(p.ms * (1 - k)), aiMiss: Math.round(p.aiMiss * (1 + k * 3)) };
 }
 // 한 경기 끝: 출전한 선수(names)에게 기본 경험치 + 활약 보너스(bonus: 이름 → 경험치). 레벨이 오른 선수(ups)도 돌려줌
-function withGameExp(save, names, won, bonus) {
+function withGameExp(save, ids, won, bonus) {
   const exp = gameExp(won), ups = [];
   const cards = save.cards.map(c => {
-    if (!names.includes(c.name)) return c;
-    const n = gainExp(c, exp + (bonus[c.name] || 0));
+    if (!ids.includes(c.id)) return c;
+    const n = gainExp(c, exp + (bonus[c.id] || 0));
     if (n.level > c.level) ups.push({ name: c.name, level: n.level });
     return n;
   });
   const best = Object.entries(bonus).sort((a, b) => b[1] - a[1])[0];
-  return { save: { ...save, cards }, ups, exp, best: best ? { name: best[0], exp: best[1] } : { name: '', exp: 0 } };
+  const gp = gameGp(won);
+  return { save: { ...save, cards, gp: save.gp + gp }, ups, exp, gp, best: best ? { name: idName(best[0]), exp: best[1] } : { name: '', exp: 0 } };
 }
 function levelUps(save) { return save.cards.reduce((sum, c) => sum + c.level - 1, 0); }
 function teamLevel(save) { return 1 + Math.floor(levelUps(save) / TEAM_LEVEL_STEP); }
@@ -389,13 +671,243 @@ function teamLevelText(save) {
 // 경기 종료 화면에 덧붙일 줄
 function expLines(before, result) {
   const mvp = result.best.exp > 0 ? ` · 활약 1등 ${result.best.name} +${result.best.exp}` : '';
-  const lines = [`📈 출전 선수 10명 경험치 +${result.exp}${mvp}`];
+  const lines = [`📈 출전 선수 10명 경험치 +${result.exp}${mvp}`, result.gp > 0 ? `💰 승리! 게임포인트 +${result.gp} GP` : '💰 이기면 게임포인트 500 GP'];
   const shown = result.ups.slice(0, 2).map(u => `${u.name} Lv.${u.level}`).join(' · ');   // 화면 폭 때문에 두 명까지만 이름
   if (result.ups.length) lines.push(`⬆️ 레벨 업! ${shown}${result.ups.length > 2 ? ` 외 ${result.ups.length - 2}명` : ''}`);
   if (teamLevel(result.save) > teamLevel(before)) lines.push(`🏆 팀 레벨 업! 팀 Lv.${teamLevel(result.save)}`);
   return lines;
 }
-function sideNames(side) { return [side.pitcher, ...side.batters.map(p => p.name)]; }
+function sideIds(side) { return [side.pitcherId, ...side.batters.map(p => p.id)]; }
+// ═════════════════════════════════════════════
+// 스카우트 (순수 함수): 게임포인트로 카드 한 장. 10개 팀 어느 선수든 나올 수 있음
+// ═════════════════════════════════════════════
+const SCOUT_COST = 100, GP_WIN = 500;
+// 게임포인트는 이긴 경기에만 500 (지거나 비기면 0)
+function gameGp(won) { return won ? GP_WIN : 0; }
+// 1000번 중 몇 번 (★1이 나머지). 골든글러브 · 올스타 · 미스터올스타는 팀 Lv.10부터
+const SCOUT_ODDS = { star2: 280, star3: 170, star4: 90, star5: 40, impact: 12, sig: 8, gg: 10, allstar: 10, mrallstar: 3 };
+// 특별 카드에 나올 수 있는 선수: { team, name, role, note }. 시그니처는 팀별 sig 후보 전부
+function specialPools(teams) {
+  const sig = teams.flatMap(t => [...t.sig.batters.map(c => ({ team: t.id, name: c.name, role: 'B', note: c.stat })),
+                                  ...t.sig.pitchers.map(c => ({ team: t.id, name: c.name, role: 'P', note: c.stat }))]);
+  return { ...SPECIAL, sig };
+}
+// 지금 팀 레벨에서의 확률표 [{ grade, odds(1000분의), locked }]
+function scoutTable(level, pools) {
+  const rows = Object.keys(SCOUT_ODDS).map(grade => ({ grade, odds: SCOUT_ODDS[grade],
+    locked: level < CARD[grade].unlock || (pools[grade] && pools[grade].length === 0) }));
+  const used = rows.filter(r => !r.locked).reduce((a, r) => a + r.odds, 0);
+  return [{ grade: 'star1', odds: 1000 - used, locked: false }, ...rows];
+}
+// rs: 난수 2개 → { team, name, role, grade, note }
+function scoutGrade(level, pools, r) {
+  const rows = scoutTable(level, pools).filter(row => !row.locked);
+  let x = r * 1000;
+  for (const row of rows) { if (x < row.odds) return row.grade; x -= row.odds; }
+  return rows[rows.length - 1].grade;
+}
+// 정해진 등급(grade)의 선수 한 명. 등번호 · 연도까지 붙여 돌려줌
+function drawOfGrade(teams, pools, grade, r) {
+  const all = teams.flatMap(t => [...t.pitchers.map(name => ({ team: t.id, name, role: 'P' })), ...t.batters.map(name => ({ team: t.id, name, role: 'B' }))]);
+  const c = pools[grade] ? pick(pools[grade], r) : { note: '', ...pick([...all, ...LEGENDS], r) };   // 옛날 선수는 기록(note)을 그대로
+  const no = c.no || backNumber(teams.find(t => t.id === c.team), c.name);
+  return { ...c, grade, no, year: c.year || yearOf(grade), note: c.note || (c.year ? `${c.year} 시즌` : '') };
+}
+// rs: 난수 2개 → { team, name, role, grade, note, no, year }
+function scoutDraw(teams, pools, level, rs) { return drawOfGrade(teams, pools, scoutGrade(level, pools, rs[0]), rs[1]); }
+// 뽑은 카드 넣기: 처음이면 새 카드, 가진 선수인데 더 좋은 종류면 등급 업(레벨 유지), 아니면 경험치 +50
+// 뽑은 카드 넣기: 처음 나온 선수면 새 카드. 이미 가진 선수면 「보관함」(육성 재료)으로 감
+function applyScout(save, drawn) {
+  return addCard({ ...save, gp: save.gp - SCOUT_COST, stats: { ...save.stats, scouts: save.stats.scouts + 1 } }, drawn);
+}
+// 카드 넣기: 처음 나온 선수면 내 카드, 이미 가진 선수면 보관함
+function addCard(save, drawn) {
+  const card = newCard(drawn);
+  if (!save.cards.some(c => c.id === card.id)) return { save: { ...save, cards: [...save.cards, card] }, outcome: 'new', card };
+  return { save: { ...save, spares: [...save.spares, { ...card, uid: save.uidSeq }], uidSeq: save.uidSeq + 1 }, outcome: 'dup', card };
+}
+function newCard(d) {
+  const id = cardId(d.team, d.name);
+  return { id, team: d.team, name: d.name, role: d.role, grade: d.grade, note: d.note, year: d.year || yearOf(d.grade), no: d.no,
+           level: 1, exp: 0, enh: 0, trainLv: 0, gauge: 0, special: 0, awakened: false, skill: defaultSkill(id, d.role), pot: defaultPot(id) };
+}
+// ═════════════════════════════════════════════
+// 스킬 · 잠재력 · 조합 (순수 함수)
+// ═════════════════════════════════════════════
+// 스킬: 경기 상황(g)이 맞으면 힘이 더해짐
+const SKILLS = {
+  clutch:    { role: 'B', name: '찬스 메이커', desc: '2루나 3루에 주자가 있으면 힘 +3', when: g => g.bases[1] || g.bases[2], plus: 3 },
+  leadoff:   { role: 'B', name: '출루 머신',   desc: '주자가 없으면 힘 +2',           when: g => !g.bases.some(Boolean),  plus: 2 },
+  twostrike: { role: 'B', name: '끈질긴 타자', desc: '2스트라이크면 힘 +3',           when: g => g.strikes === 2,         plus: 3 },
+  late:      { role: 'B', name: '해결사',      desc: '7회부터 힘 +2',                 when: g => g.inning >= 7,           plus: 2 },
+  crisis:    { role: 'P', name: '위기 관리',   desc: '2루나 3루에 주자가 있으면 힘 +3', when: g => g.bases[1] || g.bases[2], plus: 3 },
+  doctork:   { role: 'P', name: '닥터 K',      desc: '2스트라이크면 힘 +3',           when: g => g.strikes === 2,         plus: 3 },
+  ace:       { role: 'P', name: '에이스',      desc: '1~3회에 힘 +2',                 when: g => g.inning <= 3,           plus: 2 },
+  closer:    { role: 'P', name: '뒷문 지킴이', desc: '8회부터 힘 +3',                 when: g => g.inning >= 8,           plus: 3 },
+};
+const SKILL_COST = 50, POT_COST = 100;
+const skillsFor = role => Object.keys(SKILLS).filter(k => SKILLS[k].role === role);
+// 카드마다 늘 같은 값이 나오는 0~1 수 (예전 카드에도 같은 스킬 · 잠재력을 주려고)
+function hash01(str, salt) {
+  let h = 2166136261;
+  for (const ch of `${salt}|${str}`) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
+  return ((h >>> 0) % 10000) / 10000;
+}
+function defaultSkill(id, role) { return pick(skillsFor(role), hash01(id, 'skill')); }
+function skillBonus(card, g) { return SKILLS[card.skill].when(g) ? SKILLS[card.skill].plus : 0; }
+function changeSkill(save, id, r) {
+  if (save.gp < SKILL_COST) throw new Error('GP 부족');
+  const card = findCard(save, id), others = skillsFor(card.role).filter(k => k !== card.skill);
+  return replaceCard({ ...save, gp: save.gp - SKILL_COST }, { ...card, skill: pick(others, r) });
+}
+// 잠재력: 두 줄, 줄마다 C · B · A · S (힘 +0.5 · +1 · +1.5 · +2). 다시 열 때 확률 C 50% · B 30% · A 15% · S 5%
+const POT = { C: 0.5, B: 1, A: 1.5, S: 2 };
+function rollPot(r) { return r < 0.5 ? 'C' : r < 0.8 ? 'B' : r < 0.95 ? 'A' : 'S'; }
+function defaultPot(id) { return [rollPot(hash01(id, 'pot1')), rollPot(hash01(id, 'pot2'))]; }
+function rerollPot(save, id, rs) {
+  if (save.gp < POT_COST) throw new Error('GP 부족');
+  const card = findCard(save, id);
+  return replaceCard({ ...save, gp: save.gp - POT_COST }, { ...card, pot: [rollPot(rs[0]), rollPot(rs[1])] });
+}
+// 조합: 선수 카드 2~5장을 넣으면 넣은 수만큼 등급을 뽑아 가장 좋은 등급 카드 한 장. 보장권을 쓰면 그 등급 확정
+const COMBINE_MIN = 2, COMBINE_MAX = 5;
+const TICKET_GRADE = { sigTicket: 'sig', impactTicket: 'impact' };
+// rs: 난수 (넣은 카드 수 + 1)개
+function combine(save, mats, ticket, teams, pools, rs) {
+  if (mats.length < COMBINE_MIN || mats.length > COMBINE_MAX) throw new Error(`카드는 ${COMBINE_MIN}~${COMBINE_MAX}장`);
+  let paid = mats.reduce((sv, m) => useMaterial(sv, m, ''), save);
+  if (ticket !== '') paid = useMaterial(paid, { kind: 'item' }, ticket);
+  const grades = rs.slice(0, mats.length).map(r => scoutGrade(teamLevel(save), pools, r));
+  const best = grades.reduce((a, b) => (CARD[b].power > CARD[a].power ? b : a));
+  const grade = ticket !== '' ? TICKET_GRADE[ticket] : best;
+  const drawn = drawOfGrade(teams, pools, grade, rs[mats.length]);
+  return addCard({ ...paid, stats: { ...paid.stats, combines: paid.stats.combines + 1 } }, drawn);
+}
+function canScout(save) { return save.gp >= SCOUT_COST; }
+// ═════════════════════════════════════════════
+// 육성 (순수 함수): 강화 · 훈련 · 특훈 · 각성 · 계승. 난수는 인자(r)로
+// 재료(mat): { kind: 'item' } = 육성 카드 한 장, { kind: 'spare', uid } = 보관함 카드, { kind: 'card', id } = 라인업 밖 내 카드
+// ═════════════════════════════════════════════
+const GROWTH0 = { enh: 0, trainLv: 0, gauge: 0, special: 0, awakened: false };
+const ITEMS0 = { train: 0, enhance: 0, inherit: 0, special: 0, box: 0, sigTicket: 0, impactTicket: 0 };
+const STATS0 = { games: 0, wins: 0, homeruns: 0, strikeouts: 0, scouts: 0, combines: 0 };
+const ITEM = { train: '🏋️ 훈련 카드', enhance: '🔨 강화 카드', inherit: '📜 계승 카드', special: '🔥 특훈 카드', box: '📦 육성 박스',
+               sigTicket: '🎫 시그니처 보장권', impactTicket: '🎟️ 임팩트 보장권' };
+const MAX_ENH = 10, MAX_TRAIN = 5, MAX_SPECIAL = 3, TRAIN_ITEM_GAUGE = 25;
+const ENH_RATE = [90, 85, 80, 70, 60, 50, 40, 30, 20, 10];   // +0→+1 90% … +9→+10 10%
+// 재료 선수 카드 등급이 높을수록 훈련 게이지가 많이 참
+const TRAIN_GAUGE = { star1: 10, star2: 15, star3: 20, star4: 30, star5: 40, impact: 50, sig: 50, gg: 60, allstar: 60, mrallstar: 70 };
+const INHERIT_NEXT = { star1: 'star2', star2: 'star3', star3: 'star4', star4: 'star5' };
+const findCard = (save, id) => save.cards.find(c => c.id === id);
+const replaceCard = (save, card) => ({ ...save, cards: save.cards.map(c => (c.id === card.id ? card : c)) });
+// 재료로 쓸 수 있는 카드: 보관함 전부 + 라인업 밖 내 카드(키우는 카드 자신은 뺌)
+function materialList(save, targetId) {
+  const inLineup = id => id === save.lineup.pitcher || save.lineup.batters.includes(id);
+  return [...save.spares.map(c => ({ mat: { kind: 'spare', uid: c.uid }, card: c, from: '보관함' })),
+          ...save.cards.filter(c => c.id !== targetId && !inLineup(c.id)).map(c => ({ mat: { kind: 'card', id: c.id }, card: c, from: '내 카드' }))];
+}
+function materialCard(save, mat) {
+  const c = mat.kind === 'spare' ? save.spares.find(x => x.uid === mat.uid) : findCard(save, mat.id);
+  if (c === undefined) throw new Error('재료 카드가 없음');
+  return c;
+}
+// 재료 쓰기(없애기). 아이템이면 1장 줄임
+function useMaterial(save, mat, itemKey) {
+  if (mat.kind === 'item') {
+    if (save.items[itemKey] < 1) throw new Error(`${ITEM[itemKey]}가 없음`);
+    return { ...save, items: { ...save.items, [itemKey]: save.items[itemKey] - 1 } };
+  }
+  if (mat.kind === 'spare') return { ...save, spares: save.spares.filter(c => c.uid !== mat.uid) };
+  if (save.lineup.batters.includes(mat.id) || save.lineup.pitcher === mat.id) throw new Error('라인업 선수는 재료로 못 씀');
+  return { ...save, cards: save.cards.filter(c => c.id !== mat.id) };
+}
+// 강화: 강화 카드나 선수 카드 한 장. +n일 때 성공 확률 ENH_RATE[n]. 실패해도 강은 그대로(재료만 사라짐)
+function enhanceRate(card) { return card.enh >= MAX_ENH ? 0 : ENH_RATE[card.enh]; }
+function enhance(save, id, mat, r) {
+  const card = findCard(save, id);
+  if (card.enh >= MAX_ENH) throw new Error('이미 10강');
+  const paid = useMaterial(save, mat, 'enhance'), ok = r * 100 < enhanceRate(card);
+  return { save: ok ? replaceCard(paid, { ...card, enh: card.enh + 1 }) : paid, ok };
+}
+// 훈련: 게이지 100이 차면 훈련 단계 +1 (최대 5). 남는 게이지는 다음 단계로
+function trainGain(save, mat) { return mat.kind === 'item' ? TRAIN_ITEM_GAUGE : TRAIN_GAUGE[materialCard(save, mat).grade]; }
+function train(save, id, mat) {
+  const card = findCard(save, id);
+  if (card.trainLv >= MAX_TRAIN) throw new Error('훈련 MAX');
+  const gain = trainGain(save, mat), paid = useMaterial(save, mat, 'train');
+  const total = card.gauge + gain, lv = Math.min(MAX_TRAIN, card.trainLv + Math.floor(total / 100));
+  const next = { ...card, trainLv: lv, gauge: lv >= MAX_TRAIN ? 0 : total % 100 };
+  return { save: replaceCard(paid, next), gain, ups: lv - card.trainLv };
+}
+// 특훈: 훈련 MAX여야 함. 특훈 카드 한 장에 특훈 단계 +1 (최대 3)
+function canSpecial(card) { return card.trainLv >= MAX_TRAIN && card.special < MAX_SPECIAL; }
+function specialTrain(save, id) {
+  const card = findCard(save, id);
+  if (!canSpecial(card)) throw new Error('특훈 조건 아님');
+  return replaceCard(useMaterial(save, { kind: 'item' }, 'special'), { ...card, special: card.special + 1 });
+}
+// 각성: 10강이어야 함. 재료 = 같은 선수 · 같은 등급 카드(연도는 달라도 됨)
+function isAwakenMaterial(card, m) { return m.name === card.name && m.team === card.team && m.grade === card.grade; }
+function canAwaken(card) { return card.enh >= MAX_ENH && !card.awakened; }
+function awaken(save, id, mat) {
+  const card = findCard(save, id);
+  if (!canAwaken(card)) throw new Error('각성 조건 아님');
+  if (!isAwakenMaterial(card, materialCard(save, mat))) throw new Error('같은 선수 · 같은 등급 카드가 아님');
+  return replaceCard(useMaterial(save, mat, ''), { ...card, awakened: true });
+}
+// 계승: 계승 카드 한 장으로 등급 한 단계 위(★1→★2 … ★4→★5). 레벨 · 강화 · 훈련은 그대로
+function canInherit(card) { return card.grade in INHERIT_NEXT; }
+function inherit(save, id) {
+  const card = findCard(save, id);
+  if (!canInherit(card)) throw new Error('계승할 수 없는 등급');
+  return replaceCard(useMaterial(save, { kind: 'item' }, 'inherit'), { ...card, grade: INHERIT_NEXT[card.grade], year: yearOf(INHERIT_NEXT[card.grade]) });
+}
+// ── 육성 박스 · 상점 · 도전과제 ──
+const BOX_PRICE = 150;
+// rs: 난수 4개 → 박스에서 나온 것
+function boxContents(rs) {
+  return { train: 2 + (rs[0] < 0.5 ? 1 : 0), enhance: 1 + (rs[1] < 0.4 ? 1 : 0), inherit: rs[2] < 0.2 ? 1 : 0, special: rs[3] < 0.15 ? 1 : 0 };
+}
+function openBox(save, rs) {
+  if (save.items.box < 1) throw new Error('박스가 없음');
+  const got = boxContents(rs), items = { ...save.items, box: save.items.box - 1 };
+  Object.entries(got).forEach(([k, n]) => { items[k] += n; });
+  return { save: { ...save, items }, got };
+}
+function buyBox(save) {
+  if (save.gp < BOX_PRICE) throw new Error('GP 부족');
+  return { ...save, gp: save.gp - BOX_PRICE, items: { ...save.items, box: save.items.box + 1 } };
+}
+function gotText(got) { return Object.entries(got).filter(([, n]) => n > 0).map(([k, n]) => `${ITEM[k]} ×${n}`).join(' · '); }
+// 도전과제: now(save) = 지금 값, goal = 목표, boxes = 보상 박스 수
+const MISSIONS = [
+  { id: 'g1',  label: '첫 경기 끝내기',        now: s => s.stats.games,      goal: 1,  boxes: 1 },
+  { id: 'w1',  label: '첫 승리',               now: s => s.stats.wins,       goal: 1,  boxes: 1 },
+  { id: 'g10', label: '경기 10번 끝내기',       now: s => s.stats.games,      goal: 10, boxes: 2, tickets: { impactTicket: 1 } },
+  { id: 'w5',  label: '5번 이기기',             now: s => s.stats.wins,       goal: 5,  boxes: 2, tickets: { impactTicket: 1 } },
+  { id: 'cb3', label: '조합 3번 하기',          now: s => s.stats.combines,   goal: 3,  boxes: 1, tickets: { impactTicket: 1 } },
+  { id: 'hr5', label: '내 팀 홈런 5개',         now: s => s.stats.homeruns,   goal: 5,  boxes: 1 },
+  { id: 'k20', label: '내 투수 삼진 20개',      now: s => s.stats.strikeouts, goal: 20, boxes: 1 },
+  { id: 'sc5', label: '스카우트 5번',           now: s => s.stats.scouts,     goal: 5,  boxes: 1 },
+  { id: 'e5',  label: '한 선수 +5강 만들기',    now: s => Math.max(...s.cards.map(c => c.enh)), goal: 5, boxes: 2 },
+  { id: 't5',  label: '팀 Lv.5',               now: s => teamLevel(s),       goal: 5,  boxes: 2, tickets: { sigTicket: 1 } },
+  { id: 't10', label: '팀 Lv.10',              now: s => teamLevel(s),       goal: 10, boxes: 3, tickets: { sigTicket: 1 } },
+];
+function rewardText(m) { return [`📦×${m.boxes}`, ...Object.entries(m.tickets || {}).map(([k, n]) => `${ITEM[k].split(' ')[0]}×${n}`)].join(' '); }
+function missionState(save, m) {
+  return save.claimed.includes(m.id) ? 'claimed' : m.now(save) >= m.goal ? 'ready' : 'doing';
+}
+function claimMission(save, id) {
+  const m = MISSIONS.find(x => x.id === id);
+  if (missionState(save, m) !== 'ready') throw new Error('아직 받을 수 없음');
+  const items = { ...save.items, box: save.items.box + m.boxes };
+  Object.entries(m.tickets || {}).forEach(([k, n]) => { items[k] += n; });
+  return { ...save, claimed: [...save.claimed, id], items };
+}
+function readyMissions(save) { return MISSIONS.filter(m => missionState(save, m) === 'ready').length; }
+// 경기 기록(도전과제용): 끝낸 경기 · 승리
+function withGameStats(save, won) { return { ...save, stats: { ...save.stats, games: save.stats.games + 1, wins: save.stats.wins + (won ? 1 : 0) } }; }
+function addStat(save, key, n) { return n > 0 ? { ...save, stats: { ...save.stats, [key]: save.stats[key] + n } } : save; }
 // 지금 타석에 설 타자를 「3번 김도영」처럼
 // 선수 등번호 (team.nums에 없으면 명단 실수이므로 바로 알림)
 function backNumber(team, name) {
@@ -1364,14 +1876,19 @@ let mode = null;          // 'friend' | 'ai'
 let game = emptyGame();
 let phase = 'menu';       // menu → cover → select → aim → ready → pitching → result
 let pitch = null, target = null, pitchSeed = 0;
-let gameBonus = {};        // 이번 경기 내 팀 선수 활약 경험치 (이름 → 경험치)
-// 내 팀(A) 선수 레벨. 팀을 안 골랐거나 상대 팀이면 1
-const myLevel = (team, name) => (sides !== null && me !== null && team === 'A' ? (me.cards.find(c => c.name === name) || { level: 1 }).level : 1);
+let gameBonus = {};        // 이번 경기 내 팀 선수 활약 경험치 (카드 id → 경험치)
+let gameTally = { homeruns: 0, strikeouts: 0 };   // 이번 경기 내 팀 홈런 · 내 투수 삼진
+// 내 팀(A) 카드 힘(레벨 + 카드 종류). 팀을 안 골랐거나 상대 팀이면 0
+const myPower = (team, id) => {
+  if (sides === null || me === null || team !== 'A') return 0;
+  const c = me.cards.find(c => c.id === id);
+  return c === undefined ? 0 : cardPower(c) + skillBonus(c, game);    // 스킬은 지금 경기 상황이 맞을 때만
+};
 const batterBonusNow = () => {
   const t = attackTeam(game);
-  return sides === null ? 0 : levelSwingBonus(myLevel(t, sides[t].batters[game.order[t]].name));
+  return sides === null ? 0 : levelSwingBonus(myPower(t, sides[t].batters[game.order[t]].id));
 };
-const levelPitchNow = p => { const t = defenseTeam(game); return sides === null ? p : levelPitch(p, myLevel(t, sides[t].pitcher)); };
+const levelPitchNow = p => { const t = defenseTeam(game); return sides === null ? p : levelPitch(p, myPower(t, sides[t].pitcherId)); };
 let pitchStart = 0, readyStart = 0, swingAt = null, aiSwingAt = null, swingAnimStart = null;
 let resultText = '', resultEnd = 0, revealAt = 0, catchAt = null, hbpAt = null;
 // 번트: 켜고 끄는 버튼. buntAt = 자세를 잡은 시각, buntOffAt = 배트를 뺀 시각 (자세 바꾸는 그림용)
@@ -1400,7 +1917,7 @@ const batterName = team => sides === null ? '' : ` ${batterLabel(sides[team], ga
 const shirtNumber = team => {
   if (sides === null) return '7';
   const idx = playTeams ? playTeams.order : game.order[team];
-  return backNumber(sides[team].team, sides[team].batters[idx].name);
+  return sides[team].batters[idx].no;
 };
 const pitcherName = team => sides === null ? '' : ` ${sides[team].pitcher}`;
 const later = (ms, fn) => timers.push(setTimeout(fn, ms));
@@ -1434,8 +1951,9 @@ function showGameOver() {
   say('경기 종료');
   SFX.fanfare();
   const before = mode === 'ai' ? withResult(me, game.status, Date.now()) : me;   // 전적은 AI 경기만
-  const result = withGameExp(before, sideNames(sides.A), game.status === 'A', gameBonus);      // 경험치는 내 팀(A)이 한 모든 경기
-  writeSave(result.save);
+  const result = withGameExp(before, sideIds(sides.A), game.status === 'A', gameBonus);      // 경험치는 내 팀(A)이 한 모든 경기
+  const tallied = addStat(addStat(withGameStats(result.save, game.status === 'A'), 'homeruns', gameTally.homeruns), 'strikeouts', gameTally.strikeouts);
+  writeSave(tallied);
   if (result.ups.length) later(1200, () => SFX.fanfare());
   const lines = gameOverLines(game, teamName);
   showCover([...lines.slice(0, -1), ...expLines(before, result), lines[lines.length - 1]], backToMenu);
@@ -1506,13 +2024,14 @@ document.getElementById('sound').addEventListener('click', e => {
 const STORE_KEY = 'aiGongbangBaseball';
 let me = null;            // 로그인한 사람의 저장 데이터 (로그인 전에만 null)
 const $ = id => document.getElementById(id);
-const PANELS = ['login', 'loading', 'gift', 'howto', 'myCards', 'menu', 'teamPick', 'starPick', 'draw'];
+const PANELS = ['login', 'loading', 'gift', 'howto', 'myCards', 'lineupEdit', 'scout', 'grow', 'combo', 'shop', 'mission', 'menu', 'teamPick', 'starPick', 'draw'];
 const showOnly = id => PANELS.forEach(p => { $(p).style.display = p === id ? '' : 'none'; });
 const readStore = () => {
   const st = parseStore(localStorage.getItem(STORE_KEY));
-  return { ...st, profiles: Object.fromEntries(Object.entries(st.profiles).map(([k, v]) => [k, normalizeSave(v)])) };
+  return { ...st, profiles: Object.fromEntries(Object.entries(st.profiles).map(([k, v]) => [k, normalizeSave(v, TEAMS)])) };
 };
-const levelMap = save => Object.fromEntries(save.cards.map(c => [c.name, c.level]));
+const levelMap = save => Object.fromEntries(save.cards.map(c => [c.id, c.level]));
+const cardTeam = c => TEAMS.find(t => t.id === c.team);
 function writeSave(save) {
   const st = readStore();
   localStorage.setItem(STORE_KEY, JSON.stringify({ last: save.nick, profiles: { ...st.profiles, [save.nick]: save } }));
@@ -1570,21 +2089,22 @@ function goNext() {
 }
 
 // 카드 묶음 그리기 (1성 지급 · 내 카드 화면 공통)
-function renderCards(gridId, save) {
-  const team = teamOf(save);
+function renderCards(gridId, save, onPick) {
   $(gridId).replaceChildren(...save.cards.map(c => {
     const d = document.createElement('div');
-    d.className = `mini${c.grade === 'sig' ? ' sig' : ''}`; d.style.setProperty('--team', team.color);
+    if (onPick) { d.classList.add('pickable'); d.addEventListener('click', () => onPick(c.id)); d.dataset.id = c.id; }
+    d.className = `mini ${c.grade}${onPick ? ' pickable' : ''}${c.awakened ? ' awake' : ''}`; d.style.setProperty('--team', cardTeam(c).color);
+    d.title = c.note || '';
     const line = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
     const bar = document.createElement('i'); bar.className = 'exp'; bar.style.setProperty('--p', `${c.exp}%`);   // 경험치 막대
-    d.append(line('small', `${CARD[c.grade].mark} ${c.role === 'P' ? '투수' : '타자'}`), line('b', backNumber(team, c.name)), line('span', c.name),
-             line('em', `Lv.${c.level}`), bar);
+    d.append(line('small', `${CARD[c.grade].mark} ${c.team === save.team ? '' : cardTeam(c).short + ' '}${c.role === 'P' ? '투수' : '타자'}${c.year !== 2026 ? ` ${c.year}` : ''}`), line('b', c.no), line('span', c.name),
+             line('em', `Lv.${c.level}${c.enh ? ` · +${c.enh}강` : ''}${c.awakened ? ' · 각성' : ''}`), line('em', `능력치 ${abilityScore(c)}`), bar);
     return d;
   }));
 }
 function cardCountText(save) {
-  const sig = save.cards.filter(c => c.grade === 'sig').length;
-  return `${teamOf(save).name} 선수 ${save.cards.length}명 · ✍️ 시그니처 ${sig}장 · ★1 1성 ${save.cards.length - sig}장`;
+  const star1 = save.cards.filter(c => c.grade === 'star1').length;
+  return `카드 ${save.cards.length}장 · ★1 ${star1}장 · 그보다 좋은 카드 ${save.cards.length - star1}장`;
 }
 function showGift() {
   renderCards('gfGrid', me);
@@ -1602,8 +2122,21 @@ const HOWTO = [
       '주자가 있으면 「견제」 1루 · 2루 · 3루 버튼으로 주자를 잡을 수 있어요 (타자 한 명에 3번)'] },
   { title: '🏏 타자일 때', items: ['「타자 차례」 화면을 클릭하면 투수가 던져요', '공이 홈플레이트에 올 때 화면을 클릭하면 스윙!',
       '아래 「타격 설정」으로 어퍼 · 레벨 · 다운스윙, 당겨치기 · 밀어치기를 바꿔요', '화면의 번트 버튼으로 번트, 타자 차례 화면에서 🏃 도루도 할 수 있어요'] },
-  { title: '🃏 카드', items: ['✍️ 시그니처 카드: 2026년에 그 팀에서 가장 잘한 선수. 4번 타자 · 선발 투수로 나가요',
-      '★1 1성 카드: 팀의 나머지 선수들이에요', '로비의 🃏 내 카드에서 모은 카드를 볼 수 있어요'] },
+  { title: '🃏 카드', items: ['✍️ 시그니처 카드: 2026년에 그 팀에서 가장 잘한 선수. 처음엔 4번 타자 · 선발 투수로 나가요',
+      '★1 1성 카드: 팀의 나머지 선수들이에요', '로비의 🃏 내 카드에서 모은 카드를 볼 수 있어요',
+      '로비의 📋 라인업에서 타자를 끌어다 놓아 1~9번 타순을, 투수를 눌러 선발을 정해요'] },
+  { title: '🔍 스카우트', items: ['경기에서 이기면 게임포인트(GP) 500을 받아요 (지거나 비기면 0)', '로비의 🔍 스카우트에서 100 GP로 카드 한 장! 10개 팀 누구든 나와요',
+      '★1~★5 · 💥 임팩트 · ✍️ 시그니처가 나와요. 🧤 골든글러브 · 🌟 올스타 · 👑 미스터올스타는 팀 Lv.10부터',
+      '좋은 카드일수록 잘 치고 잘 던져요. 이미 가진 선수가 또 나오면 보관함에 들어가 육성 재료가 돼요'] },
+  { title: '💪 육성', items: ['🔨 강화: 강화 카드나 선수 카드로 +1강. +0→+1은 90%, 강이 높을수록 확률이 낮아져요 (+9→+10은 10%)',
+      '🏋️ 훈련: 훈련 카드(+25)나 선수 카드로 게이지를 채워요. 좋은 등급 카드일수록 많이 차요. 100이면 훈련 단계 +1 (최대 5)',
+      '🔥 특훈: 훈련 MAX면 특훈 카드로 · ✨ 각성: 10강이면 같은 선수 · 같은 등급 카드로 · 📜 계승: 계승 카드로 등급 한 단계 위로',
+      '육성 카드는 📦 박스에서 나와요. 박스는 🛒 상점(150 GP)이나 🎯 도전과제로 얻어요',
+      '⚡ 스킬: 조건이 맞으면 힘 +2~3 (50 GP로 바꾸기) · 🔮 잠재력: 두 줄 C~S (100 GP로 다시 열기)'] },
+  { title: '🏛️ 옛날 선수', items: ['스카우트와 조합에서 은퇴한 레전드 선수가 그 선수의 최고 시즌 카드로 나와요',
+      '예) 이승엽 2003 (56홈런) · 선동열 1986 (평균자책 0.99) · 이종범 1994 (타율 .393)', '22명: 10개 팀에 2~3명씩'] },
+  { title: '🧪 조합', items: ['안 쓰는 선수 카드 2~5장을 합쳐 새 카드 한 장을 받아요', '넣은 장수만큼 등급을 뽑아 가장 좋은 등급이 나와요. 많이 넣을수록 좋아요',
+      '🎯 도전과제에서 받은 🎫 시그니처 보장권 · 🎟️ 임팩트 보장권을 쓰면 그 카드가 꼭 나와요', '라인업 선수는 재료로 못 써요'] },
   { title: '📈 레벨', items: ['경기를 끝까지 하면 출전한 내 선수 10명이 경험치 20을 받아요 (이기면 30)',
       '활약하면 더 받아요: 안타 +5 · 2루타 +8 · 홈런 +15 · 타점 하나 +3 · 삼진 잡기 +5',
       '경험치 100이 차면 선수 레벨 업! 선수 레벨이 합해 3번 오르면 팀 레벨 +1',
@@ -1630,20 +2163,22 @@ function showLobby() {
   const team = teamOf(me);
   $('lbTitle').textContent = `${me.nick}님의 ${team.name}`;
   $('lbTitle').style.color = '#fff';
-  $('lbRecord').textContent = recordText(me.record);
+  $('lbRecord').textContent = `${recordText(me.record)} · 💰 ${me.gp} GP`;
   $('lbLevel').textContent = teamLevelText(me);
+  const ready = readyMissions(me);
+  $('lbMission').textContent = ready ? `🎯 도전과제 (${ready}개 받기!)` : '🎯 도전과제';
   mode = null;
   setPhase('menu', '하고 싶은 것을 고르세요');
   showOnly('menu');
 }
 $('lbAi').addEventListener('click', () => {
   mode = 'ai';
-  const mine = saveChoice(me, TEAMS);
+  const mine = sideFromSave(me, TEAMS);
   showLineup(mine, randomChoice(TEAMS.filter(t => t !== mine.team), randoms(3)));
 });
 $('lbFriend').addEventListener('click', () => {
   mode = 'friend';
-  const mine = saveChoice(me, TEAMS);
+  const mine = sideFromSave(me, TEAMS);
   showTeamPick('친구 팀을 고르세요', mine.team.id, choice => showLineup(mine, choice), '정했어요 → 출전 선수 보기');
 });
 $('lbCards').addEventListener('click', () => {
@@ -1652,6 +2187,298 @@ $('lbCards').addEventListener('click', () => {
 });
 $('mcBack').addEventListener('click', showLobby);
 $('lbHow').addEventListener('click', () => showHowto(0, showLobby));
+// 스카우트: 게임포인트 100으로 카드 한 장. 카드가 잠깐 돌다가 열림
+const CARD_LOOK = { star1: ['#f4f4f4', 'transparent'], star2: ['#e6f0ff', 'transparent'], star3: ['#dff7e4', 'transparent'],
+  star4: ['#f3e2ff', '#c77dff'], star5: ['#ffe0e0', '#ff6b6b'], impact: ['linear-gradient(160deg,#ffe7d1,#ff9a52)', '#ff9a52'],
+  sig: ['linear-gradient(160deg,#fff6d6,#f3c64e 55%,#b8860b)', '#ffd166'], gg: ['linear-gradient(160deg,#fffbe0,#e6c200)', '#ffe14d'],
+  allstar: ['linear-gradient(160deg,#e0f4ff,#7cc4ff)', '#7cc4ff'], mrallstar: ['linear-gradient(160deg,#fff,#7cc4ff 50%,#ffd166)', '#fff'] };
+let scouting = false;
+function renderScout() {
+  const lv = teamLevel(me);
+  $('scGp').textContent = `💰 ${me.gp} GP · 팀 Lv.${lv}`;
+  $('scGo').textContent = `🔍 스카우트 1번 (${SCOUT_COST} GP)`;
+  $('scGo').disabled = scouting || !canScout(me);
+  $('scOdds').replaceChildren(...scoutTable(lv, specialPools(TEAMS)).map(r => {
+    const tr = document.createElement('tr'); tr.className = r.locked ? 'locked' : '';
+    const td = t => { const e = document.createElement('td'); e.textContent = t; return e; };
+    tr.append(td(`${CARD[r.grade].mark} ${CARD[r.grade].label}`),
+              td(r.locked ? `🔒 팀 Lv.${CARD[r.grade].unlock}` : `${(r.odds / 10).toFixed(1)}%`));
+    return tr;
+  }));
+}
+function showCard(el, card) {
+  const t = TEAMS.find(t => t.id === card.team), [bg, glow] = CARD_LOOK[card.grade];
+  el.className = 'scCard';
+  el.style.setProperty('--team', t.color); el.style.setProperty('--bg', bg); el.style.setProperty('--glow', glow);
+  const [tag, no, name, stat] = el.children;
+  tag.textContent = `${CARD[card.grade].mark} ${CARD[card.grade].label}`;
+  no.textContent = card.no;
+  name.textContent = card.name;
+  stat.textContent = `${t.name} · ${card.role === 'P' ? '투수' : '타자'}${card.note ? ` · ${card.note}` : ''}`;
+}
+const SCOUT_MSG = { new: '🎉 새 카드!', dup: '이미 있는 선수 → 🗃️ 보관함으로 (💪 육성 재료로 써요)' };
+$('lbScout').addEventListener('click', () => {
+  $('scCard').className = 'scCard empty'; $('scMsg').textContent = '';
+  setPhase('menu', '🔍 게임포인트로 선수를 데려와요'); renderScout(); showOnly('scout');
+});
+$('scGo').addEventListener('click', () => {
+  if (scouting || !canScout(me)) return;
+  scouting = true; renderScout();
+  const drawn = scoutDraw(TEAMS, specialPools(TEAMS), teamLevel(me), [Math.random(), Math.random()]);
+  const r = applyScout(me, drawn);
+  writeSave(r.save);                                   // 먼저 저장 (돌아가는 중에 창을 닫아도 카드는 남음)
+  $('scMsg').textContent = '두근두근...'; $('scCard').className = 'scCard empty spin';
+  SFX.ready();
+  later(900, () => {
+    scouting = false;
+    showCard($('scCard'), { ...r.card, grade: drawn.grade, note: drawn.note });
+    $('scMsg').textContent = SCOUT_MSG[r.outcome];
+    if (CARD[drawn.grade].power >= 4) SFX.fanfare(); else SFX.mitt();
+    renderScout();
+  });
+});
+$('scBack').addEventListener('click', showLobby);
+
+// ── 육성: ① 카드 고르기 → ② 탭 고르기 → ③ 재료 타일 누르기 → 큰 버튼 하나 ──
+let growId = '', growTab = 'enhance', growSel = 0, growMsg = '';
+const GROW_TABS = [['enhance', '🔨 강화'], ['train', '🏋️ 훈련'], ['special', '🔥 특훈'], ['awaken', '✨ 각성'],
+                   ['inherit', '📜 계승'], ['skill', '⚡ 스킬'], ['pot', '🔮 잠재력']];
+$('lbGrow').addEventListener('click', () => {
+  growId = growId && findCard(me, growId) ? growId : me.lineup.batters[0]; growMsg = ''; growSel = 0;
+  renderGrow(); showOnly('grow');
+});
+$('grBack').addEventListener('click', showLobby);
+const tag = (name, text, cls) => { const e = document.createElement(name); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+// 재료 타일: 아이템 한 칸 + 선수 카드(약한 카드부터)
+function growOptions(c, tab) {
+  const players = (filter, gain) => materialList(me, c.id).filter(m => filter(m.card))
+    .sort((a, b) => CARD[a.card.grade].power - CARD[b.card.grade].power)
+    .map(m => ({ mat: m.mat, card: m.card, from: m.from, sub: gain ? `+${gain(m.card)}` : m.from }));
+  if (tab === 'enhance') return [...(me.items.enhance > 0 ? [{ mat: { kind: 'item' }, item: 'enhance', sub: `×${me.items.enhance}` }] : []), ...players(() => true)];
+  if (tab === 'train') return [...(me.items.train > 0 ? [{ mat: { kind: 'item' }, item: 'train', sub: `+${TRAIN_ITEM_GAUGE} · ×${me.items.train}` }] : []),
+                               ...players(() => true, m => TRAIN_GAUGE[m.grade])];
+  if (tab === 'awaken') return players(m => isAwakenMaterial(c, m));
+  return [];
+}
+function renderGrow() {
+  setPhase('menu', '💪 ① 선수 → ② 할 일 → ③ 재료 → 큰 버튼');
+  $('grItems').textContent = `💰 ${me.gp} GP · ${['enhance', 'train', 'special', 'inherit'].map(k => `${ITEM[k].split(' ')[0]}${me.items[k]}`).join(' ')} · 🗃️${me.spares.length}`;
+  renderCards('grGrid', me, id => { growId = id; growSel = 0; growMsg = ''; renderGrow(); });
+  [...$('grGrid').children].forEach(el => el.classList.toggle('picked', el.dataset.id === growId));
+  const c = findCard(me, growId), t = cardTeam(c);
+  // 고른 카드 요약
+  $('grCard').style.setProperty('--team', t.color);
+  $('grCard').replaceChildren(tag('span', `능력치 ${abilityScore(c)}`, 'big'), tag('b', `${CARD[c.grade].mark} ${c.name} (${c.no}) ${t.short}`),
+    tag('div', `${CARD[c.grade].label} · ${c.year} · Lv.${c.level} · +${c.enh}강 · 훈련 ${c.trainLv}/${MAX_TRAIN} · 특훈 ${c.special}/${MAX_SPECIAL}${c.awakened ? ' · ✨각성' : ''}`),
+    tag('div', `⚡ ${SKILLS[c.skill].name} · 🔮 잠재력 ${c.pot.join(' ')}`));
+  // 탭
+  $('grTabs').replaceChildren(...GROW_TABS.map(([k, label]) => {
+    const b = tag('button', label, k === growTab ? 'on' : '');
+    b.addEventListener('click', () => { growTab = k; growSel = 0; growMsg = ''; renderGrow(); });
+    return b;
+  }));
+  // 탭 내용: what(설명) · now(지금 상태) · 재료 타일 · 큰 버튼 · why(못 하는 이유)
+  const opts = growOptions(c, growTab), sel = opts[Math.min(growSel, opts.length - 1)];
+  const body = [], run = (fn, okMsg) => { try { growMsg = fn(); } catch (e) { growMsg = `⚠️ ${e.message}`; } growSel = 0; renderGrow(); };
+  const tiles = () => {
+    const box = tag('div', undefined, 'tiles');
+    box.append(...opts.map((o, i) => {
+      const d = tag('div', undefined, `tile${o.item ? ' item' : ''}${o === sel ? ' sel' : ''}`);
+      if (o.item) d.append(tag('b', ITEM[o.item].split(' ')[0]), tag('span', ITEM[o.item].split(' ').slice(1).join(' ')), tag('div', o.sub));
+      else { d.style.setProperty('--team', cardTeam(o.card).color); d.append(tag('div', `${CARD[o.card.grade].mark} ${o.from === '보관함' ? '🗃️' : ''}`), tag('b', o.card.no), tag('span', o.card.name), tag('div', o.sub)); }
+      d.addEventListener('click', () => { growSel = i; renderGrow(); });
+      return d;
+    }));
+    return box;
+  };
+  const go = (label, ok, why, fn) => { const b = tag('button', label, 'goBtn'); b.disabled = !ok; b.addEventListener('click', () => run(fn)); body.push(b); if (!ok && why) body.push(tag('p', why, 'why')); };
+  const step2 = text => body.push(tag('p', text, 'step'));
+  if (growTab === 'enhance') {
+    body.push(tag('p', '강화 카드나 다른 선수 카드 1장을 써서 +1강. 강이 높을수록 성공 확률이 낮아요. 실패하면 재료만 사라져요.', 'what'));
+    if (c.enh >= MAX_ENH) body.push(tag('p', '+10강 MAX! ✨ 각성을 할 수 있어요', 'now'));
+    else {
+      body.push(tag('p', `+${c.enh}강 → +${c.enh + 1}강 · 성공 ${enhanceRate(c)}%`, 'now'));
+      step2('② 재료를 누르세요'); body.push(tiles());
+      go(`🔨 강화하기 (성공 ${enhanceRate(c)}%)`, !!sel, '재료가 없어요. 🛒 상점에서 박스를 열거나 🔍 스카우트로 카드를 모으세요', () => {
+        const r = enhance(me, c.id, sel.mat, Math.random()); writeSave(r.save); r.ok ? SFX.fanfare() : SFX.mitt();
+        return r.ok ? `🎉 성공! +${c.enh + 1}강` : '💦 실패… 재료만 사라졌어요';
+      });
+    }
+  } else if (growTab === 'train') {
+    body.push(tag('p', '훈련 카드나 다른 선수 카드로 게이지를 채워요. 좋은 등급 카드일수록 많이 차요. 100이면 훈련 +1단계.', 'what'));
+    if (c.trainLv >= MAX_TRAIN) body.push(tag('p', '훈련 MAX! 🔥 특훈을 할 수 있어요', 'now'));
+    else {
+      const g = tag('span', undefined, 'gauge'); g.style.setProperty('--p', `${c.gauge}%`);
+      const now = tag('p', `훈련 ${c.trainLv}/${MAX_TRAIN}단계  `, 'now'); now.append(g, tag('span', ` ${c.gauge}/100`)); body.push(now);
+      step2('② 재료를 누르세요 (타일 아래 숫자 = 차는 양)'); body.push(tiles());
+      go(`🏋️ 훈련하기${sel ? ` (+${sel.item ? TRAIN_ITEM_GAUGE : TRAIN_GAUGE[sel.card.grade]})` : ''}`, !!sel, '재료가 없어요. 🛒 상점에서 박스를 열어 보세요', () => {
+        const r = train(me, c.id, sel.mat); writeSave(r.save); SFX.mitt();
+        return `게이지 +${r.gain}${r.ups ? ` · 🎉 훈련 ${findCard(me, c.id).trainLv}단계!` : ''}`;
+      });
+    }
+  } else if (growTab === 'special') {
+    body.push(tag('p', `훈련을 MAX(5단계)까지 하면 특훈 카드로 특훈을 해요. 한 번에 힘 +1, 최대 ${MAX_SPECIAL}번.`, 'what'));
+    body.push(tag('p', `특훈 ${c.special}/${MAX_SPECIAL} · 🔥 특훈 카드 ${me.items.special}장`, 'now'));
+    go('🔥 특훈하기', canSpecial(c) && me.items.special > 0,
+       c.trainLv < MAX_TRAIN ? `먼저 훈련을 MAX로 (지금 ${c.trainLv}/${MAX_TRAIN})` : c.special >= MAX_SPECIAL ? '특훈 MAX예요' : '특훈 카드가 없어요 (📦 박스에서 15%)',
+       () => { writeSave(specialTrain(me, c.id)); SFX.fanfare(); return '🔥 특훈 완료! 힘 +1'; });
+  } else if (growTab === 'awaken') {
+    body.push(tag('p', '10강이 되면 같은 선수 · 같은 등급 카드 1장으로 각성해요(연도는 달라도 돼요). 힘 +3.', 'what'));
+    body.push(tag('p', c.awakened ? '✨ 각성 완료!' : `지금 +${c.enh}강 · 맞는 재료 ${opts.length}장`, 'now'));
+    if (!c.awakened) {
+      if (opts.length) { step2('② 재료를 누르세요'); body.push(tiles()); }
+      go('✨ 각성하기', canAwaken(c) && !!sel, c.enh < MAX_ENH ? `먼저 +10강까지 강화하세요 (지금 +${c.enh}강)` : `${CARD[c.grade].label} ${c.name} 카드가 한 장 더 필요해요`,
+         () => { writeSave(awaken(me, c.id, sel.mat)); SFX.fanfare(); return '✨ 각성! 힘 +3'; });
+    }
+  } else if (growTab === 'inherit') {
+    body.push(tag('p', '계승 카드 1장으로 카드 등급을 한 단계 올려요(★1→★2 … ★4→★5). 레벨 · 강화 · 훈련은 그대로예요.', 'what'));
+    body.push(tag('p', canInherit(c) ? `${CARD[c.grade].label} → ${CARD[INHERIT_NEXT[c.grade]].label} · 📜 계승 카드 ${me.items.inherit}장` : `${CARD[c.grade].label}은 계승할 수 없어요`, 'now'));
+    go('📜 계승하기', canInherit(c) && me.items.inherit > 0, canInherit(c) ? '계승 카드가 없어요 (📦 박스에서 20%)' : '★1~★4 카드만 계승할 수 있어요',
+       () => { writeSave(inherit(me, c.id)); SFX.fanfare(); return `📜 계승! ${CARD[findCard(me, c.id).grade].label}`; });
+  } else if (growTab === 'skill') {
+    body.push(tag('p', '경기 중 조건이 맞으면 힘이 더해지는 기술이에요. GP로 다른 스킬로 바꿀 수 있어요(무작위).', 'what'));
+    body.push(tag('p', `⚡ ${SKILLS[c.skill].name} — ${SKILLS[c.skill].desc}`, 'now'));
+    go(`⚡ 스킬 바꾸기 (${SKILL_COST} GP)`, me.gp >= SKILL_COST, 'GP가 모자라요',
+       () => { writeSave(changeSkill(me, c.id, Math.random())); SFX.mitt(); return `⚡ 새 스킬: ${SKILLS[findCard(me, c.id).skill].name}`; });
+  } else {
+    body.push(tag('p', '잠재력 두 줄이 힘을 더해요: C +0.5 · B +1 · A +1.5 · S +2. GP로 다시 열 수 있어요(C 50% · B 30% · A 15% · S 5%).', 'what'));
+    const row = tag('div', undefined, 'potRow'); row.append(...c.pot.map(p => tag('span', p, `pot-${p}`))); body.push(row);
+    go(`🔮 잠재력 다시 열기 (${POT_COST} GP)`, me.gp >= POT_COST, 'GP가 모자라요',
+       () => { writeSave(rerollPot(me, c.id, [Math.random(), Math.random()])); SFX.mitt(); return `🔮 잠재력 ${findCard(me, c.id).pot.join(' ')}`; });
+  }
+  body.push(tag('p', growMsg, 'result'));
+  $('grBody').replaceChildren(...body);
+}
+
+// ── 조합: 카드 타일을 눌러 2~5장 고르고 → (보장권) → 조합하기 ──
+let cbPicked = [], cbTicket = '';
+$('lbCombine').addEventListener('click', () => { cbPicked = []; cbTicket = ''; $('cbMsg').textContent = ''; $('cbCard').className = 'scCard empty'; renderCombo(); showOnly('combo'); });
+$('cbBack').addEventListener('click', showLobby);
+const matKey = m => (m.kind === 'spare' ? `s${m.uid}` : `c${m.id}`);
+function renderCombo() {
+  setPhase('menu', '🧪 선수 카드 2~5장을 합쳐 새 카드 한 장!');
+  $('cbInfo').textContent = `카드를 많이 넣을수록 좋은 카드가 나오기 쉬워요 · 🗃️ 보관함 ${me.spares.length}장`;
+  const list = materialList(me, '').sort((a, b) => CARD[a.card.grade].power - CARD[b.card.grade].power);
+  $('cbTiles').replaceChildren(...list.map(m => {
+    const on = cbPicked.includes(matKey(m.mat)), d = tag('div', undefined, `tile${on ? ' sel' : ''}`);
+    d.style.setProperty('--team', cardTeam(m.card).color);
+    d.append(tag('div', `${CARD[m.card.grade].mark} ${m.from === '보관함' ? '🗃️' : ''}`), tag('b', m.card.no), tag('span', m.card.name), tag('div', cardTeam(m.card).short));
+    d.addEventListener('click', () => {
+      cbPicked = on ? cbPicked.filter(k => k !== matKey(m.mat)) : cbPicked.length < COMBINE_MAX ? [...cbPicked, matKey(m.mat)] : cbPicked;
+      renderCombo();
+    });
+    return d;
+  }));
+  const tk = [['', '안 써요', ''], ['sigTicket', ITEM.sigTicket, me.items.sigTicket], ['impactTicket', ITEM.impactTicket, me.items.impactTicket]];
+  $('cbTickets').replaceChildren(...tk.map(([k, label, n]) => {
+    const d = tag('div', undefined, `tile item${cbTicket === k ? ' sel' : ''}`); d.style.width = '150px';
+    d.append(tag('b', k ? label.split(' ')[0] : '✖'), tag('span', k ? label.split(' ').slice(1).join(' ') : label), tag('div', k ? `${n}장` : ''));
+    if (k && n < 1) d.style.opacity = '.35';
+    d.addEventListener('click', () => { if (!k || n > 0) { cbTicket = k; renderCombo(); } });
+    return d;
+  }));
+  const n = cbPicked.length;
+  $('cbGo').textContent = n < COMBINE_MIN ? `🧪 카드를 ${COMBINE_MIN - n}장 더 고르세요 (${n}/${COMBINE_MAX})` : `🧪 ${n}장 조합하기${cbTicket ? ` · ${ITEM[cbTicket]}` : ''}`;
+  $('cbGo').disabled = n < COMBINE_MIN;
+}
+$('cbGo').addEventListener('click', () => {
+  const mats = materialList(me, '').map(m => m.mat).filter(m => cbPicked.includes(matKey(m)));
+  try {
+    const r = combine(me, mats, cbTicket, TEAMS, specialPools(TEAMS), Array.from({ length: mats.length + 1 }, Math.random));
+    writeSave(r.save);
+    showCard($('cbCard'), r.card);
+    $('cbMsg').textContent = r.outcome === 'new' ? `🎉 ${CARD[r.card.grade].label} ${r.card.name}! 새 카드` : `${CARD[r.card.grade].label} ${r.card.name} → 이미 있는 선수라 🗃️ 보관함으로`;
+    CARD[r.card.grade].power >= 4 ? SFX.fanfare() : SFX.mitt();
+  } catch (e) { $('cbMsg').textContent = `⚠️ ${e.message}`; }
+  cbPicked = []; cbTicket = ''; renderCombo();
+});
+
+// ── 상점 ──
+const SHOP_MSG = t => { $('shMsg').textContent = t; };
+function renderShop() {
+  $('shGp').textContent = `💰 ${me.gp} GP · 📦 박스 ${me.items.box}개`;
+  $('shBuy').textContent = `📦 박스 사기 (${BOX_PRICE} GP)`; $('shBuy').disabled = me.gp < BOX_PRICE;
+  $('shOpen').textContent = `열기 (${me.items.box})`; $('shOpen').disabled = me.items.box < 1;
+  setPhase('menu', '🛒 게임포인트로 육성 박스를 사요');
+}
+$('lbShop').addEventListener('click', () => { SHOP_MSG(''); renderShop(); showOnly('shop'); });
+$('shBuy').addEventListener('click', () => { writeSave(buyBox(me)); SHOP_MSG('📦 박스를 샀어요! 「열기」를 눌러 보세요'); SFX.mitt(); renderShop(); });
+$('shOpen').addEventListener('click', () => {
+  const r = openBox(me, [Math.random(), Math.random(), Math.random(), Math.random()]);
+  writeSave(r.save); SHOP_MSG(`🎁 ${gotText(r.got)}`); SFX.fanfare(); renderShop();
+});
+$('shBack').addEventListener('click', showLobby);
+
+// ── 도전과제 ──
+function renderMissions() {
+  $('msList').replaceChildren(...MISSIONS.map(m => {
+    const row = document.createElement('div'); row.className = 'msRow';
+    const st = missionState(me, m), label = document.createElement('span');
+    label.textContent = `${st === 'claimed' ? '✅' : '🎯'} ${m.label}`;
+    const prog = document.createElement('small'); prog.textContent = `${Math.min(m.now(me), m.goal)}/${m.goal} · ${rewardText(m)}`;
+    const b = document.createElement('button'); b.textContent = st === 'claimed' ? '받음' : '받기'; b.disabled = st !== 'ready';
+    b.addEventListener('click', () => { writeSave(claimMission(me, m.id)); SFX.fanfare(); renderMissions(); });
+    row.append(label, prog, b); return row;
+  }));
+  setPhase('menu', '🎯 도전과제를 깨고 박스를 받아요 · 박스는 상점에서 열어요');
+}
+$('lbMission').addEventListener('click', () => { renderMissions(); showOnly('mission'); });
+$('msBack').addEventListener('click', showLobby);
+// 라인업 설정: 타자 카드를 끌어다 타순 칸에 놓음 (마우스 · 터치 모두). 다른 칸에 놓으면 맞바꾸고, 후보를 놓으면 교체. 투수는 누르면 선발
+let luDraft = null;       // 고치는 중인 라인업
+$('lbLineup').addEventListener('click', () => { luDraft = me.lineup; renderLineupEdit(); showOnly('lineupEdit'); });
+function renderLineupEdit() {
+  const team = teamOf(me), card = id => me.cards.find(c => c.id === id);
+  const label = id => { const c = card(id), t = cardTeam(c);
+    return `${CARD[c.grade].mark} ${c.name} (${c.no})${c.team === me.team ? '' : ` ${t.short}`} Lv.${c.level}`; };
+  const btn = (text, cls) => { const b = document.createElement('button'); b.textContent = text; b.className = cls; b.style.setProperty('--team', team.color); return b; };
+  $('luPitchers').replaceChildren(...me.cards.filter(c => c.role === 'P').map(c => {
+    const b = btn(label(c.id), `luBtn${c.id === luDraft.pitcher ? ' on' : ''}`);
+    b.addEventListener('click', () => { luDraft = withPitcher(luDraft, c.id); renderLineupEdit(); });
+    return b;
+  }));
+  $('luOrder').replaceChildren(...luDraft.batters.map((name, i) => {
+    const row = document.createElement('div'); row.className = 'luSlot'; row.dataset.slot = i;
+    const no = document.createElement('span'); no.textContent = `${i + 1}번`;
+    const b = btn(`⠿ ${label(name)}`, 'luBtn drag'); b.dataset.name = name;   // name 자리에 카드 id
+    row.append(no, b);
+    return row;
+  }));
+  $('luBench').replaceChildren(...benchBatters(luDraft, me.cards).map(name => {
+    const b = btn(`⠿ ${label(name)}`, 'luBtn drag'); b.dataset.name = name; return b;
+  }));
+  setPhase('menu', '📋 라인업 설정');
+}
+// 끌기: 누른 카드의 그림자가 손가락 · 마우스를 따라오고, 놓은 곳의 타순 칸을 찾음
+let luDrag = null;        // { name, ghost } 끄는 중일 때만
+const luSlotAt = (x, y) => { const el = document.elementFromPoint(x, y); return el ? el.closest('.luSlot') : null; };
+$('lineupEdit').addEventListener('pointerdown', e => {
+  const b = e.target.closest('.luBtn.drag');
+  if (!b) return;
+  e.preventDefault();
+  const ghost = b.cloneNode(true); ghost.classList.add('ghost');
+  ghost.style.left = `${e.clientX - 40}px`; ghost.style.top = `${e.clientY - 16}px`;
+  document.body.append(ghost);
+  b.classList.add('lifted');
+  luDrag = { name: b.dataset.name, ghost };
+});
+window.addEventListener('pointermove', e => {
+  if (!luDrag) return;
+  luDrag.ghost.style.left = `${e.clientX - 40}px`; luDrag.ghost.style.top = `${e.clientY - 16}px`;
+  const over = luSlotAt(e.clientX, e.clientY);
+  document.querySelectorAll('.luSlot').forEach(r => r.classList.toggle('over', r === over));
+});
+window.addEventListener('pointerup', e => {
+  if (!luDrag) return;
+  const { name, ghost } = luDrag;
+  luDrag = null; ghost.remove();
+  const slot = luSlotAt(e.clientX, e.clientY);
+  if (slot) { luDraft = placeBatter(luDraft, Number(slot.dataset.slot), name); SFX.mitt(); }
+  renderLineupEdit();
+});
+$('luSave').addEventListener('click', () => { writeSave({ ...me, lineup: luDraft }); showLobby(); });
+$('luReset').addEventListener('click', () => { luDraft = defaultLineup(saveChoice(me, TEAMS)); renderLineupEdit(); });
+$('luBack').addEventListener('click', showLobby);
 $('lbOut').addEventListener('click', showLogin);
 // ═════════════════════════════════════════════
 // 팀 고르기 → 선수 뽑기 → 경기 시작
@@ -1701,9 +2528,10 @@ function showStarPick(team, done, doneLabel) {
 }
 spDone.addEventListener('click', () => { starPick.style.display = 'none'; starDone(); });
 // 출전 선수 보기: 시그니처 카드 2장 + 나머지는 그 팀 1성 카드. 뽑기 없음
-function showLineup(choiceA, choiceB) {
-  sides = { A: buildSide(choiceA), B: buildSide(choiceB) };
-  TEAM_COLOR = { A: choiceA.team.color, B: choiceB.team.color };
+// sideA = 내 팀 출전 선수(저장된 라인업), choiceB = 상대가 고른 팀 · 시그니처
+function showLineup(sideA, choiceB) {
+  sides = { A: sideA, B: buildSide(choiceB) };
+  TEAM_COLOR = { A: sideA.team.color, B: choiceB.team.color };
   game = emptyGame();
   const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
   document.getElementById('drawCols').replaceChildren(...['A', 'B'].map(key => {
@@ -1719,7 +2547,7 @@ function showLineup(choiceA, choiceB) {
 document.getElementById('playBall').addEventListener('click', () => {
   drawPanel.style.display = 'none';
   say('플레이 볼');
-  game = emptyGame(); abs = []; meter = null; gameBonus = {};
+  game = emptyGame(); abs = []; meter = null; gameBonus = {}; gameTally = { homeruns: 0, strikeouts: 0 };
   styles = { A: { ...DEFAULT_STYLE }, B: { ...DEFAULT_STYLE } };
   startPitchTurn();
 });
@@ -1856,8 +2684,10 @@ function finishPitch(now) {
   const r = applyResult(prev, kind);
   if (sides !== null) {                                               // 내 팀(A) 활약 경험치
     const ex = activityExp(kind, r.msg, r.runs);
-    gameBonus = attackTeam(prev) === 'A' ? addBonus(gameBonus, sides.A.batters[prev.order.A].name, ex.bat)
-                                         : addBonus(gameBonus, sides.A.pitcher, ex.pitch);
+    if (attackTeam(prev) === 'A' && kind === 'homerun') gameTally.homeruns += 1;            // 도전과제용
+    if (attackTeam(prev) === 'B' && r.msg === '삼진 아웃!') gameTally.strikeouts += 1;
+    gameBonus = attackTeam(prev) === 'A' ? addBonus(gameBonus, sides.A.batters[prev.order.A].id, ex.bat)
+                                         : addBonus(gameBonus, sides.A.pitcherId, ex.pitch);
   }
   const walk = r.msg === '볼넷!';
   const stealPlay = stealing.length > 0 && ['strike', 'ball', 'miss'].includes(kind) && !walk && r.game.status === 'playing' && attackTeam(r.game) === attackTeam(prev);

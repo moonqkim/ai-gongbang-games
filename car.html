@@ -1,0 +1,2187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>뚝딱 자동차 연구소</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #1c2230; --cream: #fff6dc; --amber: #ffb938; --amber-dark: #c97a10; --red: #e5484d; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; color: var(--cream); user-select: none; -webkit-user-select: none;
+         font-family: 'Jua', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+         background: radial-gradient(120% 90% at 50% 0%, #41507a 0%, #232c47 45%, #0f131f 100%);
+         display: flex; flex-direction: column; align-items: center; }
+  h1 { margin: 12px 0 8px; font-size: 34px; font-weight: normal; letter-spacing: 2px; color: #ffd66b;
+       text-shadow: 0 3px 0 var(--ink), 0 0 18px rgba(255, 190, 70, .35); }
+  h1 small { font-size: 17px; color: #c3d2f2; letter-spacing: 0; margin-left: 10px; text-shadow: 0 2px 0 var(--ink); }
+  #stage { display: flex; gap: 18px; align-items: flex-start; justify-content: center; }
+  #wrap { position: relative; width: min(calc(96vw - 300px), calc((100vh - 160px) * 1000 / 640)); border-radius: 22px;
+          border: 6px solid var(--ink); box-shadow: 0 0 0 4px #e0792b, 0 0 0 8px var(--ink), 0 18px 40px rgba(0, 0, 0, .55);
+          overflow: hidden; background: #2a3550; container-type: inline-size; }
+  canvas#game { display: block; width: 100%; height: auto; touch-action: none; }
+  #side { width: 268px; background: var(--cream); color: var(--ink); border: 6px solid var(--ink); border-radius: 22px;
+          box-shadow: 0 0 0 4px #e0792b, 0 0 0 8px var(--ink), 0 18px 40px rgba(0, 0, 0, .55);
+          padding: 8px 10px 10px; display: flex; flex-direction: column; overflow: auto; }
+  .sec { font-size: 19px; margin: 4px 2px 5px; display: flex; justify-content: space-between; align-items: baseline; }
+  .sec span { font-size: 14px; color: #a2621a; }
+  button { font-family: inherit; color: var(--ink); cursor: pointer; }
+  .slot { display: flex; align-items: center; gap: 6px; width: 100%; font-size: 16px; padding: 6px 9px 5px; margin-bottom: 5px;
+          border: 2.5px solid var(--ink); border-radius: 11px; background: #fff; box-shadow: 0 3px 0 rgba(0, 0, 0, .16); text-align: left; }
+  .slot:hover { background: #fff3c9; }
+  .slot .k { color: #a2621a; width: 3.3em; } .slot .v { flex: 1; } .slot .go { color: #c97a10; }
+  .slot.na { background: #ece6d2; color: #9a8a62; }
+  .slot.fix { cursor: default; box-shadow: none; background: #f6efd8; }
+  .slot.back { background: #e2efff; justify-content: center; }
+  .mname { font-size: 21px; line-height: 1.15; text-align: center; margin: 0 0 7px; }
+  .mname ~ .slot { font-size: 14.5px; padding: 5px 9px 4px; }
+  .mname small { display: block; font-size: 14px; color: #a2621a; }
+  #showroom .panel { width: 57em; }
+  #showTitle { font-size: 1.8em; } #showSub { font-size: .95em; color: #a2621a; }
+  #showGrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5em; margin: .5em 0 .8em; }
+  .car { position: relative; border: 3px solid var(--ink); border-radius: .9em; background: #fff; padding: .3em .35em .4em; cursor: pointer; box-shadow: 0 4px 0 rgba(0, 0, 0, .18); }
+  .car:hover { transform: translateY(-2px); } .car.on { background: #ffe7a6; }
+  .car canvas { width: 100%; display: block; border-radius: .6em; background: #dfe8f4; }
+  .car .br { font-size: .78em; color: #a2621a; margin-top: .25em; } .car .nm { font-size: 1.05em; line-height: 1.15; }
+  .car .sp { font-size: .74em; color: #5a5442; line-height: 1.35; margin-top: .15em; }
+  .car .ok { position: absolute; top: .25em; right: .35em; color: #d63d3d; background: #fff; border: 2px solid #d63d3d; border-radius: .5em; padding: 0 .3em; font-size: .72em; transform: rotate(8deg); }
+  .real { display: inline-block; background: #fff; border: 3px solid var(--ink); border-radius: .7em; padding: .2em .8em .1em; font-size: 1.05em; }
+  #paintRow { display: flex; gap: 5px; justify-content: center; margin: 2px 0 6px; }
+  .chip { width: 23px; height: 23px; border-radius: 50%; border: 2.5px solid var(--ink); padding: 0; }
+  .chip.on { outline: 3px solid var(--amber); outline-offset: 1px; }
+  .stat { font-size: 15px; margin-bottom: 7px; }
+  .stat .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .stat .val { font-size: 18px; } .stat .sub { font-size: 12px; color: #8a7a52; }
+  .stat .barbg { height: 10px; border-radius: 6px; background: #e2d8b8; border: 2px solid var(--ink); overflow: hidden; }
+  .stat .barfg { height: 100%; background: var(--amber); transition: width .5s; }
+  .stat.q .val { color: #a59a78; font-size: 14px; }
+  .delta { font-size: 13px; border-radius: 8px; padding: 1px 6px 0; margin-left: 5px; color: #fff; animation: fade 3.4s forwards; }
+  .delta.good { background: #2f9e5b; } .delta.bad { background: #d9480f; }
+  @keyframes fade { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+  #stampRow { display: flex; gap: 4px; padding: 0 3px; }
+  .stamp { flex: 1; min-width: 0; aspect-ratio: 1; border-radius: 50%; border: 2.5px dashed #b9a777; background: #efe5c6; font-size: 12px; padding: 0;
+           display: flex; align-items: center; justify-content: center; color: #b9a777; }
+  .stamp.done { border: 3px solid #d63d3d; color: #d63d3d; background: #fff; transform: rotate(-10deg); }
+  @media (max-width: 880px) {
+    #stage { flex-direction: column; align-items: center; }
+    #wrap { width: 96vw; }
+    #side { width: 96vw; }
+  }
+  #bar { margin: 14px 8px 6px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .grp { display: contents; }
+  #bar button, .panel button { font-size: 20px; padding: 9px 18px 8px; border: 3px solid var(--ink); border-radius: 14px;
+           background: linear-gradient(#ffd56a, var(--amber)); box-shadow: 0 5px 0 var(--amber-dark), 0 5px 0 3px var(--ink); transition: transform .06s; }
+  #bar button:active, .panel button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--amber-dark), 0 1px 0 3px var(--ink); }
+  #bar button.green, .panel button.green { background: linear-gradient(#7fd68b, #3fae5f); box-shadow: 0 5px 0 #24713c, 0 5px 0 3px var(--ink);
+           color: #fff; text-shadow: 0 2px 0 #1e5c31; }
+  #bar button.red { background: linear-gradient(#ff8a7a, #e5484d); box-shadow: 0 5px 0 #9c2328, 0 5px 0 3px var(--ink); color: #fff; text-shadow: 0 2px 0 #8a1f24; }
+  #bar button.plain, .panel button.plain { background: #e9dcb8; box-shadow: 0 4px 0 #b9a777, 0 4px 0 3px var(--ink); font-size: 16px; padding: 7px 14px 6px; }
+  #bar button.on { background: linear-gradient(#bfe6ff, #6fb8f0); box-shadow: 0 5px 0 #2f6fa8, 0 5px 0 3px var(--ink); }
+  #pedal { font-size: 18px; display: flex; align-items: center; gap: 8px; background: rgba(0, 0, 0, .3); padding: 6px 14px; border-radius: 14px; }
+  #pedal input { width: 230px; accent-color: var(--amber); }
+  #help { font-size: 16px; color: #c3d2f2; margin: 4px 8px 12px; text-align: center; }
+  #help b { color: #ffd66b; font-weight: normal; }
+  .overlay { position: absolute; inset: 0; background: rgba(10, 14, 24, .7); backdrop-filter: blur(3px);
+             display: flex; align-items: center; justify-content: center; font-size: 17px; font-size: 1.7cqw; }
+  .panel { position: relative; background: var(--cream); color: var(--ink); border: 5px solid var(--ink); border-radius: 1.3em;
+           padding: .9em 1.2em 1em; max-width: 96%; max-height: 96%; overflow: auto; text-align: center;
+           box-shadow: 0 10px 0 rgba(0, 0, 0, .35); animation: pop .28s cubic-bezier(.2, 1.5, .4, 1); }
+  .panel button { font-size: 1.15em; padding: .4em 1em .35em; margin: 0 .3em; }
+  .panel button.plain { font-size: .95em; }
+  @keyframes pop { from { transform: scale(.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  #title { flex-direction: column; backdrop-filter: none;
+           background: radial-gradient(90% 80% at 50% 42%, rgba(12, 16, 28, .3), rgba(12, 16, 28, .86)); }
+  #logo { font-size: 8.6cqw; line-height: 1; letter-spacing: .04em; color: #ffd66b;
+          text-shadow: 3px 3px 0 var(--ink), -3px 3px 0 var(--ink), 3px -3px 0 var(--ink), -3px -3px 0 var(--ink), 0 4px 0 var(--ink),
+                       4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 -4px 0 var(--ink), 0 9px 0 #c9541a, 0 13px 0 var(--ink), 0 22px 26px rgba(0, 0, 0, .55); }
+  #logoSub { font-size: 2.2cqw; color: var(--cream); background: rgba(28, 34, 48, .78); border-radius: 999px; padding: .35em 1.1em .3em; margin: 3.6cqw 0 2.2cqw; }
+  #startBtn { font-size: 3.2cqw; padding: .4em 1.3em .32em; border: 3px solid var(--ink); border-radius: .5em; color: #fff; text-shadow: 0 2px 0 #1e5c31;
+              background: linear-gradient(#7fd68b, #3fae5f); box-shadow: 0 5px 0 #24713c, 0 5px 0 3px var(--ink); animation: pulse .9s ease-in-out infinite alternate; }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.07); } }
+  #sheet .panel { width: 56em; }
+  #sheetTitle { font-size: 1.9em; line-height: 1.1; }
+  #sheetWhat { font-size: 1.08em; line-height: 1.45; word-break: keep-all; background: #e2efff; border-radius: .8em; padding: .5em .9em; margin: .5em 0 .6em; text-align: left; }
+  #sheetFact { font-size: 1em; line-height: 1.4; word-break: keep-all; color: #7a4a10; margin: 0 0 .7em; }
+  #sheetGrid { display: flex; gap: .55em; margin-bottom: .8em; }
+  .opt { flex: 1; min-width: 0; border: 3px solid var(--ink); border-radius: .9em; background: #fff; padding: .35em .4em .5em; cursor: pointer;
+         box-shadow: 0 4px 0 rgba(0, 0, 0, .18); display: flex; flex-direction: column; }
+  .opt:hover { transform: translateY(-2px); }
+  .opt.on { background: #ffe7a6; }
+  .opt.off { opacity: .45; cursor: not-allowed; }
+  .opt canvas { width: 100%; display: block; border-radius: .6em; background: #dfe8f4; }
+  .opt .nm { font-size: 1.2em; margin: .3em 0 .15em; }
+  .opt .nums { display: flex; gap: .25em; justify-content: center; flex-wrap: wrap; margin-bottom: .3em; }
+  .opt .nums span { background: #ffe7a6; border: 2px solid var(--ink); border-radius: .6em; padding: .05em .45em 0; font-size: .82em; }
+  .opt.on .nums span { background: #fff; }
+  .opt .ft { font-size: .82em; line-height: 1.35; word-break: keep-all; color: #4a4636; text-align: left; flex: 1; }
+  .opt .now { font-size: .82em; color: #d9480f; margin-top: .3em; }
+  #result .panel { width: 44em; }
+  #resTitle { font-size: 1.9em; }
+  #resNums { display: flex; gap: .6em; margin: .5em 0 .6em; }
+  .tile { flex: 1; border: 3px solid var(--ink); border-radius: .9em; background: #fff; padding: .4em .3em .35em; box-shadow: 0 4px 0 rgba(0, 0, 0, .18); }
+  .tile .lb { font-size: .95em; color: #a2621a; } .tile .big { font-size: 2.3em; line-height: 1.1; } .tile .big small { font-size: .45em; }
+  .tile .rec { font-size: .85em; color: #d9480f; min-height: 1.2em; }
+  #resStamps { margin-bottom: .5em; }
+  .got { display: inline-block; border: 3px solid #d63d3d; color: #d63d3d; background: #fff; border-radius: .7em; padding: .15em .7em .05em; margin: .15em;
+         font-size: 1.15em; transform: rotate(-3deg); animation: pop .5s cubic-bezier(.2, 1.8, .4, 1); }
+  #resTip { font-size: 1.05em; line-height: 1.45; word-break: keep-all; background: #e6f4d8; border-radius: .8em; padding: .5em .9em; margin-bottom: .8em; text-align: left; }
+  #orders .panel { width: 46em; }
+  #ordersTitle { font-size: 1.8em; margin-bottom: .3em; }
+  .order { display: flex; align-items: center; gap: .7em; text-align: left; border: 3px solid var(--ink); border-radius: .9em; background: #fff;
+           padding: .35em .7em .3em; margin-bottom: .4em; }
+  .order .mark { width: 2.6em; height: 2.6em; flex: none; border-radius: 50%; border: 3px dashed #b9a777; color: #b9a777; display: flex; align-items: center; justify-content: center; font-size: .9em; }
+  .order.done .mark { border: 3px solid #d63d3d; color: #d63d3d; transform: rotate(-10deg); }
+  .order .t { font-size: 1.15em; } .order .a { font-size: .92em; color: #5a5442; word-break: keep-all; }
+  #ordersBtns { margin-top: .7em; }
+</style>
+</head>
+<body>
+<h1>뚝딱 자동차 연구소<small>엔진을 고르고 · 부품을 바꾸고 · 시험 주행!</small></h1>
+<div id="stage">
+<div id="wrap">
+  <canvas id="game" width="1000" height="640"></canvas>
+  <div id="title" class="overlay">
+    <div id="logo">뚝딱 자동차 연구소</div>
+    <div id="logoSub">자동차 속에는 무엇이 들어 있을까요?</div>
+    <button id="startBtn">연구소 들어가기!</button>
+  </div>
+  <div id="sheet" class="overlay" hidden>
+    <div class="panel">
+      <div id="sheetTitle"></div>
+      <div id="sheetWhat"></div>
+      <div id="sheetGrid"></div>
+      <div id="sheetFact"></div>
+      <button id="sheetClose" class="green">닫기</button>
+    </div>
+  </div>
+  <div id="result" class="overlay" hidden>
+    <div class="panel">
+      <div id="resTitle">시험 주행 결과</div>
+      <div id="resNums"></div>
+      <div id="resStamps"></div>
+      <div id="resTip"></div>
+      <button id="resBack" class="green">차고로 돌아가기</button>
+      <button id="resAgain" class="plain">한 번 더 달리기</button>
+    </div>
+  </div>
+  <div id="showroom" class="overlay" hidden>
+    <div class="panel">
+      <div id="showTitle">🚗 유명한 차 전시장</div>
+      <div id="showSub"></div>
+      <div id="showGrid"></div>
+      <button id="showClose" class="green">닫기</button>
+    </div>
+  </div>
+  <div id="orders" class="overlay" hidden>
+    <div class="panel">
+      <div id="ordersTitle">📮 손님 의뢰서</div>
+      <div id="ordersList"></div>
+      <div id="ordersBtns">
+        <button id="ordersClose" class="green">닫기</button>
+        <button id="ordersReset" class="plain">처음부터 다시</button>
+      </div>
+    </div>
+  </div>
+</div>
+<aside id="side">
+  <div class="sec">🔧 내 차 부품</div>
+  <div id="slotList"></div>
+  <div id="paintRow"></div>
+  <div class="sec">📊 성능</div>
+  <div id="statList"></div>
+  <div class="sec">📮 의뢰 도장 <span id="stampCount"></span></div>
+  <div id="stampRow"></div>
+</aside>
+</div>
+<div id="bar">
+  <span id="barGarage" class="grp">
+    <button id="keyBtn" class="green">🔑 시동 걸기</button>
+    <button id="labBtn">🔍 엔진 속 보기</button>
+    <button id="driveBtn" class="red">🏁 시험 주행</button>
+    <button id="showBtn" class="on">🚗 유명한 차</button>
+    <button id="ordersBtn" class="plain">📮 의뢰서</button>
+  </span>
+  <span id="barLab" class="grp" hidden>
+    <button id="backBtn" class="plain">← 차고로</button>
+    <label id="pedal">액셀 <input id="rpmRange" type="range" min="0" max="100" value="18"></label>
+    <button id="slowBtn">🐢 천천히 보기</button>
+  </span>
+  <span id="barDrive" class="grp" hidden>
+    <button id="fastBtn">⏩ 빨리 감기</button>
+  </span>
+  <button id="labelBtn" class="plain">🏷 이름표</button>
+  <button id="soundBtn" class="plain">🔊 소리 켬</button>
+</div>
+<div id="help">자동차 속 <b>부품</b>을 눌러 보세요 · 부품을 바꾸면 <b>성능</b>이 달라져요 · <b>시험 주행</b>으로 기록을 재요</div>
+
+<script>
+// ============================================================
+// ① 부품 목록 — 여기 글자와 숫자를 바꾸면 자동차가 바뀐다
+//    power: 힘(마력)   weight: 무게(kg)   redline: 1분에 돌 수 있는 최대 횟수
+//    eff: 연료의 힘을 얼마나 알뜰하게 쓰나 (클수록 기름을 덜 먹는다)
+//    final: 마지막 기어비 (클수록 출발 힘이 세고, 작을수록 최고 속도가 높다)
+//    fire: 실린더마다 폭발하는 차례 (크랭크축이 두 바퀴 = 720도 도는 동안 한 번씩)
+// ============================================================
+const ENGINES = [
+  { id: 'i3', name: '직렬 3기통', badge: '3기통', size: '1.0L', power: 75, weight: 95, battery: 0, redline: 6500, idle: 900, final: 4.1, eff: 0.23,
+    electric: false, layout: 'inline', cylinders: 3, bank: 0, fire: [0, 240, 480], shown: [], cover: '#3fa66b',
+    fact: '실린더 3개가 한 줄. 작고 가벼워서 기름을 적게 먹어요. 경차와 소형차에 많이 써요.' },
+  { id: 'i4', name: '직렬 4기통', badge: '4기통', size: '2.0L', power: 150, weight: 135, battery: 0, redline: 6500, idle: 800, final: 3.6, eff: 0.205,
+    electric: false, layout: 'inline', cylinders: 4, bank: 0, fire: [0, 540, 180, 360], shown: [], cover: '#3b82c4',
+    fact: '실린더 4개가 한 줄. 세상에서 가장 많이 쓰는 엔진이에요.' },
+  { id: 'v6', name: 'V형 6기통', badge: 'V6', size: '3.5L', power: 280, weight: 185, battery: 0, redline: 6800, idle: 750, final: 3.2, eff: 0.175,
+    electric: false, layout: 'v', cylinders: 6, bank: 60, fire: [0, 120, 240, 360, 480, 600], shown: [{ cyl: 0, side: -1 }, { cyl: 1, side: 1 }], cover: '#e08a2b',
+    fact: '실린더를 V자로 3개씩 나눠 세웠어요. 길이가 짧아져서 좁은 엔진실에도 들어가요.' },
+  { id: 'v8', name: 'V형 8기통', badge: 'V8', size: '5.0L', power: 450, weight: 225, battery: 0, redline: 7000, idle: 700, final: 2.9, eff: 0.15,
+    electric: false, layout: 'v', cylinders: 8, bank: 90, fire: [0, 630, 270, 180, 450, 360, 540, 90], shown: [{ cyl: 1, side: -1 }, { cyl: 0, side: 1 }], cover: '#d63d3d',
+    fact: '실린더를 V자로 4개씩. 힘이 아주 세고 "두두두" 소리가 나요. 대신 무겁고 기름을 많이 먹어요.' },
+  { id: 'ev', name: '전기 모터', badge: '모터', size: '배터리 75kWh', power: 300, weight: 90, battery: 420, redline: 15000, idle: 0, final: 3.6, eff: 0.85,
+    electric: true, layout: 'motor', cylinders: 0, bank: 0, fire: [], shown: [], cover: '#2f6fd6',
+    fact: '폭발 대신 전기와 자석으로 돌아요. 조용하고 출발이 빨라요. 대신 무거운 배터리(420kg)를 싣고 다녀요.' },
+];
+// boost: 힘이 몇 배가 되나   lagStart~lagFull: 엔진이 이만큼 빨리 돌아야 힘이 붙는다(0~1)
+const INTAKES = [
+  { id: 'na', name: '자연 흡기', boost: 1, weight: 0, lagStart: 0, lagFull: 0.1, eff: 1,
+    fact: '피스톤이 내려가며 스스로 빨아들인 공기만 써요. 단순하고 가벼워요.' },
+  { id: 'turbo', name: '터보', boost: 1.35, weight: 25, lagStart: 0.2, lagFull: 0.45, eff: 0.96,
+    fact: '버려지는 배기가스로 바람개비를 돌려 공기를 밀어 넣어요. 엔진이 빨리 돌아야 힘이 붙어요.' },
+  { id: 'super', name: '슈퍼차저', boost: 1.3, weight: 35, lagStart: -1, lagFull: 0, eff: 0.88,
+    fact: '엔진 힘으로 벨트를 돌려 공기를 밀어 넣어요. 밟자마자 힘이 나지만 기름을 더 먹어요.' },
+];
+// first: 1단 기어비   top: 가장 높은 단 기어비   shift: 기어를 바꾸는 데 걸리는 시간(초)
+const GEARBOXES = [
+  { id: 'g4', name: '4단 변속기', gears: 4, first: 3.3, top: 0.95, shift: 0.35, weight: 45, eff: 0.93,
+    fact: '기어가 4개. 가볍고 단순해요. 대신 높은 속도에서 엔진이 먼저 한계에 닿아요.' },
+  { id: 'g6', name: '6단 변속기', gears: 6, first: 3.7, top: 0.72, shift: 0.25, weight: 60, eff: 1,
+    fact: '기어가 6개. 힘과 속도를 골고루 쓸 수 있어요.' },
+  { id: 'g8', name: '8단 변속기', gears: 8, first: 4.4, top: 0.62, shift: 0.15, weight: 85, eff: 1.04,
+    fact: '기어가 8개. 엔진이 늘 힘 좋은 빠르기로 돌게 해 줘요. 대신 무거워요.' },
+];
+// grip: 땅을 붙잡는 힘   roll: 굴러갈 때 버티는 힘(작을수록 잘 굴러간다)
+const TIRES = [
+  { id: 'eco', name: '에코 타이어', grip: 0.9, roll: 0.008, radius: 53, rim: 33, spokes: 0, caliper: '#8a93a3', disc: 0, ceramic: false,
+    fact: '폭이 좁고 잘 굴러서 기름을 아껴요. 대신 덜 끈끈해서 급출발하면 미끄러져요.' },
+  { id: 'normal', name: '일반 타이어', grip: 1.05, roll: 0.011, radius: 56, rim: 37, spokes: 5, caliper: '#8a93a3', disc: 0, ceramic: false,
+    fact: '어디서나 무난해요. 대부분의 차가 이런 타이어를 써요.' },
+  { id: 'sport', name: '스포츠 타이어', grip: 1.3, roll: 0.014, radius: 58, rim: 45, spokes: 10, caliper: '#e5484d', disc: 0, ceramic: false,
+    fact: '폭이 넓고 끈끈해서 센 힘도 땅에 잘 전해요. 대신 잘 안 굴러서 기름을 더 먹어요.' },
+];
+// weight: 차체 무게(kg)   cda: 바람을 맞는 정도(클수록 바람을 많이 맞는다)
+const BODIES = [
+  { id: 'hatch', name: '소형차', weight: 900, cda: 0.72,
+    fact: '작고 가벼워요. 가벼우면 같은 힘으로도 더 빨리 출발해요.' },
+  { id: 'sports', name: '스포츠카', weight: 1100, cda: 0.68,
+    fact: '낮고 매끈해서 바람을 잘 갈라요. 빨리 달릴수록 바람이 큰 벽이 돼요.' },
+  { id: 'suv', name: 'SUV', weight: 1650, cda: 1.05,
+    fact: '크고 튼튼해서 사람과 짐을 많이 실어요. 대신 무겁고 바람을 많이 맞아요.' },
+];
+const PAINTS = ['#e5484d', '#f59f0b', '#f2d024', '#35b46a', '#2f7fe0', '#8c5be8', '#f4f4f0', '#3a4256'];
+const PRICE = { gas: 1700, kwh: 300 };   // 휘발유 1L 값, 전기 1kWh 값(원)
+
+// 손님 의뢰 — need 에 적은 조건을 모두 맞추면 도장을 받는다
+//   t100Max: 0→100 이 몇 초 안   topMin: 최고 속도 시속 몇 km 이상   costMax: 100km 가는 값이 몇 원 안
+//   fuel: 'gas' 면 기름 차만   engines: 이 엔진 가운데 하나여야 한다
+const MISSIONS = [
+  { id: 'first', title: '첫 시험 주행', ask: '어떤 차든 좋아요. 시험 주행을 한 번 해 보세요!', need: {} },
+  { id: 'saver', title: '알뜰한 기름 차', ask: '기름 넣는 차로, 100km를 9,500원 안에 가고 싶어요.', need: { fuel: 'gas', costMax: 9500 } },
+  { id: 'launch', title: '번개 출발', ask: '0에서 시속 100km까지 5초 안에!', need: { t100Max: 5 } },
+  { id: 'top', title: '시속 250 돌파', ask: '최고 속도 시속 250km를 넘겨 주세요.', need: { topMin: 250 } },
+  { id: 'small', title: '작은 엔진의 반란', ask: '3기통이나 4기통 엔진으로 0→100을 5.5초 안에!', need: { engines: ['i3', 'i4'], t100Max: 5.5 } },
+  { id: 'both', title: '두 마리 토끼', ask: '빠르고 알뜰하게! 0→100은 6초 안에, 100km 값은 8,000원 안에.', need: { t100Max: 6, costMax: 8000 } },
+];
+const DEFAULT_SPEC = { engine: 'i4', intake: 'na', gearbox: 'g6', tire: 'normal', body: 'hatch', paint: '#e5484d' };
+
+// ============================================================
+// ①-2 유명한 차 — 진짜 자동차의 대표 모델 (연식과 등급에 따라 숫자가 조금씩 다르다)
+//    power: 힘(마력)   weight: 무게(kg)   t100: 0→100 진짜 기록(초)   top: 최고 속도(km/h)
+//    limited: 속도 제한 장치가 있나   layout: 엔진 자리(front 앞 · mid 운전석 뒤 · rear 맨 뒤)
+//    grip · tune · cda: 연구소 계산이 진짜 기록과 맞도록 맞춰 둔 숫자
+// ============================================================
+const EXTRA_ENGINES = [
+  { id: 'i6', name: '직렬 6기통', badge: '6기통', size: '', power: 0, weight: 0, battery: 0, redline: 7200, idle: 700, final: 3.2, eff: 0.19,
+    electric: false, layout: 'inline', cylinders: 6, bank: 0, fire: [0, 480, 240, 600, 120, 360], shown: [], cover: '#2f8f5b', fact: '' },
+  { id: 'b6', name: '수평대향 6기통', badge: '수평6', size: '', power: 0, weight: 0, battery: 0, redline: 7500, idle: 800, final: 3.4, eff: 0.185,
+    electric: false, layout: 'v', cylinders: 6, bank: 180, fire: [0, 360, 240, 600, 480, 120], shown: [{ cyl: 0, side: -1 }, { cyl: 1, side: 1 }], cover: '#c8a13a', fact: '' },
+  { id: 'v10', name: 'V형 10기통', badge: 'V10', size: '', power: 0, weight: 0, battery: 0, redline: 8500, idle: 900, final: 3.2, eff: 0.15,
+    electric: false, layout: 'v', cylinders: 10, bank: 90, fire: [0, 90, 288, 378, 432, 522, 576, 666, 144, 234], shown: [{ cyl: 0, side: -1 }, { cyl: 1, side: 1 }], cover: '#7a8494', fact: '' },
+  { id: 'v12', name: 'V형 12기통', badge: 'V12', size: '', power: 0, weight: 0, battery: 0, redline: 8900, idle: 900, final: 3, eff: 0.14,
+    electric: false, layout: 'v', cylinders: 12, bank: 60, fire: [0, 60, 480, 540, 240, 300, 600, 660, 120, 180, 360, 420], shown: [{ cyl: 0, side: -1 }, { cyl: 1, side: 1 }], cover: '#c0392b', fact: '' },
+  { id: 'w16', name: 'W형 16기통', badge: 'W16', size: '', power: 0, weight: 0, battery: 0, redline: 6700, idle: 800, final: 2.6, eff: 0.13,
+    electric: false, layout: 'v', cylinders: 16, bank: 90, fire: [0, 90, 180, 270, 360, 450, 540, 630, 45, 135, 225, 315, 405, 495, 585, 675], shown: [{ cyl: 0, side: -1 }, { cyl: 1, side: 1 }], cover: '#2f6fd6', fact: '' },
+];
+const MODELS = [
+  { id: 'benz', flag: '🇩🇪', brand: '메르세데스-벤츠', name: 'G 63 AMG', engine: 'v8', intake: 'turbo', engineName: '4.0L V8 트윈터보', power: 585, weight: 2560, gears: 9, gearName: '9단 자동', drive: 'awd', layout: 'front', shape: 'box', tire: 'normal', paint: '#3a4256', t100: 4.5, top: 220, limited: true, redline: 0, grip: 1.15, tune: 0.815, cda: 1.05,
+    fact: '네모난 모양은 1979년에 처음 나온 모습을 지금까지 지켜 온 거예요.' },
+  { id: 'bmw', flag: '🇩🇪', brand: 'BMW', name: 'M3 컴페티션', engine: 'i6', intake: 'turbo', engineName: '3.0L 직렬 6기통 트윈터보', power: 510, weight: 1730, gears: 8, gearName: '8단 자동', drive: 'rwd', layout: 'front', shape: 'sedan', tire: 'sport', paint: '#2f8f5b', t100: 3.9, top: 250, limited: true, redline: 0, grip: 1.44, tune: 1.114, cda: 0.68,
+    fact: 'BMW는 실린더 6개를 한 줄로 세운 직렬 6기통 엔진으로 유명해요. 떨림이 적고 부드럽게 돌아요.' },
+  { id: 'audi', flag: '🇩🇪', brand: '아우디', name: 'R8 V10 퍼포먼스', engine: 'v10', intake: 'na', engineName: '5.2L V10 자연 흡기', power: 620, weight: 1670, gears: 7, gearName: '7단 듀얼 클러치', drive: 'awd', layout: 'mid', shape: 'super', tire: 'sport', paint: '#9aa3b2', t100: 3.1, top: 331, limited: false, redline: 0, grip: 1.15, tune: 0.828, cda: 0.69,
+    fact: '람보르기니 우라칸과 같은 V10 엔진을 써요. 폭발 간격이 고르지 않아서 독특한 소리가 나요.' },
+  { id: 'vw', flag: '🇩🇪', brand: '폭스바겐', name: '골프 GTI', engine: 'i4', intake: 'turbo', engineName: '2.0L 직렬 4기통 터보', power: 245, weight: 1463, gears: 7, gearName: '7단 듀얼 클러치', drive: 'fwd', layout: 'front', shape: 'hatch', tire: 'normal', paint: '#e5484d', t100: 6.2, top: 250, limited: true, redline: 0, grip: 1.1, tune: 0.991, cda: 0.676,
+    fact: '작고 쓸모 있으면서 빠른 차, "핫 해치"를 널리 알린 차예요. GTI는 1976년에 처음 나왔어요.' },
+  { id: 'porsche', flag: '🇩🇪', brand: '포르쉐', name: '911 카레라 S', engine: 'b6', intake: 'turbo', engineName: '3.0L 수평대향 6기통 트윈터보', power: 450, weight: 1515, gears: 8, gearName: '8단 듀얼 클러치', drive: 'rwd', layout: 'rear', shape: 'sports', tire: 'sport', paint: '#f2d024', t100: 3.7, top: 308, limited: false, redline: 0, grip: 1.61, tune: 0.872, cda: 0.645,
+    fact: '1964년부터 지금까지 엔진을 맨 뒤에 싣고 있어요. 실린더가 누워서 서로 마주 보는 수평대향 엔진이에요.' },
+  { id: 'mini', flag: '🇬🇧', brand: '미니', name: '쿠퍼', engine: 'i3', intake: 'turbo', engineName: '1.5L 직렬 3기통 터보', power: 136, weight: 1260, gears: 7, gearName: '7단 듀얼 클러치', drive: 'fwd', layout: 'front', shape: 'hatch', tire: 'normal', paint: '#1f6f4a', t100: 8.1, top: 210, limited: false, redline: 0, grip: 1.1, tune: 0.959, cda: 0.593,
+    fact: '1959년에 처음 나온 작은 차예요. 지금의 미니는 BMW가 만들어요.' },
+  { id: 'rolls', flag: '🇬🇧', brand: '롤스로이스', name: '팬텀', engine: 'v12', intake: 'turbo', engineName: '6.75L V12 트윈터보', power: 571, weight: 2560, gears: 8, gearName: '8단 자동', drive: 'rwd', layout: 'front', shape: 'sedan', tire: 'normal', paint: '#1c2230', t100: 5.3, top: 250, limited: true, redline: 6000, grip: 1.15, tune: 0.839, cda: 0.68,
+    fact: '세상에서 가장 조용한 차 가운데 하나예요. 소리를 막는 재료만 130kg 넘게 들어가요.' },
+  { id: 'ferrari', flag: '🇮🇹', brand: '페라리', name: '812 슈퍼패스트', engine: 'v12', intake: 'na', engineName: '6.5L V12 자연 흡기', power: 800, weight: 1630, gears: 7, gearName: '7단 듀얼 클러치', drive: 'rwd', layout: 'front', shape: 'sports', tire: 'sport', paint: '#d81f26', t100: 2.9, top: 340, limited: false, redline: 0, grip: 2.13, tune: 0.724, cda: 0.712,
+    fact: '이름의 8은 800마력, 12는 실린더 12개라는 뜻이에요. 엔진이 1분에 8,900번까지 돌아요.' },
+  { id: 'lambo', flag: '🇮🇹', brand: '람보르기니', name: '우라칸 EVO', engine: 'v10', intake: 'na', engineName: '5.2L V10 자연 흡기', power: 640, weight: 1550, gears: 7, gearName: '7단 듀얼 클러치', drive: 'awd', layout: 'mid', shape: 'super', tire: 'sport', paint: '#7ed321', t100: 2.9, top: 325, limited: false, redline: 0, grip: 1.29, tune: 0.8, cda: 0.727,
+    fact: '우라칸은 스페인어로 태풍(허리케인)이라는 뜻이에요. 이름난 싸움소의 이름에서 따왔어요.' },
+  { id: 'bugatti', flag: '🇫🇷', brand: '부가티', name: '시론', engine: 'w16', intake: 'turbo', engineName: '8.0L W16 쿼드터보', power: 1500, weight: 1995, gears: 7, gearName: '7단 듀얼 클러치', drive: 'awd', layout: 'mid', shape: 'super', tire: 'sport', paint: '#2f7fe0', t100: 2.4, top: 420, limited: true, redline: 0, grip: 1.61, tune: 0.53, cda: 0.51,
+    fact: '실린더 16개에 터보가 4개! 최고 속도로 계속 달리면 연료 100L가 9분쯤이면 바닥나요.' },
+  { id: 'mclaren', flag: '🇬🇧', brand: '맥라렌', name: '720S', engine: 'v8', intake: 'turbo', engineName: '4.0L V8 트윈터보', power: 720, weight: 1419, gears: 7, gearName: '7단 듀얼 클러치', drive: 'rwd', layout: 'mid', shape: 'super', tire: 'sport', paint: '#f59f0b', t100: 2.9, top: 341, limited: false, redline: 8200, grip: 2.13, tune: 0.701, cda: 0.624,
+    fact: '문이 나비 날개처럼 위로 열려요. 뼈대를 탄소 섬유로 만들어서 아주 가벼워요.' },
+  { id: 'hyundai', flag: '🇰🇷', brand: '현대', name: '아반떼 N', engine: 'i4', intake: 'turbo', engineName: '2.0L 직렬 4기통 터보', power: 280, weight: 1480, gears: 8, gearName: '8단 듀얼 클러치', drive: 'fwd', layout: 'front', shape: 'sedan', tire: 'sport', paint: '#8fc4ee', t100: 5.3, top: 250, limited: false, redline: 0, grip: 1.23, tune: 1.184, cda: 1.029,
+    fact: 'N은 현대 연구소가 있는 남양과, 차를 다듬는 독일 뉘르부르크링 경주장의 머리글자예요.' },
+  { id: 'kia', flag: '🇰🇷', brand: '기아', name: 'EV6 GT', engine: 'ev', intake: 'na', engineName: '전기 모터 2개', power: 585, weight: 2200, gears: 1, gearName: '1단 감속기', drive: 'awd', layout: 'front', shape: 'hatch', tire: 'sport', paint: '#c0392b', t100: 3.5, top: 260, limited: false, redline: 0, grip: 1.15, tune: 1.055, cda: 0.72,
+    fact: '전기 모터가 앞뒤에 하나씩 있어서 네 바퀴를 모두 굴려요.' },
+  { id: 'tesla', flag: '🇺🇸', brand: '테슬라', name: '모델 S 플래드', engine: 'ev', intake: 'na', engineName: '전기 모터 3개', power: 1020, weight: 2162, gears: 1, gearName: '1단 감속기', drive: 'awd', layout: 'front', shape: 'sedan', tire: 'sport', paint: '#f4f4f0', t100: 2.1, top: 322, limited: false, redline: 0, grip: 1.44, tune: 1.181, cda: 0.68,
+    fact: '모터가 3개예요. 엔진 없이도 세상에서 가장 빨리 출발하는 차 가운데 하나예요.' },
+  { id: 'toyota', flag: '🇯🇵', brand: '토요타', name: 'GR 수프라', engine: 'i6', intake: 'turbo', engineName: '3.0L 직렬 6기통 터보', power: 387, weight: 1540, gears: 8, gearName: '8단 자동', drive: 'rwd', layout: 'front', shape: 'sports', tire: 'sport', paint: '#eef1f5', t100: 4.1, top: 250, limited: true, redline: 0, grip: 1.44, tune: 0.931, cda: 0.66,
+    fact: '엔진은 BMW가 만든 직렬 6기통이에요. 다섯 번째 수프라예요.' },
+  { id: 'nissan', flag: '🇯🇵', brand: '닛산', name: 'GT-R', engine: 'v6', intake: 'turbo', engineName: '3.8L V6 트윈터보', power: 570, weight: 1770, gears: 6, gearName: '6단 듀얼 클러치', drive: 'awd', layout: 'front', shape: 'sports', tire: 'sport', paint: '#6f7888', t100: 2.8, top: 315, limited: false, redline: 0, grip: 1.44, tune: 1.057, cda: 0.942,
+    fact: '엔진 하나를 장인 한 사람이 손으로 조립하고 자기 이름표를 붙여요. 별명은 "고질라"예요.' },
+  { id: 'honda', flag: '🇯🇵', brand: '혼다', name: '시빅 타입 R', engine: 'i4', intake: 'turbo', engineName: '2.0L 직렬 4기통 터보', power: 329, weight: 1430, gears: 6, gearName: '6단 수동', drive: 'fwd', layout: 'front', shape: 'hatch', tire: 'sport', paint: '#f4f4f0', t100: 5.4, top: 275, limited: false, redline: 7000, grip: 1.38, tune: 0.786, cda: 0.581,
+    fact: '앞바퀴 굴림 차 가운데 가장 빠른 차 자리를 여러 번 차지했어요. 기어를 손으로 바꾸는 수동 변속기만 있어요.' },
+  { id: 'ford', flag: '🇺🇸', brand: '포드', name: '머스탱 GT', engine: 'v8', intake: 'na', engineName: '5.0L V8 자연 흡기', power: 446, weight: 1808, gears: 6, gearName: '6단 수동', drive: 'rwd', layout: 'front', shape: 'sports', tire: 'sport', paint: '#2f5fc0', t100: 5.3, top: 250, limited: true, redline: 7500, grip: 1.15, tune: 0.779, cda: 0.66,
+    fact: '1964년에 처음 나와 지금까지 한 번도 끊기지 않고 만들어진 미국 스포츠카예요.' },
+  { id: 'chevy', flag: '🇺🇸', brand: '쉐보레', name: '콜벳 스팅레이', engine: 'v8', intake: 'na', engineName: '6.2L V8 자연 흡기', power: 482, weight: 1655, gears: 8, gearName: '8단 듀얼 클러치', drive: 'rwd', layout: 'mid', shape: 'super', tire: 'sport', paint: '#e0492b', t100: 3.5, top: 296, limited: false, redline: 6500, grip: 1.61, tune: 1.286, cda: 1.186,
+    fact: '여덟 번째 콜벳에 와서 처음으로 엔진을 운전석 뒤로 옮겼어요.' },
+];
+
+// ============================================================
+// ①-3 유명한 차의 속 — 차마다 진짜 구조가 다르다 (제조사 자료 · 자동차 백과를 찾아서 적었다)
+//    train: 힘이 가는 길   ff 가로 엔진+앞바퀴 · fr 앞 엔진+뒷바퀴 · frt 변속기가 뒤에 · f4 앞 엔진+네 바퀴 · f4t 변속기가 뒤에+네 바퀴
+//                          mr 가운데 엔진+뒷바퀴 · m4 가운데 엔진+네 바퀴 · m4f 변속기가 엔진 앞에 · rr 맨 뒤 엔진 · ev2/ev3 모터 2개/3개
+//    turbo: 터보 개수   turboAt: hotv(V자 골짜기 안) · side   cooler: 인터쿨러 자리(front · top · 없으면 '')
+//    tankL: 연료 탱크(L)   susF/susR: 앞/뒤 서스펜션   disc: 앞 브레이크 판 지름(mm)   tires: [앞, 뒤] 타이어 규격
+//    tips: 배기구 개수   pipe: 배기구 자리(rear 뒤 · side 옆구리 · high 뒤 높은 곳)   seats: 좌석 줄 수(1.5 = 뒤에 작은 자리)
+//    notes: 부품을 눌렀을 때 나오는 이 차만의 이야기
+// ============================================================
+const INSIDE = {
+  benz: { train: 'f4', ex: 214, turbo: 2, turboAt: 'hotv', cooler: '', rads: 1, radSide: false, tankL: 100, tankAt: 'seat', susF: 'wish', susR: 'solid', disc: 400, ceramic: false,
+    tires: ['275/50 R20', '275/50 R20'], spokes: 5, caliper: '#e5484d', tips: 4, pipe: 'side', wing: '', seats: 2, kwh: 0, extra: ['frame', 'spare'],
+    notes: { intake: '터보 2개가 V자 엔진의 골짜기 안쪽에 들어 있어요. 배기가스가 갈 길이 짧아서 터보가 빨리 돌기 시작해요.',
+      frame: '튼튼한 강철 사다리 뼈대 위에 몸통을 따로 얹었어요. 그래서 바위투성이 길에서도 차가 뒤틀리지 않아요.',
+      springR: '뒷바퀴 두 개를 굵은 통짜 차축 하나로 이었어요. 한쪽에 팔 4개씩이 차축을 붙잡고 있어요. 앞바퀴는 따로따로 움직이는 더블 위시본이에요.',
+      springF: '앞바퀴는 좌우가 따로 움직이는 더블 위시본이에요. 뒷바퀴는 통짜 차축이라 서로 달라요.',
+      transfer: '엔진 힘을 앞바퀴에 40, 뒷바퀴에 60으로 나눠 보내요. 잠금장치가 앞·가운데·뒤 3개나 있어서 바퀴 하나만 땅을 잡아도 빠져나올 수 있어요.',
+      exhaust: '배기구가 차 뒤가 아니라 뒷문 아래 옆구리로 나와요. 양쪽에 2개씩, 모두 4개예요.', spare: '예비 타이어를 뒷문에 달고 다녀요. 반짝이는 스테인리스 덮개를 씌웠어요.',
+      tank: '100L나 들어가요. 사다리 뼈대 안쪽에 넣어서 바위에 부딪혀도 지켜 줘요.', brake: '무거운 차를 세워야 해서 앞 브레이크 판 지름이 400mm나 돼요. 큰 피자 한 판만 해요.' } },
+  bmw: { train: 'fr', ex: 250, turbo: 2, turboAt: 'side', cooler: 'top', rads: 4, radSide: false, tankL: 59, tankAt: 'seat', susF: 'strut', susR: 'multi', disc: 380, ceramic: false,
+    tires: ['275/35 R19', '285/30 R20'], spokes: 10, caliper: '#2f7fe0', tips: 4, pipe: 'rear', wing: '', seats: 2, kwh: 0, extra: [],
+    notes: { intake: '터보가 2개예요. 하나가 실린더 3개씩 맡아서 공기를 밀어 넣어요.', cooler: '터보가 꾹 눌러 뜨거워진 공기를 물로 식혀요. 식은 공기는 더 촘촘해서 더 세게 폭발해요.',
+      radiator: '식히는 장치가 여러 개예요. 큰 라디에이터 말고도 앞 바퀴집 속에 2개가 숨어 있고, 인터쿨러용이 또 하나 있어요.',
+      diff: '뒤 차동 기어를 전자 장치가 잠갔다 풀었다 해요. 한쪽 바퀴만 헛도는 걸 막아 줘요.', body: '지붕을 탄소 섬유로 만들었어요. 차 위쪽이 가벼우면 커브에서 덜 기울어요.',
+      tire: '앞은 19인치, 뒤는 20인치 휠이에요. 힘을 받는 뒷바퀴가 더 크고 넓어요.' } },
+  audi: { train: 'm4', ex: 0, turbo: 0, turboAt: '', cooler: '', rads: 1, radSide: false, tankL: 73, tankAt: 'mid', susF: 'wish', susR: 'wish', disc: 380, ceramic: true,
+    tires: ['245/35 R19', '295/35 R19'], spokes: 10, caliper: '#8a93a3', tips: 2, pipe: 'rear', wing: 'fixed', seats: 1, kwh: 0, extra: ['glass'],
+    notes: { glass: '엔진 위를 유리로 덮어서 밖에서도 V10 엔진이 보여요.', engine: '오일을 엔진 아래에 고이게 두지 않고 따로 둔 통에 담아요(드라이 섬프). 그래서 엔진을 아주 낮게 놓을 수 있어요.',
+      shaftF: '엔진은 뒤에 있지만 긴 축이 앞으로 가서 앞바퀴도 굴려요. 평소에는 뒷바퀴에 힘을 더 많이 보내요.', body: '뼈대를 알루미늄과 탄소 섬유로 짰어요. 가볍고 단단해요.',
+      springF: '앞뒤 네 바퀴 모두 더블 위시본이에요. 경주차가 쓰는 방식이에요.' } },
+  vw: { train: 'ff', ex: 0, turbo: 1, turboAt: 'side', cooler: 'front', rads: 1, radSide: false, tankL: 50, tankAt: 'seat', susF: 'strut', susR: 'multi', disc: 340, ceramic: false,
+    tires: ['225/40 R18', '225/40 R18'], spokes: 5, caliper: '#e5484d', tips: 2, pipe: 'rear', wing: '', seats: 2, kwh: 0, extra: [],
+    notes: { engine: '엔진을 가로로 눕혀 놓았어요. 그래서 옆에서 보면 실린더가 하나만 보여요. 엔진실이 짧아져서 사람 탈 자리가 넓어져요.',
+      gearbox: '변속기와 차동 기어가 한 통에 들어 있고, 바로 옆 앞바퀴를 굴려요. 뒤로 가는 긴 축이 없어서 가볍고 바닥이 평평해요. 한쪽 바퀴만 헛돌지 않게 잠금장치도 있어요.',
+      exhaust: '배기구가 뒤 양쪽에 하나씩 있어요.', brake: 'GTI는 브레이크 집게(캘리퍼)가 빨간색이에요.' } },
+  porsche: { train: 'rr', ex: 0, turbo: 2, turboAt: 'side', cooler: 'top', rads: 1, radSide: false, tankL: 64, tankAt: 'front', susF: 'strut', susR: 'multi', disc: 350, ceramic: false,
+    tires: ['245/35 R20', '305/30 R21'], spokes: 10, caliper: '#e5484d', tips: 4, pipe: 'rear', wing: 'active', seats: 1.5, kwh: 0, extra: [],
+    notes: { engine: '실린더 6개가 누워서 3개씩 마주 보고 있어요. 엔진이 납작해서 무게가 아래로 낮게 깔려요. 엔진이 뒷바퀴보다 뒤에 있어요.',
+      cooler: '인터쿨러가 엔진 바로 위, 뒷덮개 숨구멍 아래에 얹혀 있어요.', gearbox: '변속기가 엔진 앞쪽에 붙어 있어요. 보통 차와 순서가 거꾸로예요.',
+      tank: '엔진이 뒤에 있으니 연료 탱크는 앞에 뒀어요. 64L가 들어가요.', frunk: '엔진이 뒤에 있어서 짐은 앞에 실어요.',
+      tire: '앞바퀴는 20인치, 뒷바퀴는 21인치로 크기가 달라요. 무거운 뒤쪽을 더 큰 바퀴가 받쳐요.', wing: '빨리 달리면 뒷날개가 스르르 올라와서 차를 땅으로 눌러 줘요.' } },
+  mini: { train: 'ff', ex: 0, turbo: 1, turboAt: 'side', cooler: 'front', rads: 1, radSide: false, tankL: 40, tankAt: 'seat', susF: 'strut', susR: 'multi', disc: 280, ceramic: false,
+    tires: ['195/55 R16', '195/55 R16'], spokes: 5, caliper: '#8a93a3', tips: 1, pipe: 'rear', wing: '', seats: 2, kwh: 0, extra: [],
+    notes: { engine: '실린더가 3개뿐인 작은 엔진을 가로로 눕혀 놓았어요. 1959년 첫 미니가 이 방법으로 작은 차에 어른 넷을 태웠어요.',
+      gearbox: '변속기와 차동 기어가 한 통에 들어 있고 바로 옆 앞바퀴를 굴려요.', tank: '차가 작아서 연료 탱크도 40L쯤이에요.',
+      tire: '16인치 작은 바퀴예요. 바퀴가 차의 네 귀퉁이 끝에 붙어 있어서 장난감 카트처럼 휙휙 돌아요.', brake: '차가 가벼워서 브레이크 판도 280mm로 작아요.' } },
+  rolls: { train: 'fr', ex: 240, turbo: 2, turboAt: 'side', cooler: '', rads: 1, radSide: false, tankL: 100, tankAt: 'seat', susF: 'air', susR: 'air', disc: 374, ceramic: false,
+    tires: ['255/50 R21', '285/45 R21'], spokes: 0, caliper: '#3a4256', tips: 2, pipe: 'rear', wing: '', seats: 2, kwh: 0, extra: ['stars'],
+    notes: { springF: '쇠 스프링 대신 공기 주머니가 차를 받쳐요. 카메라가 앞길을 미리 보고 울퉁불퉁한 곳에 맞춰 준비해요. "마법 양탄자" 같다고 해요.',
+      springR: '뒤에도 공기 주머니가 있어요. 뒷바퀴도 살짝 꺾여요. 천천히 갈 땐 앞바퀴와 반대로 꺾여서 긴 차가 잘 돌아요.',
+      stars: '천장에 가는 빛줄(광섬유)을 1,500개 넘게 심어서 밤하늘 별처럼 반짝여요.', gearbox: '위성(GPS)으로 앞길을 미리 보고, 커브나 언덕이 나오기 전에 알맞은 기어를 골라 둬요.',
+      body: '뼈대는 알루미늄이에요. 소리를 막는 재료가 130kg 넘게 들어가고 유리도 두 겹이에요. 뒷문은 뒤쪽으로 열리고, 문 속에 우산이 들어 있어요.',
+      tire: '타이어 안에 스펀지를 넣어서 굴러가는 소리까지 줄였어요.', tank: '큰 V12 엔진이 기름을 많이 먹어서 100L 탱크를 실어요.' } },
+  ferrari: { train: 'frt', ex: 250, turbo: 0, turboAt: '', cooler: '', rads: 1, radSide: false, tankL: 92, tankAt: 'behind', susF: 'wish', susR: 'multi', disc: 398, ceramic: true,
+    tires: ['275/35 R20', '315/35 R20'], spokes: 5, caliper: '#f2d024', tips: 4, pipe: 'rear', wing: '', seats: 1, kwh: 0, extra: [],
+    notes: { gearbox: '엔진은 앞에, 변속기는 뒷바퀴 쪽에 있어요. 무거운 것 두 개를 앞뒤로 나눠서 무게가 앞 47, 뒤 53으로 고르게 실려요.',
+      shaft: '앞 엔진의 회전을 뒤 변속기까지 전하는 긴 통이에요.', engine: '큰 V12 엔진을 앞바퀴보다 뒤로 밀어 넣었어요. 오일은 따로 둔 통에 담아요(드라이 섬프).',
+      brake: '탄소 세라믹 브레이크예요. 쇠보다 가볍고 뜨거워져도 잘 버텨요. 앞 판 지름이 398mm예요.', springR: '뒷바퀴도 살짝 꺾여서 커브를 더 빨리 돌아요.',
+      tire: '뒷타이어 폭이 315mm예요. 어른 손 한 뼘 반보다 넓어요.' } },
+  lambo: { train: 'm4', ex: 0, turbo: 0, turboAt: '', cooler: '', rads: 1, radSide: false, tankL: 83, tankAt: 'mid', susF: 'wish', susR: 'wish', disc: 380, ceramic: true,
+    tires: ['245/30 R20', '305/30 R20'], spokes: 5, caliper: '#f2d024', tips: 2, pipe: 'high', wing: '', seats: 1, kwh: 0, extra: [],
+    notes: { exhaust: '배기구가 뒤쪽 가운데 높은 곳에 달려 있어요. 경주차처럼 배기관이 짧아요.', shaftF: '엔진은 뒤에 있지만 긴 축이 앞으로 가서 앞바퀴도 굴려요.',
+      springF: '앞뒤 모두 더블 위시본이에요. 쇼크 업소버 속 기름에 쇳가루가 들어 있어서 자석으로 단단함을 바꿔요.', springR: '뒷바퀴도 살짝 꺾여요. 차의 움직임을 미리 계산하는 컴퓨터가 조절해요.',
+      brake: '탄소 세라믹 브레이크예요. 앞은 집게 속 피스톤이 6개예요.', body: '뼈대를 알루미늄과 탄소 섬유로 섞어 만들었어요.', frunk: '엔진이 뒤에 있어서 앞에 100L 짐칸이 있어요.' } },
+  bugatti: { train: 'm4f', ex: 0, turbo: 4, turboAt: 'side', cooler: '', rads: 10, radSide: true, tankL: 100, tankAt: 'high', susF: 'wish', susR: 'wish', disc: 420, ceramic: true,
+    tires: ['285/30 R20', '355/25 R21'], spokes: 10, caliper: '#2f7fe0', tips: 6, pipe: 'rear', wing: 'active', seats: 1, kwh: 0, extra: ['tub'],
+    notes: { intake: '터보가 4개예요. 출발할 땐 2개만 돌고, 엔진이 1분에 3,800번쯤 돌면 나머지 2개도 함께 돌아요.',
+      radiator: '식히는 장치가 모두 10개예요. 펌프가 1분에 냉각수 800L를 돌려요. 욕조 4개를 채울 만큼이에요.', rad2: '엔진, 변속기, 터보가 누른 공기까지 따로따로 식혀요. 모두 10개예요.',
+      gearbox: '변속기가 엔진 앞쪽, 두 좌석 사이 방향으로 놓여 있어요. 거기서 앞바퀴로 가는 축이 나와요.', wing: '뒷날개가 4단계로 움직여요. 브레이크를 밟으면 벌떡 서서 바람으로 차를 세워요.',
+      exhaust: '티타늄 배기구가 6개예요. 뒤로 4개, 아래로 2개가 나 있어요.', brake: '앞 브레이크 판이 420mm, 집게 속 피스톤이 8개예요.', tub: '운전석을 감싼 뼈대를 통째로 탄소 섬유로 만들었어요.',
+      tire: '뒷타이어 폭이 355mm예요. 시속 400km를 버티도록 특별히 만든 타이어예요.', engine: '엔진 무게만 400kg쯤이에요. 작은 말 한 마리 무게예요.' } },
+  mclaren: { train: 'mr', ex: 0, turbo: 2, turboAt: 'side', cooler: '', rads: 2, radSide: false, tankL: 72, tankAt: 'mid', susF: 'wish', susR: 'wish', disc: 390, ceramic: true,
+    tires: ['245/35 R19', '305/30 R20'], spokes: 10, caliper: '#f59f0b', tips: 2, pipe: 'high', wing: 'active', seats: 1, kwh: 0, extra: ['tub'],
+    notes: { tub: '사람이 타는 통을 통째로 탄소 섬유로 구웠어요. 지붕까지 한 덩어리라 아주 가볍고 단단해요.', radiator: '라디에이터는 앞바퀴 앞에 작은 것이 2개 있어요. 헤드램프 자리의 구멍으로 바람이 들어가요.',
+      gearbox: '차동 기어에 잠금장치가 없어요. 대신 헛도는 바퀴에만 브레이크를 살짝 걸어서 잡아 줘요.', springF: '네 바퀴의 쇼크 업소버가 기름관으로 서로 이어져 있어요. 커브에서 차가 기울지 않게 서로 도와요.',
+      wing: '브레이크를 세게 밟으면 뒷날개가 벌떡 서서 바람으로 차를 세워요.', exhaust: '둥근 배기구 2개가 뒤쪽 높은 곳에 있어요.', engine: '오일을 따로 둔 통에 담아서(드라이 섬프) 엔진을 아주 낮게 놓았어요.',
+      body: '문 속에 바람길이 있어요. 문을 지나간 바람이 뒤에 있는 엔진을 식혀요. 문은 위로 열려요.' } },
+  hyundai: { train: 'ff', ex: 0, turbo: 1, turboAt: 'side', cooler: 'front', rads: 1, radSide: false, tankL: 47, tankAt: 'seat', susF: 'strut', susR: 'multi', disc: 360, ceramic: false,
+    tires: ['245/35 R19', '245/35 R19'], spokes: 10, caliper: '#e5484d', tips: 2, pipe: 'rear', wing: 'fixed', seats: 2, kwh: 0, extra: ['bar'],
+    notes: { gearbox: '8단 듀얼 클러치 변속기 안에 똑똑한 차동 기어(e-LSD)가 들어 있어요. 커브에서 바깥쪽 앞바퀴로 힘을 더 보내요.',
+      bar: '뒷좌석 뒤에 빨간 쇠막대를 가로질러 놓았어요. 차 몸통이 뒤틀리지 않게 버텨 줘요.', intake: '터보 속 바람개비 지름이 52mm예요. 버튼을 누르면 20초 동안 힘이 280마력에서 290마력으로 세져요.',
+      exhaust: '배기관 속에 여닫는 문이 있어서 소리가 바뀌어요.', engine: '엔진을 가로로 눕혀 놓았어요. 옆에서 보면 실린더가 하나만 보여요.' } },
+  kia: { train: 'ev2', ex: 0, turbo: 0, turboAt: '', cooler: '', rads: 1, radSide: false, tankL: 0, tankAt: 'seat', susF: 'strut', susR: 'multi', disc: 380, ceramic: false,
+    tires: ['255/40 R21', '255/40 R21'], spokes: 5, caliper: '#b6e04a', tips: 0, pipe: 'rear', wing: '', seats: 2, kwh: 77.4, extra: [],
+    notes: { motorF: '앞 모터는 160kW예요. 앞바퀴만 맡아요.', engine: '뒤 모터는 270kW로 앞 모터보다 훨씬 세요. 앞뒤를 합치면 585마력이에요.',
+      battery: '전지 384개를 바닥에 판처럼 깔았어요. 전기를 800V로 세게 밀어 넣을 수 있어요.', charge: '800V 초급속 충전이라 18분이면 10%에서 80%까지 채워요. 충전구는 뒤 오른쪽 등 옆에 있어요.',
+      frunk: '모터가 작아서 앞에도 작은 짐칸이 생겼어요.' } },
+  tesla: { train: 'ev3', ex: 0, turbo: 0, turboAt: '', cooler: '', rads: 1, radSide: false, tankL: 0, tankAt: 'seat', susF: 'air', susR: 'air', disc: 395, ceramic: false,
+    tires: ['265/35 R21', '295/30 R21'], spokes: 5, caliper: '#e5484d', tips: 0, pipe: 'rear', wing: '', seats: 2, kwh: 100, extra: [],
+    notes: { engine: '뒤에 모터가 2개 있어요. 왼쪽 바퀴와 오른쪽 바퀴를 따로 굴려서 커브에서 힘을 다르게 줘요. 모터 속 도는 부분을 탄소 섬유로 감싸서 아주 빨리 돌아도 버텨요.',
+      motorF: '앞 모터 하나가 앞바퀴를 굴려요. 모터 3개를 합치면 1,020마력이에요.', battery: '손가락만 한 둥근 전지 7,920개를 다섯 묶음으로 나눠 바닥에 깔았어요.',
+      springF: '앞뒤 모두 공기 주머니예요. 차 높이를 올렸다 내렸다 할 수 있어요.', charge: '충전구는 뒤 왼쪽 등 옆에 숨어 있어요.' } },
+  toyota: { train: 'fr', ex: 250, turbo: 1, turboAt: 'side', cooler: 'top', rads: 2, radSide: false, tankL: 52, tankAt: 'seat', susF: 'strut', susR: 'multi', disc: 348, ceramic: false,
+    tires: ['255/35 R19', '275/35 R19'], spokes: 10, caliper: '#e5484d', tips: 2, pipe: 'rear', wing: '', seats: 1, kwh: 0, extra: [],
+    notes: { engine: '긴 직렬 6기통 엔진을 최대한 뒤로 밀어 넣었어요. 그래서 차 무게가 앞뒤에 50 대 50으로 똑같이 실려요.',
+      cooler: '인터쿨러가 엔진으로 들어가는 공기 통 안에 들어 있어요. 물로 식혀요.', intake: '터보는 1개인데 배기가스가 들어가는 길이 둘로 나뉘어 있어요(트윈스크롤). 그래서 빨리 돌기 시작해요.',
+      diff: '뒤 차동 기어를 전자 장치가 0%에서 100%까지 잠가요.', body: '지붕 가운데가 살짝 꺼져 있어요. 헬멧 쓴 머리 자리를 만든 "더블 버블" 지붕이에요.' } },
+  nissan: { train: 'f4t', ex: 250, turbo: 2, turboAt: 'side', cooler: 'front', rads: 1, radSide: false, tankL: 74, tankAt: 'low', susF: 'wish', susR: 'multi', disc: 390, ceramic: false,
+    tires: ['255/40 R20', '285/35 R20'], spokes: 10, caliper: '#d9a520', tips: 4, pipe: 'rear', wing: 'fixed', seats: 1.5, kwh: 0, extra: [],
+    notes: { gearbox: '변속기가 뒷바퀴 쪽에 있어요. 변속기, 클러치, 차동 기어가 한 덩어리예요.', shaft: '탄소 섬유로 만든 축이 앞 엔진의 회전을 뒤 변속기로 보내요.',
+      shaftF: '뒤 변속기에서 나온 두 번째 축이 다시 앞으로 돌아와 앞바퀴를 굴려요. 축이 가고, 오고, 2개예요! 평소엔 뒷바퀴만 굴리다가 필요하면 앞뒤 반반으로 나눠요.',
+      engine: '장인 한 사람이 엔진 하나를 처음부터 끝까지 손으로 조립하고 자기 이름표를 붙여요.', exhaust: '지름 5인치(약 13cm) 티타늄 배기구가 4개예요.', intake: '터보가 V자의 양쪽에 하나씩 있어요.' } },
+  honda: { train: 'ff', ex: 0, turbo: 1, turboAt: 'side', cooler: 'front', rads: 1, radSide: false, tankL: 47, tankAt: 'seat', susF: 'strut', susR: 'multi', disc: 350, ceramic: false,
+    tires: ['265/30 R19', '265/30 R19'], spokes: 10, caliper: '#e5484d', tips: 3, pipe: 'rear', wing: 'big', seats: 2, kwh: 0, extra: [],
+    notes: { exhaust: '배기구 3개가 뒤 가운데에 나란히 있어요. 소리를 바꾸는 문도 달려 있어요.', wing: '커다란 뒷날개가 달리는 바람으로 차 뒤를 꾹 눌러 줘요.',
+      springF: '앞바퀴가 힘도 전하고 방향도 바꿔야 해서, 핸들이 한쪽으로 쏠리지 않도록 축을 둘로 나눈 특별한 스트럿을 써요.',
+      gearbox: '손으로 바꾸는 6단 수동 변속기예요. 기어를 내릴 때 차가 알아서 엔진 회전을 맞춰 줘요. 안에는 헛돎을 막는 차동 기어(LSD)가 들어 있어요.',
+      engine: '엔진을 가로로 눕혀 놓았어요. 보닛은 알루미늄이고, 뜨거운 공기를 빼는 구멍이 뚫려 있어요.', tire: '폭 265mm 타이어를 네 바퀴 모두 써요. 앞바퀴 굴림 차에서는 아주 넓은 편이에요.' } },
+  ford: { train: 'fr', ex: 236, turbo: 0, turboAt: '', cooler: '', rads: 1, radSide: false, tankL: 61, tankAt: 'seat', susF: 'strut', susR: 'multi', disc: 390, ceramic: false,
+    tires: ['255/40 R19', '275/40 R19'], spokes: 5, caliper: '#e5484d', tips: 4, pipe: 'rear', wing: '', seats: 1.5, kwh: 0, extra: [],
+    notes: { intake: '공기 상자가 2개, 공기 문(스로틀)도 2개예요. 왼쪽 실린더 줄과 오른쪽 줄이 따로 숨을 쉬어요.', gearbox: '손으로 바꾸는 6단 수동 변속기예요. 기어를 내릴 때 엔진 회전을 맞춰 줘요.',
+      diff: '뒤 차동 기어에 헛돎을 막는 장치(LSD)가 들어 있어요.', body: '손잡이를 당기면 뒷바퀴가 잠기는 "드리프트 브레이크"가 있어요. 보닛은 알루미늄이에요.',
+      brake: '앞 브레이크 판이 390mm, 집게 속 피스톤이 6개예요.', exhaust: '배기관 속 문을 여닫아서 소리 크기를 바꿀 수 있어요.' } },
+  chevy: { train: 'mr', ex: 0, turbo: 0, turboAt: '', cooler: '', rads: 2, radSide: false, tankL: 70, tankAt: 'mid', susF: 'wish', susR: 'wish', disc: 321, ceramic: false,
+    tires: ['245/35 R19', '305/30 R20'], spokes: 5, caliper: '#3a4256', tips: 4, pipe: 'rear', wing: '', seats: 1, kwh: 0, extra: ['glass', 'trunk'],
+    notes: { glass: '뒤 유리 아래로 V8 엔진이 보여요. 유리 두께는 3.2mm예요.', trunk: '짐칸이 앞에도 뒤에도 있어요. 떼어 낸 지붕을 뒤 짐칸에 넣을 수 있어요.', frunk: '짐칸이 앞에도 뒤에도 있어요.',
+      radiator: '라디에이터가 앞 양쪽 귀퉁이에 하나씩, 2개 있어요.', engine: '오일을 따로 둔 통에 담고 펌프 3개로 다시 빨아들여요(드라이 섬프). 커브를 세게 돌아도 오일이 끊기지 않아요.',
+      tank: '연료 탱크가 가운데 기둥을 사이에 두고 왼쪽·오른쪽으로 나뉘어 있어요. 합쳐서 70L예요.', springF: '앞뒤 모두 더블 위시본이에요. 예전 콜벳이 쓰던 판 스프링은 없어졌어요.',
+      body: '뼈대는 알루미늄이에요. 가운데 기둥이 등뼈 노릇을 해요. 버튼을 누르면 앞코가 2.8초 만에 4cm 올라가서 턱을 넘어요.' } },
+};
+
+// ============================================================
+// ② 자동차 계산 — 계산만 하는 함수들 (화면·소리를 건드리지 않는다)
+// ============================================================
+const SLOTS = [
+  { id: 'engine', label: '엔진', list: ENGINES },
+  { id: 'intake', label: '흡기', list: INTAKES },
+  { id: 'gearbox', label: '변속기', list: GEARBOXES },
+  { id: 'tire', label: '타이어', list: TIRES },
+  { id: 'body', label: '차체', list: BODIES },
+];
+const NO_INTAKE = { id: 'none', name: '필요 없음', boost: 1, weight: 0, lagStart: 0, lagFull: 0.1, eff: 1, fact: '' };
+const REDUCER = { id: 'reducer', name: '1단 감속기', gears: 1, first: 2.5, top: 2.5, shift: 0, weight: 35, eff: 1, fact: '' };
+const ALL_ENGINES = ENGINES.concat(EXTRA_ENGINES);
+const DRIVE_SHARE = { fwd: 0.55, rwd: 0.62, awd: 1 };   // 굴리는 바퀴가 차 무게를 얼마나 받치고 있나
+const DRIVE_NAME = { fwd: '앞바퀴 굴림', rwd: '뒷바퀴 굴림', awd: '네 바퀴 굴림' };
+const LAYOUT_NAME = { front: '앞', mid: '운전석 바로 뒤', rear: '맨 뒤' };
+const SHAPE_CDA = { hatch: 0.72, sedan: 0.68, sports: 0.66, super: 0.64, suv: 1.05, box: 1.05 };
+const G = 9.81, AIR = 1.2, WHEEL_R = 0.32, DRIVE_EFF = 0.9, REAR_SHARE = 0.62, DRIVER = 75, V100 = 100 / 3.6;
+const SAMPLE_DT = 0.05;
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function mod(a, n) { return ((a % n) + n) % n; }
+function lerp(a, b, k) { return a + (b - a) * k; }
+function findById(list, id) {
+  const found = list.find(function (o) { return o.id === id; });
+  if (!found) throw new Error('없는 부품: ' + id);
+  return found;
+}
+function cleanSpec(saved) {   // 저장된 값에 없는 부품이 있으면 기본 부품으로 바꾼다
+  const spec = { paint: PAINTS.includes(saved.paint) ? saved.paint : DEFAULT_SPEC.paint };
+  SLOTS.forEach(function (s) { spec[s.id] = s.list.some(function (o) { return o.id === saved[s.id]; }) ? saved[s.id] : DEFAULT_SPEC[s.id]; });
+  return spec;
+}
+// 엔진이 x(0~1, 최대 회전 대비)만큼 빨리 돌 때 내는 힘의 모양
+function torqueShape(engine, intake, x) {
+  if (engine.electric) return x <= 0.3 ? 1 : 0.3 / x;
+  const base = Math.max(0.35, 1 - 1.3 * (x - 0.6) * (x - 0.6));
+  const boostNow = 1 + (intake.boost - 1) * clamp((x - intake.lagStart) / (intake.lagFull - intake.lagStart), 0, 1);
+  return base * boostNow;
+}
+function peakTorque(engine, intake) {
+  let best = 0;
+  for (let x = 0.1; x <= 1.0001; x += 0.01) best = Math.max(best, torqueShape(engine, intake, x) * x);
+  return engine.power * intake.boost * 745.7 / (best * engine.redline * 2 * Math.PI / 60);
+}
+function gearRatios(gearbox) {
+  const list = [];
+  for (let i = 0; i < gearbox.gears; i++) {
+    const k = gearbox.gears === 1 ? 0 : i / (gearbox.gears - 1);
+    list.push(gearbox.first * Math.pow(gearbox.top / gearbox.first, k));
+  }
+  return list;
+}
+function makeCar(spec) {
+  const engine = findById(ENGINES, spec.engine), electric = engine.electric;
+  const intake = electric ? NO_INTAKE : findById(INTAKES, spec.intake);
+  const gearbox = electric ? REDUCER : findById(GEARBOXES, spec.gearbox);
+  const tire = findById(TIRES, spec.tire), body = findById(BODIES, spec.body);
+  return { engine: engine, electric: electric, intake: intake, gearbox: gearbox, tire: tire, body: body,
+    mass: body.weight + engine.weight + engine.battery + intake.weight + gearbox.weight + DRIVER,
+    power: Math.round(engine.power * intake.boost),
+    tpk: peakTorque(engine, intake), ratios: gearRatios(gearbox),
+    key: [engine.id, intake.id, gearbox.id, tire.id, body.id].join('-'),
+    share: REAR_SHARE, limit: 999, layout: 'front', fuelCda: body.cda, model: '', tireF: tire };
+}
+function modelGearbox(m) {
+  const g = m.gears, first = g <= 6 ? 3.6 : g === 7 ? 3.9 : g === 8 ? 4.4 : 4.8, top = g <= 6 ? 0.75 : g === 7 ? 0.68 : g === 8 ? 0.64 : 0.6;
+  return { id: 'm' + g, name: m.gearName, gears: g, first: first, top: top, shift: m.gearName.includes('수동') ? 0.3 : 0.12, weight: 0, eff: 1, fact: '' };
+}
+function makeModelCar(m) {   // 유명한 차 한 대를 계산할 수 있는 모양으로 바꾼다
+  const base = findById(ALL_ENGINES, m.engine), electric = base.electric, vTop = m.top / 3.6;
+  const intake = electric ? NO_INTAKE : findById(INTAKES, m.intake);
+  const engine = Object.assign({}, base, { power: m.power / intake.boost, redline: m.redline > 0 ? m.redline : base.redline });
+  if (electric) engine.final = engine.redline * 2 * Math.PI / 60 * WHEEL_R / (vTop * 1.004 * REDUCER.first);   // 모터 한계 회전 = 최고 속도
+  const gearbox = electric ? REDUCER : modelGearbox(m);
+  const ins = INSIDE[m.id], tire = modelTire(findById(TIRES, m.tire), ins.tires[1], ins, m.grip), tireF = modelTire(findById(TIRES, m.tire), ins.tires[0], ins, m.grip);
+  const body = { id: m.shape, name: m.name, weight: m.weight, cda: m.cda, fact: '' };
+  return { engine: engine, electric: electric, intake: intake, gearbox: gearbox, tire: tire, body: body,
+    mass: m.weight + DRIVER, power: m.power, tpk: peakTorque(engine, intake) * m.tune, ratios: gearRatios(gearbox), key: 'model-' + m.id,
+    share: DRIVE_SHARE[m.drive], limit: m.limited ? vTop : 999, layout: electric ? 'front' : m.layout, fuelCda: SHAPE_CDA[m.shape], model: m.id, tireF: tireF };
+}
+function rpmAt(car, v, gear) { return v / WHEEL_R * car.ratios[gear] * car.engine.final * 60 / (2 * Math.PI); }
+function driveForce(car, rpm, gear) {
+  return car.tpk * torqueShape(car.engine, car.intake, rpm / car.engine.redline) * car.ratios[gear] * car.engine.final * DRIVE_EFF / WHEEL_R;
+}
+function resistForce(car, v) { return car.tire.roll * car.mass * G + 0.5 * AIR * car.body.cda * v * v; }
+function gripForce(car) { return car.tire.grip * car.mass * G * car.share; }
+
+// 멈춘 상태에서 끝까지 밟았을 때를 0.01초씩 계산한다
+function simulateRun(car, maxTime) {
+  const dt = 0.01, red = car.engine.redline, launch = car.electric ? 0 : red * 0.38, last = car.ratios.length - 1;
+  const samples = [];
+  let v = 0, gear = 0, shiftLeft = 0, t100 = 0, reached = false, slipTime = 0;
+  for (let i = 0; i * dt <= maxTime; i++) {
+    if (shiftLeft <= 0 && gear < last && rpmAt(car, v, gear) >= red * 0.98) { gear += 1; shiftLeft = car.gearbox.shift; }
+    const wheelRpm = rpmAt(car, v, gear), rpm = clamp(Math.max(wheelRpm, launch), 0, red), shifting = shiftLeft > 0;
+    const wanted = shifting ? 0 : driveForce(car, rpm, gear), grip = gripForce(car), slip = wanted > grip * 1.15;   // 힘이 접지력보다 훨씬 크면 헛돈다
+    let force = (slip ? grip * 0.88 : Math.min(wanted, grip)) - resistForce(car, v);   // 헛돌면 붙잡는 힘이 오히려 줄어든다
+    if (gear === last && wheelRpm >= red) force = Math.min(force, 0);
+    if (v >= car.limit) force = Math.min(force, 0);   // 속도 제한 장치
+    if (i % 5 === 0) samples.push({ t: i * dt, v: v, rpm: rpm, gear: gear, slip: slip, accel: force / car.mass });
+    v = Math.max(0, v + force / car.mass * dt);
+    if (slip) slipTime += dt;
+    if (shifting) shiftLeft -= dt;
+    if (!reached && v >= V100) { reached = true; t100 = (i + 1) * dt; }
+  }
+  return { samples: samples, t100: t100, reached: reached, slipTime: slipTime };
+}
+function topSpeed(car) {
+  const red = car.engine.redline, last = car.ratios.length - 1;
+  let top = 0;
+  for (let v = 1; v <= 140; v += 0.25) {
+    const ok = car.ratios.some(function (_, g) { const rpm = rpmAt(car, v, g); return rpm <= red && driveForce(car, rpm, g) >= resistForce(car, v); });
+    if (ok) top = v;
+  }
+  const vRed = red * 2 * Math.PI / 60 / (car.ratios[last] * car.engine.final) * WHEEL_R;   // 가장 높은 단에서 엔진이 한계에 닿는 속도
+  const gearLimited = top >= vRed - 0.3 && driveForce(car, red, last) > resistForce(car, vRed) * 1.03;
+  const limited = top >= car.limit;
+  return { v: Math.min(top, car.limit), gearLimited: gearLimited && !limited, limited: limited };
+}
+function runEndTime(run, topV) {
+  const hit = run.samples.find(function (s) { return s.v >= topV * 0.985; });
+  return hit ? hit.t : run.samples[run.samples.length - 1].t;
+}
+function sampleAt(run, t) {
+  const pos = clamp(t / SAMPLE_DT, 0, run.samples.length - 1), i = Math.floor(pos), j = Math.min(i + 1, run.samples.length - 1), k = pos - i;
+  const a = run.samples[i], b = run.samples[j];
+  return { v: lerp(a.v, b.v, k), rpm: lerp(a.rpm, b.rpm, k), gear: a.gear, slip: a.slip, accel: a.accel };
+}
+// 100km 가는 데 드는 값: 시내와 큰길을 섞어 달린다고 치고 계산한다
+function fuelStats(car) {
+  const need = car.tire.roll * car.mass * G + 0.5 * AIR * car.fuelCda * 22 * 22 + 0.11 * car.mass;   // 1m 가는 데 드는 힘(N)
+  const mjPerKm = need / 1000;
+  if (car.electric) {
+    const kwhPerKm = mjPerKm / 3.6 / car.engine.eff;
+    return { perUnit: 1 / kwhPerKm, unit: 'km/kWh', word: '전비', cost: Math.round(100 * kwhPerKm * PRICE.kwh / 100) * 100 };
+  }
+  const kml = 34.2 * car.engine.eff * car.intake.eff * car.gearbox.eff / mjPerKm;
+  return { perUnit: kml, unit: 'km/L', word: '연비', cost: Math.round(100 / kml * PRICE.gas / 100) * 100 };
+}
+const NEED_DEFAULT = { fuel: 'any', engines: [], t100Max: 999, topMin: 0, costMax: 99999999 };
+function missionPassed(mission, car, result) {
+  const need = Object.assign({}, NEED_DEFAULT, mission.need);
+  if (need.fuel === 'gas' && car.electric) return false;
+  if (need.engines.length > 0 && !need.engines.includes(car.engine.id)) return false;
+  return result.reached && result.t100 <= need.t100Max && result.topKmh >= need.topMin && result.cost <= need.costMax;
+}
+// 달린 결과에서 "왜 그럴까?" 한마디를 고른다
+function pickInsight(car, run, top) {
+  if (car.model !== '') {
+    if (top.limited) return '이 차는 더 빨리 달릴 힘이 있지만, 안전을 위해 시속 ' + Math.round(car.limit * 3.6) + 'km에서 더 빨라지지 않게 막아 두었어요(속도 제한 장치).';
+    if (car.electric) return '전기 모터는 멈춰 있을 때부터 가장 센 힘이 나와서 출발이 빨라요. 기어를 바꿀 필요도 없어요.';
+    if (car.share === 1) return '네 바퀴가 모두 땅을 밀어서, 센 힘을 내도 출발할 때 덜 미끄러져요.';
+    return '차 무게 1톤마다 ' + Math.round(car.power / car.mass * 1000) + '마력이에요. 이 숫자(힘 ÷ 무게)가 클수록 빨리 출발해요.';
+  }
+  if (run.slipTime > 0.8 && car.tire.id !== 'sport')
+    return '출발할 때 바퀴가 ' + run.slipTime.toFixed(1) + '초 동안 헛돌았어요. 엔진 힘이 땅에 다 전해지지 못했어요. 더 끈끈한 타이어를 끼우면 어떻게 될까요?';
+  if (run.slipTime > 0.8)
+    return '힘이 너무 세서 스포츠 타이어도 ' + run.slipTime.toFixed(1) + '초 동안 미끄러졌어요! 차가 무거우면 타이어가 땅을 더 세게 눌러서 덜 미끄러져요.';
+  if (car.electric)
+    return '전기 모터는 멈춰 있을 때부터 가장 센 힘이 나와서 출발이 빨라요. 대신 기어가 한 단뿐이라 모터가 한계 회전에 닿으면 더 빨라지지 못해요.';
+  if (top.gearLimited)
+    return '엔진은 더 달릴 힘이 남았는데 가장 높은 기어에서 한계 회전에 닿았어요. 단수가 더 많은 변속기를 달면 최고 속도가 올라가요.';
+  if (car.intake.id === 'turbo')
+    return '터보는 배기가스가 세게 나와야 돌아요. 그래서 출발 직후에는 힘이 덜 나오다가 엔진이 빨리 돌면 확 붙어요(터보 랙).';
+  if (car.mass > 1900)
+    return '차 무게가 ' + car.mass + 'kg이에요. 무거울수록 움직이는 데 힘이 더 들어요. 가벼운 차체로 바꾸면 얼마나 빨라질까요?';
+  return '차 무게 1톤마다 ' + Math.round(car.power / car.mass * 1000) + '마력이에요. 이 숫자(힘 ÷ 무게)가 클수록 빨리 출발해요.';
+}
+
+// ============================================================
+// ③ 엔진 속 계산 — 피스톤 위치와 네 가지 행정
+// ============================================================
+const EG = { r: 45, rod: 135, bore: 86, pistonH: 58, crown: 30, gap: 14, headH: 52 };
+const DECK = EG.r + EG.rod + EG.crown + EG.gap;   // 크랭크 중심에서 실린더 천장까지
+const STROKES = [
+  { name: '흡입', color: '#4aa8f0', say: '공기와 연료를 마셔요' },
+  { name: '압축', color: '#8f7cf0', say: '꾹 눌러 줄여요' },
+  { name: '폭발', color: '#ff8a2a', say: '팡! 피스톤을 밀어요' },
+  { name: '배기', color: '#8b93a1', say: '탄 가스를 내보내요' },
+];
+function pistonHeight(phiDeg, r, rod) {   // 크랭크 중심에서 피스톤 핀까지 거리
+  const a = phiDeg * Math.PI / 180, s = r * Math.sin(a);
+  return r * Math.cos(a) + Math.sqrt(rod * rod - s * s);
+}
+function strokeOf(psi) { return psi < 180 ? 2 : psi < 360 ? 3 : psi < 540 ? 0 : 1; }
+function cylinderState(engine, i, theta) {
+  const psi = mod(theta - engine.fire[i], 720), phi = psi % 360;
+  return { psi: psi, phi: phi, stroke: strokeOf(psi), k: (psi % 180) / 180, h: pistonHeight(phi, EG.r, EG.rod) };
+}
+
+// ============================================================
+// ④ 자동차 속 부품 자리 (차 앞이 왼쪽인 좌표. 화면에는 좌우를 뒤집어 그린다)
+// ============================================================
+const GROUND = 520, AXLE_F = 230, AXLE_R = 760;
+function carLayout(car) {
+  const R = car.tire.radius, wy = GROUND - R, parts = {}, hits = [], shape = car.body.id, low = shape === 'super';
+  const put = function (id, x, y, w, h, lx, ly) { parts[id] = { x: x, y: y, w: w, h: h, lx: lx, ly: ly }; };
+  const hit = function (id, x, y, w, h) { hits.push({ id: id, x: x, y: y, w: w, h: h }); };
+  const hitAll = function (ids) { ids.forEach(function (id) { const p = parts[id]; hit(id, p.x, p.y, p.w, p.h); }); };
+  const roofs = { hatch: 207, sports: 238, suv: 181, sedan: 220, super: 244 }, roof = roofs[shape];
+  let pipeFrom = 0, gearFlip = 1, seats = 2;
+  if (low) put('radiator', 122, 368, 16, 58, 70, 318); else put('radiator', 108, 334, 16, 80, 62, 296);
+  put('spring', 742, 330, 36, 78, 822, 316);
+  put('tire', AXLE_F - R, wy - R, 2 * R, 2 * R, AXLE_F, 554);
+  put('brake', AXLE_R - 22, wy - 22, 44, 44, AXLE_R, 554);
+  put('body', 95, roof, 812, 478 - roof, 400, roof - 22);
+  hit('brake', AXLE_R - 22, wy - 22, 44, 44); hit('brake', AXLE_F - 22, wy - 22, 44, 44);
+  hit('tire', AXLE_F - R, wy - R, 2 * R, 2 * R); hit('tire', AXLE_R - R, wy - R, 2 * R, 2 * R);
+  hit('radiator', parts.radiator.x - 6, parts.radiator.y - 4, 40, parts.radiator.h + 8);
+  if (car.electric) {
+    put('frunk', 150, 338, 150, 66, 225, 284);
+    put('battery', 300, 438, 296, 34, 448, 502);
+    put('engine', 606, 424, 76, 48, 644, 502);
+    put('inverter', 612, 380, 64, 34, 600, 352);
+    hit('spring', 738, 330, 44, 78); hitAll(['inverter', 'engine', 'battery', 'frunk']);
+  } else {
+    const rows = car.engine.layout === 'inline' ? car.engine.cylinders : car.engine.cylinders / 2;
+    const ew = (rows > 6 ? 18 : rows > 4 ? 23 : 30) * rows + 26;
+    put('exhaust', 826, 452, 64, 30, 880, 506);
+    if (car.layout === 'front') {
+      const ex = 194, gx = ex + ew;
+      put('intake', 146, 344, 42, 46, 136, 258);
+      put('engine', ex, 326, ew, 82, ex + ew / 2 + 16, 284);
+      put('gearbox', gx, 366, 82, 54, gx + 60, 342);
+      put('shaft', gx + 82, 438, 646 - (gx + 82), 14, 520, 502);
+      put('tank', 560, 412, 92, 46, 606, 390);
+      pipeFrom = gx + 12;
+      hit('spring', 738, 330, 44, 78); hitAll(['intake', 'engine', 'gearbox', 'tank']);
+      hit('shaft', gx + 82, 428, 698 - (gx + 82), 34); hit('exhaust', gx, 463, 830 - gx, 15);
+    } else if (car.layout === 'mid') {      // 엔진이 운전석 바로 뒤, 변속기는 뒷바퀴 자리
+      const ex = 568, gx = ex + ew;
+      if (low) put('frunk', 176, 352, 124, 56, 238, 292); else put('frunk', 150, 338, 150, 66, 225, 284);
+      put('intake', ex - 48, 346, 42, 46, 478, roof - 22);
+      put('engine', ex, 326, ew, 82, ex + ew / 2 + 10, roof - 4);
+      put('gearbox', gx, 366, 82, 54, gx + 96, 268);
+      put('tank', 424, 414, 84, 44, 386, 502);
+      pipeFrom = Math.min(gx + 12, 800); seats = 1;
+      hitAll(['intake', 'engine', 'gearbox', 'tank', 'frunk']);
+    } else {                                 // 엔진이 맨 뒤, 변속기는 그 앞
+      const ex = 772;
+      put('frunk', 150, 338, 150, 66, 225, 284);
+      put('engine', ex, 326, ew, 82, 868, 262);
+      put('gearbox', ex - 82, 366, 82, 54, 640, 342);
+      put('intake', 716, 318, 42, 46, 700, roof - 22);
+      put('tank', 312, 408, 86, 46, 356, 502);
+      pipeFrom = 800; gearFlip = -1;
+      hitAll(['intake', 'engine', 'gearbox', 'tank', 'frunk']);
+    }
+    hit('exhaust', 820, 446, 92, 40);
+  }
+  hit('body', 95, roof, 812, 478 - roof);
+  const hasSpring = car.electric || car.layout === 'front';   // 엔진이 뒤쪽에 있으면 스프링 자리가 가려진다
+  if (!hasSpring) delete parts.spring;
+  return { model: false, items: [], labels: [], names: {}, tip: [84, 468], parts: parts, hits: hits, wheelY: wy, pipeFrom: pipeFrom, gearFlip: gearFlip, seats: seats, hasSpring: hasSpring };
+}
+function hitPart(lay, worldX, y) {   // 화면 좌표 → 어느 부품인가 (없으면 빈 글자)
+  const x = 1000 - worldX;
+  const found = lay.hits.find(function (h) { return x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h; });
+  return found ? found.id : '';
+}
+function partName(car, id) {
+  const names = { engine: car.electric ? '전기 모터' : '엔진', intake: car.intake.id === 'na' ? '공기 필터' : car.intake.name, gearbox: '변속기',
+    tire: '타이어', body: '차체', radiator: '라디에이터', shaft: '구동축 · 차동 기어', exhaust: '배기관 · 머플러', tank: '연료 탱크',
+    brake: '브레이크', spring: '서스펜션', battery: '배터리', inverter: '인버터', frunk: '앞 짐칸' };
+  return names[id];
+}
+const PART_INFO = {
+  engine: { title: '엔진', what: '연료를 태워 생긴 폭발의 힘으로 피스톤을 밀고, 그 힘을 빙글빙글 도는 힘으로 바꿔요. 자동차의 심장이에요.',
+    fact: '실린더가 많을수록 폭발이 자주 일어나서 힘이 세지고, 대신 무거워지고 기름을 많이 먹어요.' },
+  intake: { title: '흡기 — 공기 넣는 방법', what: '엔진은 공기가 있어야 연료를 태울 수 있어요. 공기를 많이 밀어 넣을수록 더 세게 폭발해요.',
+    fact: '모닥불에 부채질을 하면 불이 세지는 것과 같아요.' },
+  gearbox: { title: '변속기', what: '엔진은 정해진 빠르기로 돌 때만 힘을 잘 내요. 그래서 기어를 바꿔 가며, 출발할 땐 센 힘을 내고 달릴 땐 빠른 속도를 내요.',
+    fact: '자전거 기어와 같아요. 오르막에서는 낮은 단, 평지에서 빨리 달릴 때는 높은 단을 써요.' },
+  tire: { title: '타이어', what: '자동차에서 땅에 닿는 건 타이어 네 개뿐이에요. 엔진 힘이 아무리 세도 타이어가 미끄러지면 소용없어요.',
+    fact: '타이어 하나가 땅에 닿는 넓이는 엽서 한 장쯤이에요.' },
+  body: { title: '차체', what: '차체가 무거우면 움직이는 데 힘이 더 들고, 앞모습이 크면 바람을 더 많이 맞아요.',
+    fact: '속도가 2배가 되면 바람이 미는 힘은 4배가 돼요.' },
+  radiator: { title: '라디에이터', what: '엔진은 폭발 때문에 아주 뜨거워져요. 냉각수가 엔진의 열을 싣고 오면, 여기서 바람으로 식혀서 다시 엔진으로 보내요.',
+    fact: '달릴 때는 앞에서 들어오는 바람으로, 서 있을 때는 뒤에 달린 선풍기(냉각 팬)로 식혀요.' },
+  shaft: { title: '구동축 · 차동 기어', what: '구동축은 변속기에서 나온 회전을 뒷바퀴까지 전하는 긴 막대예요. 차동 기어는 그 회전을 양쪽 바퀴로 나눠 줘요.',
+    fact: '커브를 돌 때 바깥쪽 바퀴는 안쪽 바퀴보다 먼 길을 가요. 차동 기어 덕분에 두 바퀴가 서로 다른 빠르기로 돌 수 있어요.' },
+  exhaust: { title: '배기관 · 머플러', what: '타고 남은 가스를 차 뒤로 내보내는 길이에요. 머플러는 폭발 소리를 줄여 줘요.',
+    fact: '머플러가 없으면 옆 사람 말소리가 안 들릴 만큼 시끄러워요.' },
+  tank: { title: '연료 탱크', what: '휘발유를 담아 두는 통이에요. 안에 있는 연료 펌프가 휘발유를 엔진까지 보내요.',
+    fact: '보통 40~60L가 들어가요. 부딪혀도 덜 위험하도록 바퀴와 바퀴 사이에 둬요.' },
+  brake: { title: '브레이크', what: '바퀴와 함께 도는 둥근 판(디스크)을 패드로 꽉 잡아서 멈춰요. 달리던 힘이 열로 바뀌어요.',
+    fact: '경주차 브레이크는 빨갛게 달아오를 만큼 뜨거워져요.' },
+  spring: { title: '서스펜션', what: '스프링과 쇼크 업소버가 울퉁불퉁한 길의 충격을 받아 줘요. 바퀴가 땅에서 떨어지지 않게도 해 줘요.',
+    fact: '스프링만 있으면 차가 계속 출렁거려요. 쇼크 업소버가 그 출렁임을 멈춰 줘요.' },
+  battery: { title: '배터리', what: '전기를 담아 두는 통이에요. 작은 전지 수천 개를 묶어서 만들어요.',
+    fact: '아주 무거워서 바닥에 납작하게 깔아요. 무게가 아래에 있으면 차가 잘 넘어지지 않아요.' },
+  inverter: { title: '인버터', what: '배터리의 전기를 모터가 쓰는 전기로 바꾸고, 세기를 조절해요. 액셀을 밟으면 인버터가 모터로 전기를 더 보내요.',
+    fact: '배터리 전기는 한쪽으로만 흐르고(직류), 모터는 방향이 계속 바뀌는 전기(교류)를 써요.' },
+  frunk: { title: '앞 짐칸', what: '엔진이 앞에 없는 차는 그 자리에도 짐을 실을 수 있어요. 전기차, 그리고 엔진을 뒤에 실은 스포츠카가 그래요.',
+    fact: '앞(front)과 짐칸(trunk)을 합쳐서 "프렁크"라고 불러요.' },
+  cooler: { title: '인터쿨러', what: '터보가 공기를 꾹 누르면 공기가 뜨거워져요. 인터쿨러가 그 공기를 식혀서 엔진으로 보내요.', fact: '차가운 공기는 더 촘촘해서, 같은 크기 실린더에 더 많이 들어가요.' },
+  transfer: { title: '트랜스퍼 케이스', what: '변속기에서 나온 힘을 앞바퀴 쪽과 뒷바퀴 쪽으로 나눠 주는 상자예요. 네 바퀴 굴림 차에 있어요.', fact: '험한 길에서는 힘을 더 세게 바꿔 주는 낮은 기어도 쓸 수 있어요.' },
+  trunk: { title: '짐칸', what: '짐을 싣는 곳이에요.', fact: '영어로는 트렁크라고 불러요.' },
+  charge: { title: '충전구', what: '전기차는 주유구 대신 충전구가 있어요. 여기에 충전기를 꽂아 배터리를 채워요.', fact: '전압이 높을수록 같은 시간에 전기를 더 많이 넣을 수 있어요.' },
+  frame: { title: '사다리 뼈대', what: '굵은 쇠기둥 두 줄을 사다리처럼 이은 뼈대예요. 그 위에 엔진과 몸통을 얹어요.', fact: '트럭과 험한 길을 달리는 차가 이 뼈대를 써요. 무겁지만 아주 튼튼해요.' },
+  tub: { title: '탄소 섬유 뼈대', what: '머리카락보다 가는 탄소 실을 천처럼 짜서 굳힌 재료예요. 쇠보다 가볍고 단단해요.', fact: '경주차(F1)와 비행기도 탄소 섬유로 만들어요.' },
+  stars: { title: '별빛 천장', what: '천장에 작은 불빛을 수없이 심어 놓았어요.', fact: '' },
+  spare: { title: '예비 타이어', what: '타이어에 구멍이 났을 때 바꿔 끼우는 타이어예요.', fact: '' },
+  wing: { title: '뒷날개', what: '비행기 날개를 거꾸로 단 것과 같아요. 달릴 때 바람이 차를 땅 쪽으로 눌러서 타이어가 더 잘 붙어요.', fact: '빨리 달릴수록 누르는 힘이 세져요.' },
+  glass: { title: '엔진 유리 덮개', what: '엔진을 유리로 덮어서 밖에서도 엔진이 보이게 했어요.', fact: '' },
+  bar: { title: '보강 막대', what: '차 몸통이 뒤틀리지 않도록 가로질러 놓은 막대예요.', fact: '' },
+  motor: { title: '전기 모터', what: '전기로 코일을 자석으로 만들고, 그 자석 힘으로 축을 돌려요. 폭발이 없어서 조용하고, 출발하자마자 센 힘이 나와요.',
+    fact: '부품 수가 엔진보다 훨씬 적어요. 기어도 한 단이면 충분해요.' },
+};
+
+// ============================================================
+// ④-2 유명한 차의 속 — 차마다 다른 진짜 구조대로 부품 자리를 잡는다
+//    결과는 "그릴 것 목록"(items)이다. 앞에 있는 것부터 차례로 그리면 된다.
+// ============================================================
+const ROOFS = { hatch: 207, sports: 238, suv: 181, sedan: 220, super: 244, box: 181 };
+const SUS_NAME = { strut: '맥퍼슨 스트럿', wish: '더블 위시본', multi: '멀티링크', solid: '통짜 차축', air: '에어 서스펜션' };
+const TRAIN_NAME = { ff: '가로 엔진 → 앞바퀴', fr: '앞 엔진 → 긴 축 → 뒷바퀴', frt: '앞 엔진 → 뒤 변속기 → 뒷바퀴', f4: '앞 엔진 → 네 바퀴', f4t: '앞 엔진 → 뒤 변속기 → 네 바퀴',
+  mr: '가운데 엔진 → 뒷바퀴', m4: '가운데 엔진 → 네 바퀴', m4f: '가운데 엔진 → 네 바퀴', rr: '맨 뒤 엔진 → 뒷바퀴', ev2: '모터 앞 1 + 뒤 1', ev3: '모터 앞 1 + 뒤 2' };
+const INFO_ALIAS = { springF: 'spring', springR: 'spring', motorF: 'motor', rad2: 'radiator', shaftF: 'shaft', diff: 'shaft', diffF: 'shaft' };
+function tireDia(spec) {   // '295/40 R22' → 바퀴 지름(mm). 폭 295mm, 옆면 높이는 폭의 40%, 휠 22인치
+  const f = /^(\d+)\/(\d+) R(\d+)$/.exec(spec);
+  if (!f) throw new Error('타이어 규격을 읽을 수 없어요: ' + spec);
+  return 2 * Number(f[1]) * Number(f[2]) / 100 + Number(f[3]) * 25.4;
+}
+function modelTire(base, spec, ins, grip) {   // 진짜 타이어 규격 → 그림 크기
+  const dia = tireDia(spec), R = clamp(Math.round(56 * dia / 680), 50, 64), inch = Number(spec.split('R')[1]);
+  return Object.assign({}, base, { grip: grip, radius: R, rim: Math.round(R * inch * 25.4 / dia) - 2, disc: Math.round(R * ins.disc / dia), ceramic: ins.ceramic, spokes: ins.spokes, caliper: ins.caliper });
+}
+function labelWidth(s, size) {
+  let w = size * 1.1;
+  for (const ch of s) w += ch.charCodeAt(0) > 255 ? size * 0.95 : size * 0.56;
+  return w;
+}
+// 이름표가 서로 겹치지 않게 줄을 나눠 놓는다. anchors: [{ id, text, ax, ay }] (화면 좌표)
+function placeLabels(anchors, roof) {
+  const placeRow = function (row, ys) {
+    const ends = ys.map(function () { return 2; }), out = [];
+    row.sort(function (a, b) { return a.ax - b.ax; }).forEach(function (a) {
+      const w = labelWidth(a.text, 16);
+      let best = 0, bestX = 0, bestCost = 1e9;
+      ys.forEach(function (_, k) {
+        const x = Math.max(a.ax, ends[k] + 8 + w / 2), cost = Math.abs(x - a.ax) + k * 14;
+        if (cost < bestCost) { bestCost = cost; best = k; bestX = x; }
+      });
+      ends[best] = bestX + w / 2;
+      out.push({ id: a.id, text: a.text, ax: a.ax, ay: a.ay, lx: bestX, ly: ys[best], w: w, tier: best });
+    });
+    ys.forEach(function (_, k) {   // 오른쪽으로 넘친 줄은 왼쪽으로 민다
+      let limit = 996;
+      out.filter(function (l) { return l.tier === k; }).reverse().forEach(function (l) { l.lx = Math.min(l.lx, limit - l.w / 2); limit = l.lx - l.w / 2 - 8; });
+    });
+    return out;
+  };
+  const top = anchors.filter(function (a) { return a.ay < 412; }), bottom = anchors.filter(function (a) { return a.ay >= 412; });
+  return placeRow(top, [roof - 30, roof - 61, roof - 92]).concat(placeRow(bottom, [548, 577]));
+}
+function modelPartNames(car, m, ins) {
+  const n = ins.turbo;
+  return { engine: car.electric ? (ins.train === 'ev3' ? '뒤 모터 2개' : '뒤 모터') : car.engine.name + (ins.train === 'ff' ? ' (가로)' : ''), motorF: '앞 모터',
+    intake: n > 0 ? '터보 ' + n + '개' : '공기 필터', cooler: '인터쿨러', gearbox: m.gearName, shaft: ins.train === 'frt' || ins.train === 'f4t' ? '토크 튜브' : '구동축', shaftF: '앞으로 가는 축',
+    diff: '뒤 차동 기어', diffF: '앞 차동 기어', transfer: '트랜스퍼 케이스', tank: '연료 탱크 ' + ins.tankL + 'L', exhaust: '머플러 · 배기구 ' + ins.tips + '개',
+    radiator: '라디에이터' + (ins.rads > 1 ? ' (모두 ' + ins.rads + '개)' : ''), rad2: '옆 라디에이터', springF: '앞 ' + SUS_NAME[ins.susF], springR: '뒤 ' + SUS_NAME[ins.susR],
+    brake: (ins.ceramic ? '카본 세라믹 브레이크 ' : '브레이크 ') + ins.disc + 'mm', tire: '타이어 ' + ins.tires[1], body: '차체', frunk: '앞 짐칸', trunk: '짐칸',
+    battery: '배터리 ' + ins.kwh + 'kWh', inverter: '인버터', charge: '충전구', frame: '사다리 뼈대', tub: '탄소 섬유 뼈대', stars: '별빛 천장', spare: '예비 타이어',
+    wing: ins.wing === 'active' ? '움직이는 날개' : '뒷날개', glass: '엔진 유리 덮개', bar: '빨간 보강 막대' };
+}
+function modelLayout(car, m, ins) {
+  const R = car.tire.radius, wy = GROUND - R, items = [], shape = m.shape, low = shape === 'super', roof = ROOFS[shape], t = ins.train;
+  const add = function (id, kind, x, y, w, h, more) { items.push(Object.assign({ id: id, kind: kind, x: x, y: y, w: w, h: h, out: false }, more)); };
+  const has = function (name) { return ins.extra.includes(name); };
+  const turboBox = function (pts, r) {
+    const xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; }), x0 = Math.min.apply(null, xs) - r, y0 = Math.min.apply(null, ys) - r;
+    add('intake', 'turbo', x0, y0, Math.max.apply(null, xs) + r - x0, Math.max.apply(null, ys) + r - y0, { pts: pts, r: r });
+  };
+  const exhaustRear = function (from, high) {
+    const my = high ? 366 : 452;
+    add('exhaust', 'exhaust', 826, my, 64, 30, { pts: [from, [from[0] + 4, my + 18], [828, my + 18]], cat: t[0] === 'f', style: 'rear', tips: ins.tips, tx: 0, ty: 0 });
+    return [916, my + 16];
+  };
+  const tankAt = { seat: [560, 412, 92, 46], behind: [548, 340, 84, 44], low: [548, 390, 84, 38], mid: [424, 408, 84, 44], front: [312, 408, 86, 46], high: [530, 320, 52, 64] }[ins.tankAt];
+  const rows = car.electric ? 0 : car.engine.layout === 'inline' ? car.engine.cylinders : car.engine.cylinders / 2;
+  const ew = (rows > 6 ? 18 : rows > 4 ? 23 : 30) * rows + 26, ey = ins.turboAt === 'hotv' ? 338 : 326;
+  let tip = [916, 468];
+  add('', 'seats', 0, 0, 0, 0, { rows: ins.seats });
+  if (has('frame')) add('frame', 'frame', 128, 456, 764, 14, {});
+  if (has('tub')) add('tub', 'tub', 366, 318, 196, 152, {});
+  if (has('stars')) add('stars', 'stars', 446, roof + 16, 226, 14, {});
+  if (shape === 'box') add('radiator', 'radiator', 106, 306, 16, 104, {}); else if (low) add('radiator', 'radiator', 122, 368, 16, 58, {}); else add('radiator', 'radiator', 108, 334, 16, 80, {});
+  if (car.electric) {
+    add('frunk', 'frunk', 142, 336, 96, 60, {});
+    add('battery', 'battery', 300, 438, 296, 34, {});
+    add('motorF', 'motor', 252, 370, 72, 44, {});
+    if (t === 'ev3') add('engine', 'motor', 616, 372, 74, 46, {});
+    add('inverter', 'inverter', 532, 392, 56, 30, { bx: 576, by: 442, mx: 628, my: 430 });
+    add('engine', 'motor', 604, 426, 76, 46, {});
+    add('trunk', 'frunk', 790, 334, 96, 60, {});
+    add('charge', 'charge', 842, 300, 30, 30, {});
+  } else if (t === 'ff') {             // 엔진을 가로로 눕혀 앞바퀴 위에. 변속기와 차동 기어가 한 통에 들어 있다
+    add('cooler', 'cooler', 106, 422, 28, 30, {});
+    add('tank', 'tank', tankAt[0], tankAt[1], tankAt[2], tankAt[3], {});
+    tip = exhaustRear([272, 366], false);
+    add('gearbox', 'gearbox', 228, 368, 70, 50, { flip: false });
+    add('gearbox', 'diff', 272, 416, 40, 40, { r: 18 });
+    add('engine', 'engine', 146, 326, 78, 82, { view: 'end' });
+    turboBox([[270, 348]], 15);
+    add('trunk', 'frunk', 786, 334, 100, 62, {});
+  } else if (t[0] === 'f') {           // 엔진을 세로로. 힘이 긴 축을 타고 뒤로 간다
+    const ex = ins.ex, gx = ex + ew, rearBox = t === 'frt' || t === 'f4t', boxX = rearBox ? 628 : gx;
+    if (ins.turbo === 0) add('intake', 'filter', 150, 344, 42, 46, {});
+    if (ins.cooler === 'front') add('cooler', 'cooler', 106, 422, 28, 30, {});
+    add('tank', 'tank', tankAt[0], tankAt[1], tankAt[2], tankAt[3], {});
+    if (ins.pipe === 'side') {
+      add('exhaust', 'exhaust', 500, 462, 76, 20, { pts: [[gx + 10, 414], [gx + 14, 472], [612, 472]], cat: false, style: 'side', tips: ins.tips, tx: 624, ty: 474 });
+      add('exhaust', 'tips', 612, 462, 38, 20, { out: true });
+      tip = [640, 482];
+    } else tip = exhaustRear([gx - 20, 412], false);
+    if (rearBox) add('shaft', 'shaft', gx, 434, boxX - gx, 14, { tube: true });
+    else add('shaft', 'shaft', gx + 82, 438, 646 - (gx + 82), 14, { tube: false });
+    if (t === 'f4' || t === 'f4t') { add('shaftF', 'shaft', 318, 458, (t === 'f4' ? gx + 96 : boxX) - 318, 10, { tube: false }); add('diffF', 'diff', 284, 428, 40, 40, { r: 18 }); }
+    if (!rearBox) add('diff', 'diff', 649, 427, 46, 46, { r: 23 });
+    add('gearbox', 'gearbox', boxX, rearBox ? 378 : 366, 82, 54, { flip: false });
+    if (t === 'f4') add('transfer', 'transfer', gx + 80, 382, 44, 62, {});
+    add('engine', 'engine', ex, ey, ew, 82, { view: 'side' });
+    if (ins.cooler === 'top') add('cooler', 'cooler', ex + 18, ey - 13, ew - 36, 13, {});
+    if (ins.turbo > 0) turboBox(ins.turboAt === 'hotv' ? [[ex + ew / 2 - 16, ey - 6], [ex + ew / 2 + 16, ey - 6]] : ins.turbo === 1 ? [[186, 366]] : [[178, 352], [198, 386]], ins.turboAt === 'hotv' ? 12 : 15);
+    if (shape === 'box') add('trunk', 'frunk', 790, 300, 100, 96, {}); else add('trunk', 'frunk', 790, 336, 96, 58, {});
+  } else if (t === 'rr') {             // 엔진이 뒷바퀴보다 뒤에. 변속기는 그 앞
+    add('frunk', 'frunk', 150, 338, 150, 66, {});
+    add('tank', 'tank', tankAt[0], tankAt[1], tankAt[2], tankAt[3], {});
+    tip = exhaustRear([862, 424], false);
+    add('gearbox', 'gearbox', 690, 366, 82, 54, { flip: true });
+    add('engine', 'engine', 772, 368, 106, 58, { view: 'flat' });
+    add('cooler', 'cooler', 784, 344, 76, 15, {});
+    turboBox([[888, 372], [890, 402]], 12);
+  } else {                             // 엔진이 운전석 바로 뒤
+    const front = t === 'm4f', ex = front ? 590 : 568, gx = front ? ex - 84 : ex + ew;
+    if (low) add('frunk', 'frunk', 176, 352, 124, 56, {}); else add('frunk', 'frunk', 150, 338, 150, 66, {});
+    add('tank', 'tank', tankAt[0], tankAt[1], tankAt[2], tankAt[3], {});
+    if (ins.radSide) add('rad2', 'radiator', 542, 398, 14, 52, {});
+    tip = exhaustRear([Math.min(ex + ew + 12, 800), ins.pipe === 'high' ? 372 : 412], ins.pipe === 'high');
+    if (t !== 'mr') { add('shaftF', 'shaft', 318, 458, (front ? gx : ex) - 318, 10, { tube: false }); add('diffF', 'diff', 284, 428, 40, 40, { r: 18 }); }
+    add('gearbox', 'gearbox', gx, front ? 394 : 366, 82, 54, { flip: front });
+    if (ins.turbo === 0) add('intake', 'filter', ex - 48, 346, 42, 46, {});
+    add('engine', 'engine', ex, 326, ew, 82, { view: 'side' });
+    if (ins.turbo === 2) turboBox([[ex + ew + 20, 342], [ex + ew + 50, 348]], 13);
+    if (ins.turbo === 4) turboBox([[776, 336], [806, 336], [790, 360], [820, 360]], 12);
+    if (has('glass')) add('glass', 'glass', ex - 4, 300, ew + 8, 12, {});
+    if (has('trunk')) add('trunk', 'frunk', 806, 318, 80, 44, {});
+  }
+  if (has('bar')) add('bar', 'bar', 690, 318, 12, 96, {});
+  add('springF', 'sus', 214, 330, 32, 76, { type: ins.susF, dir: 1 });
+  add('springR', 'sus', 744, 330, 32, 76, { type: ins.susR, dir: -1 });
+  if (has('spare')) add('spare', 'spare', 908, 326, 26, 122, { out: true });
+  if (ins.wing !== '') { const at = { sports: [874, 314], super: [868, 304], hatch: [824, 236], sedan: [866, 296], suv: [860, 186], box: [860, 186] }[shape]; add('wing', 'wing', at[0] - 36, at[1] - (ins.wing === 'big' ? 44 : 24), 76, ins.wing === 'big' ? 46 : 26, { out: true, type: ins.wing, ax: at[0], ay: at[1] }); }
+  const Rf = car.tireF.radius, hits = [{ id: 'brake', x: AXLE_R - 24, y: wy - 24, w: 48, h: 48 }, { id: 'brake', x: AXLE_F - 24, y: GROUND - Rf - 24, w: 48, h: 48 },
+    { id: 'tire', x: AXLE_F - Rf, y: GROUND - 2 * Rf, w: 2 * Rf, h: 2 * Rf }, { id: 'tire', x: AXLE_R - R, y: wy - R, w: 2 * R, h: 2 * R }];
+  items.slice().reverse().forEach(function (it) { if (it.id !== '') hits.push({ id: it.id, x: it.x - 4, y: it.y - (it.kind === 'shaft' ? 8 : 4), w: it.w + 8, h: it.h + (it.kind === 'shaft' ? 16 : 8) }); });
+  hits.push({ id: 'body', x: 95, y: roof, w: 812, h: 478 - roof });
+  const names = modelPartNames(car, m, ins), seen = {}, anchors = [{ id: 'tire', text: names.tire, ax: 1000 - AXLE_R, ay: GROUND - 6 }, { id: 'brake', text: names.brake, ax: 1000 - AXLE_F, ay: GROUND - Rf }];
+  items.forEach(function (it) { if (it.id !== '' && !seen[it.id]) { seen[it.id] = true; anchors.push({ id: it.id, text: names[it.id], ax: 1000 - (it.x + it.w / 2), ay: it.y + it.h / 2 }); } });
+  const parts = { body: { x: 95, y: roof, w: 812, h: 478 - roof }, tire: { x: AXLE_R - R, y: wy - R, w: 2 * R, h: 2 * R }, brake: { x: AXLE_F - 24, y: GROUND - Rf - 24, w: 48, h: 48 } };
+  items.forEach(function (it) { if (it.id !== '' && !parts[it.id]) parts[it.id] = { x: it.x, y: it.y, w: it.w, h: it.h }; });
+  return { model: true, items: items, parts: parts, hits: hits, wheelY: wy, names: names, tip: [1000 - tip[0], tip[1]],
+    labels: placeLabels(anchors, roof).concat([{ id: 'body', text: names.body, ax: 600, ay: roof + 30, lx: 600, ly: roof + 30, w: 0, tier: 0 }]) };
+}
+
+// ===== 여기부터는 화면·소리 =====
+// ============================================================
+// ⑤ 그리기 도구
+// ============================================================
+const INK = '#1c2230';
+const FONT = 'px Jua, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+function box(c, x, y, w, h, r, fill, lw) {
+  c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = fill; c.fill();
+  if (lw > 0) { c.lineWidth = lw; c.strokeStyle = INK; c.stroke(); }
+}
+function disc(c, x, y, r, fill, lw) {
+  c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = fill; c.fill();
+  if (lw > 0) { c.lineWidth = lw; c.strokeStyle = INK; c.stroke(); }
+}
+function seg(c, x1, y1, x2, y2, w, color) {
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineWidth = w; c.strokeStyle = color; c.lineCap = 'round'; c.stroke();
+}
+function poly(c, pts, fill, lw) {
+  c.beginPath(); pts.forEach(function (p, i) { if (i === 0) c.moveTo(p[0], p[1]); else c.lineTo(p[0], p[1]); }); c.closePath();
+  c.fillStyle = fill; c.fill();
+  if (lw > 0) { c.lineWidth = lw; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke(); }
+}
+function pipe(c, pts, w, color) {   // 테두리가 있는 관
+  [[w + 6, INK], [w, color]].forEach(function (s) {
+    c.beginPath(); pts.forEach(function (p, i) { if (i === 0) c.moveTo(p[0], p[1]); else c.lineTo(p[0], p[1]); });
+    c.lineWidth = s[0]; c.strokeStyle = s[1]; c.lineCap = 'butt'; c.lineJoin = 'round'; c.stroke();
+  });
+}
+function grad(c, y0, y1, a, b) { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = function (v) { return Math.round(clamp(f <= 1 ? v * f : v + (255 - v) * (f - 1), 0, 255)); };
+  return 'rgb(' + ch(n >> 16) + ',' + ch((n >> 8) & 255) + ',' + ch(n & 255) + ')';
+}
+function text(c, s, x, y, size, color, align) {
+  c.font = size + FONT; c.fillStyle = color; c.textAlign = align; c.textBaseline = 'middle'; c.fillText(s, x, y);
+}
+function tag(c, s, x, y, size, bg, fg) {
+  c.font = size + FONT;
+  const w = c.measureText(s).width + size * 1.1, h = size * 1.6;
+  box(c, x - w / 2, y - h / 2, w, h, h / 2, bg, 3);
+  text(c, s, x, y + 1, size, fg, 'center');
+}
+function leader(c, x1, y1, x2, y2) { seg(c, x1, y1, x2, y2, 3, INK); disc(c, x2, y2, 4.5, '#ffd66b', 2); }
+function gear(c, x, y, r, teeth, ang, fill) {
+  c.beginPath();
+  for (let i = 0; i < teeth * 2; i++) {
+    const a = ang + i * Math.PI / teeth, rr = i % 2 === 0 ? r : r - 7;
+    c.lineTo(x + Math.cos(a - 0.06) * rr, y + Math.sin(a - 0.06) * rr);
+    c.lineTo(x + Math.cos(a + Math.PI / teeth - 0.06) * rr, y + Math.sin(a + Math.PI / teeth - 0.06) * rr);
+  }
+  c.closePath(); c.fillStyle = fill; c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke();
+  disc(c, x, y, r * 0.3, '#eef1f5', 2.5);
+}
+function spokes(c, x, y, r, n, ang, w, color) {
+  for (let k = 0; k < n; k++) { const a = ang + k * Math.PI * 2 / n; seg(c, x, y, x + Math.cos(a) * r, y + Math.sin(a) * r, w, color); }
+}
+
+// ============================================================
+// ⑥ 자동차 그리기 (차고와 시험 주행에서 함께 쓴다)
+// ============================================================
+const FRONT = [[94, 420], [100, 356], [124, 322], [240, 312], [340, 305]];
+const SHAPES = {
+  hatch: { top: FRONT.concat([[440, 220], [550, 207], [720, 209], [842, 238], [896, 318], [907, 400], [903, 472]]),
+    glass: [[374, 298], [448, 230], [700, 224], [806, 248], [838, 298]], pillars: [566], tail: [895, 336] },
+  sports: { top: FRONT.concat([[400, 300], [486, 246], [580, 238], [690, 258], [812, 306], [884, 316], [907, 338], [908, 410], [903, 472]]),
+    glass: [[414, 296], [492, 256], [580, 250], [672, 266], [756, 296]], pillars: [590], tail: [898, 350] },
+  suv: { top: FRONT.concat([[420, 196], [540, 181], [800, 181], [884, 200], [902, 300], [908, 400], [903, 472]]),
+    glass: [[368, 296], [432, 206], [790, 196], [864, 212], [874, 296]], pillars: [560, 724], tail: [897, 326] },
+  sedan: { top: FRONT.concat([[432, 230], [540, 219], [660, 224], [758, 298], [850, 304], [900, 324], [908, 400], [903, 472]]),
+    glass: [[374, 298], [446, 240], [652, 236], [730, 298]], pillars: [556], tail: [897, 338] },
+  box: { top: [[94, 424], [97, 332], [106, 298], [240, 290], [352, 286], [374, 192], [540, 181], [800, 181], [890, 188], [901, 300], [906, 400], [903, 472]],
+    glass: [[386, 284], [398, 204], [790, 198], [866, 208], [872, 284]], pillars: [566, 724], tail: [896, 330] },
+  super: { top: [[94, 432], [104, 384], [150, 344], [250, 324], [330, 300], [430, 252], [520, 243], [640, 262], [760, 296], [872, 300], [906, 322], [908, 410], [903, 472]],
+    glass: [[350, 298], [438, 258], [520, 252], [606, 266], [646, 298]], pillars: [], tail: [898, 330] },
+};
+function shellPath(c, shape) {
+  const top = shape.top;
+  c.beginPath(); c.moveTo(97, 472);
+  for (let i = 0; i < top.length - 1; i++) c.quadraticCurveTo(top[i][0], top[i][1], (top[i][0] + top[i + 1][0]) / 2, (top[i][1] + top[i + 1][1]) / 2);
+  c.lineTo(903, 472); c.lineTo(824.5, 478); c.arc(AXLE_R, 464, 66, 0.214, Math.PI - 0.214, true);
+  c.lineTo(294.5, 478); c.arc(AXLE_F, 464, 66, 0.214, Math.PI - 0.214, true); c.closePath();
+}
+function drawShell(c, bodyId, paint, alpha) {
+  const shape = SHAPES[bodyId];
+  c.save(); shellPath(c, shape); c.clip();
+  if (alpha < 1) { c.fillStyle = 'rgba(235, 242, 255, .2)'; c.fill(); }                 // 유리처럼 비치는 차체
+  c.globalAlpha = alpha; c.fillStyle = paint; c.fill(); c.globalAlpha = 1;
+  shellPath(c, shape); c.lineWidth = 26; c.strokeStyle = paint; c.lineJoin = 'round'; c.stroke();   // 가장자리는 진한 색
+  c.restore();
+  shellPath(c, shape); c.lineWidth = 5; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke();
+  c.save(); shellPath(c, shape); c.clip();                                     // 차체 윗면 반짝임, 아랫단
+  c.globalAlpha = Math.min(1, alpha + 0.25); c.strokeStyle = shade(paint, 1.5); c.lineWidth = 5;
+  c.beginPath(); c.moveTo(110, 336); c.lineTo(330, 318); c.stroke();
+  c.fillStyle = shade(paint, 0.55); c.fillRect(90, 462, 830, 20);
+  c.restore();
+  c.beginPath(); shape.glass.forEach(function (p, i) { if (i === 0) c.moveTo(p[0], p[1]); else c.lineTo(p[0], p[1]); }); c.closePath();
+  c.fillStyle = 'rgba(170, 222, 255, ' + (alpha < 1 ? 0.3 : 0.9) + ')'; c.fill(); c.lineWidth = 4; c.strokeStyle = INK; c.stroke();
+  c.save(); c.clip(); shape.pillars.forEach(function (px) { seg(c, px, 150, px, 300, 9, INK); });
+  seg(c, shape.glass[0][0] + 40, 300, shape.glass[1][0] + 30, shape.glass[1][1] - 10, 10, 'rgba(255, 255, 255, .45)'); c.restore();
+  c.globalAlpha = 0.4; seg(c, shape.glass[0][0], 300, shape.glass[0][0] - 4, 462, 3, INK); shape.pillars.forEach(function (px) { seg(c, px, 300, px, 462, 3, INK); }); c.globalAlpha = 1;
+  c.beginPath(); if (bodyId === 'super') c.ellipse(132, 362, 16, 7, -0.6, 0, Math.PI * 2); else c.ellipse(109, 346, 10, 15, 0.2, 0, Math.PI * 2);
+  c.fillStyle = '#fff3b0'; c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
+  if (bodyId === 'super' && alpha >= 1) poly(c, [[640, 372], [688, 356], [692, 420], [652, 428]], 'rgba(28, 34, 48, .75)', 3);   // 옆 공기 구멍
+  box(c, shape.tail[0] - 9, shape.tail[1], 11, 28, 4, '#ff5a5f', 3);
+  box(c, shape.glass[0][0] + 6, 288, 22, 13, 5, paint, 3);                      // 옆 거울
+  if (bodyId === 'suv') { seg(c, 470, 175, 790, 175, 6, INK); seg(c, 490, 175, 490, 190, 5, INK); seg(c, 770, 175, 770, 186, 5, INK); }
+}
+function drawSportsWing(c, bodyId, paint) { if (bodyId === 'sports') { poly(c, [[846, 296], [906, 286], [909, 298], [856, 308]], paint, 4); seg(c, 872, 304, 874, 316, 5, INK); } }
+function drawWheel(c, x, y, tire, ang, blur) {
+  const R = tire.radius, rim = tire.rim;
+  disc(c, x, y, R, '#262a33', 4.5);
+  c.strokeStyle = '#3f4552'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, R - 7, 0, Math.PI * 2); c.stroke();
+  for (let k = 0; k < 20; k++) { const a = ang + k * Math.PI / 10; seg(c, x + Math.cos(a) * (R - 5), y + Math.sin(a) * (R - 5), x + Math.cos(a) * (R - 1), y + Math.sin(a) * (R - 1), 3, '#0f1217'); }
+  const dr = tire.disc > 0 ? Math.min(rim - 4, tire.disc) : rim - 4;                 // 브레이크 디스크 (탄소 세라믹은 어두운 색)
+  disc(c, x, y, dr, tire.ceramic ? '#5b6270' : '#c3c8d1', 2.5);
+  for (let k = 0; k < 10; k++) { const a = ang + k * Math.PI / 5; disc(c, x + Math.cos(a) * (dr - 9), y + Math.sin(a) * (dr - 9), 1.8, tire.ceramic ? '#2a2f3a' : '#7d8696', 0); }
+  c.lineCap = 'butt'; c.beginPath(); c.arc(x, y, dr - 8, -2.5, -1.6); c.lineWidth = 15; c.strokeStyle = INK; c.stroke();
+  c.beginPath(); c.arc(x, y, dr - 8, -2.44, -1.66); c.lineWidth = 10; c.strokeStyle = tire.caliper; c.stroke();   // 캘리퍼(안 돈다)
+  if (tire.spokes === 0) {
+    disc(c, x, y, rim, '#d5dae2', 3);
+    for (let k = 0; k < 8; k++) { const a = ang + k * Math.PI / 4; disc(c, x + Math.cos(a) * (rim - 9), y + Math.sin(a) * (rim - 9), 3.5, '#7d8696', 1.5); }
+  } else {
+    spokes(c, x, y, rim - 2, tire.spokes, ang, tire.spokes > 6 ? 8 : 13, INK);
+    spokes(c, x, y, rim - 3, tire.spokes, ang, tire.spokes > 6 ? 4 : 8, '#eef1f5');
+  }
+  c.beginPath(); c.arc(x, y, rim, 0, Math.PI * 2); c.lineWidth = 7; c.strokeStyle = INK; c.stroke();
+  c.beginPath(); c.arc(x, y, rim, 0, Math.PI * 2); c.lineWidth = 3.5; c.strokeStyle = '#eef1f5'; c.stroke();
+  disc(c, x, y, 10, '#eef1f5', 3); disc(c, x, y, 3.5, INK, 0);
+  if (blur > 0) { c.globalAlpha = blur * 0.75; disc(c, x, y, rim - 2, '#b9bfca', 0); c.globalAlpha = 1; }
+}
+function drawRadiator(c, r, spin) {
+  c.beginPath(); c.ellipse(r.x + r.w + 9, r.y + r.h / 2, 6, r.h * 0.37, 0, 0, Math.PI * 2); c.fillStyle = '#3a4256'; c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
+  for (let k = 0; k < 3; k++) { const yy = r.y + r.h / 2 + Math.sin(spin + k * 2.1) * r.h * 0.3; seg(c, r.x + r.w + 5, yy, r.x + r.w + 13, yy, 3, '#aab2c0'); }
+  box(c, r.x, r.y, r.w, r.h, 4, '#d5dae2', 3.5);
+  for (let y = r.y + 8; y < r.y + r.h - 4; y += 7) seg(c, r.x + 3, y, r.x + r.w - 3, y, 1.5, '#7d8696');
+}
+function drawIntakePart(c, r, kind, spin) {
+  const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+  pipe(c, [[r.x + r.w - 6, cy], [r.x + r.w + 10, cy]], 6, '#5d9fe0');
+  if (kind === 'turbo') {
+    box(c, cx - 4, r.y - 2, 16, 14, 4, '#c8ced8', 3);
+    disc(c, cx, cy, 20, '#c8ced8', 3.5); disc(c, cx, cy, 12, '#e0792b', 2.5);
+    spokes(c, cx, cy, 11, 6, spin, 2.5, INK); disc(c, cx, cy, 3.5, '#eef1f5', 1.5);
+  } else if (kind === 'super') {
+    box(c, r.x, r.y + 6, r.w, r.h - 12, 9, '#c8ced8', 3.5);
+    [-9, 9].forEach(function (d, i) { disc(c, cx + d, cy, 9, '#8d96a6', 2.5); spokes(c, cx + d, cy, 8, 2, spin * (i === 0 ? 1 : -1), 3, INK); });
+    disc(c, r.x + 1, r.y + r.h - 8, 7, '#3a4256', 2.5);
+  } else {
+    box(c, r.x, r.y + 7, r.w, r.h - 14, 7, '#2f3644', 3.5);
+    for (let x = r.x + 7; x < r.x + r.w - 4; x += 6) seg(c, x, r.y + 13, x, r.y + r.h - 13, 3, '#ffb938');
+  }
+}
+function drawEngineMini(c, r, engine, crank, flip) {
+  const isV = engine.layout === 'v', n = isV ? engine.cylinders / 2 : engine.cylinders;
+  if (isV) box(c, r.x + 12, r.y - 8, r.w - 8, 22, 7, shade(engine.cover, 0.68), 3);     // 뒤쪽 실린더 줄
+  box(c, r.x, r.y + 14, r.w, r.h - 18, 8, grad(c, r.y + 14, r.y + r.h, '#b3bbc8', '#7d8696'), 3.5);
+  box(c, r.x + 10, r.y + r.h - 9, r.w - 20, 11, 4, '#5d6676', 3);                        // 오일 팬
+  box(c, r.x - 2, r.y, r.w + 4, 19, 7, engine.cover, 3.5);
+  seg(c, r.x + 8, r.y + 6, r.x + r.w - 8, r.y + 6, 3, shade(engine.cover, 1.45));
+  const pitch = (r.w - 26) / n, half = Math.min(11, pitch / 2 - 3);
+  for (let i = 0; i < n; i++) {
+    const cx = r.x + 13 + pitch * (i + 0.5), st = cylinderState(engine, isV ? i * 2 : i, crank), py = r.y + 26 + (1 - Math.cos(st.phi * Math.PI / 180)) * 8;
+    box(c, cx - half, r.y + 24, half * 2, 36, 4, '#262c3a', 2);
+    if (st.stroke === 2 && st.k < 0.45) box(c, cx - half + 2, r.y + 26, half * 2 - 4, py - r.y - 25, 3, 'rgba(255, 170, 60, ' + (1 - st.k * 2) + ')', 0);
+    seg(c, cx, py + 8, cx, r.y + 58, 3, '#aab2c0');
+    box(c, cx - half + 2, py, half * 2 - 4, 10, 2.5, '#eef1f5', 1.5);
+  }
+  disc(c, r.x + 9, r.y + r.h - 20, 11, '#3a4256', 3);                                     // 크랭크 풀리
+  seg(c, r.x + 9, r.y + r.h - 20, r.x + 9 + Math.cos(crank * Math.PI / 180) * 8, r.y + r.h - 20 + Math.sin(crank * Math.PI / 180) * 8, 3, '#ffd66b');
+  c.save(); c.translate(r.x + r.w / 2, r.y + 10); c.scale(flip, 1); text(c, engine.badge, 0, 0, 12, '#fff', 'center'); c.restore();
+}
+function drawGearbox(c, r, gearbox, spin) {
+  poly(c, [[r.x, r.y], [r.x + 20, r.y], [r.x + r.w, r.y + 12], [r.x + r.w, r.y + r.h - 12], [r.x + 20, r.y + r.h], [r.x, r.y + r.h]], '#9aa3b2', 3.5);
+  const wx = r.x + 10, ww = r.w - 20, mid = r.y + r.h / 2, n = gearbox.gears;
+  box(c, wx, r.y + 9, ww, r.h - 18, 6, '#262c3a', 2);
+  seg(c, wx + 2, mid - 8, wx + ww - 2, mid - 8, 2, '#8d96a6'); seg(c, wx + 2, mid + 8, wx + ww - 2, mid + 8, 2, '#8d96a6');
+  for (let i = 0; i < n; i++) {
+    const gx = wx + 5 + i * (ww - 10) / n, k = n === 1 ? 0 : i / (n - 1), gw = Math.max(3, (ww - 10) / n - 2.5);
+    const up = 5 + 9 * k, down = 14 - 9 * k, wob = Math.sin(spin * 3 + i) > 0 ? 1 : 0;
+    box(c, gx, mid - 8 - up / 2, gw, up, 1.5, wob ? '#ffb938' : '#f2c860', 1);
+    box(c, gx, mid + 8 - down / 2, gw, down, 1.5, wob ? '#dfe4ec' : '#c3c8d1', 1);
+  }
+}
+function drawShaft(c, r, spin) {
+  box(c, r.x, r.y + 2, r.w + 10, 10, 5, '#aab2c0', 3);
+  c.save(); c.beginPath(); c.rect(r.x + 2, r.y + 3, r.w + 6, 8); c.clip();
+  for (let x = r.x - 20 + mod(spin * 5, 22); x < r.x + r.w + 10; x += 22) seg(c, x, r.y + 2, x + 8, r.y + 12, 2.5, '#5d6676');
+  c.restore();
+  disc(c, 672, 450, 23, '#8d96a6', 3.5); gear(c, 672, 450, 15, 8, spin * 0.5, '#ffb938');
+}
+function drawExhaust(c, fromX, r, long) {
+  pipe(c, [[fromX, 412], [fromX + 4, 470], [r.x + 2, 470]], 7, '#b0723c');
+  if (long) box(c, 452, 461, 50, 18, 8, '#c3c8d1', 3);                                              // 촉매 장치
+  box(c, r.x + r.w - 2, r.y + 10, 20, 11, 3, '#eef1f5', 3);
+  box(c, r.x, r.y, r.w, r.h, 14, grad(c, r.y, r.y + r.h, '#dfe4ec', '#9aa3b2'), 3.5);
+  seg(c, r.x + 16, r.y + 3, r.x + 16, r.y + r.h - 3, 2, '#7d8696'); seg(c, r.x + r.w - 16, r.y + 3, r.x + r.w - 16, r.y + r.h - 3, 2, '#7d8696');
+}
+function drawTank(c, r, time) {
+  pipe(c, [[r.x + r.w - 8, r.y + 8], [r.x + r.w + 30, r.y - 34]], 5, '#8d96a6');          // 주유구로 가는 관
+  box(c, r.x, r.y, r.w, r.h, 12, '#f0cf6a', 3.5);
+  c.save(); c.beginPath(); c.roundRect(r.x + 3, r.y + 3, r.w - 6, r.h - 6, 9); c.clip();
+  c.fillStyle = 'rgba(206, 110, 24, .6)'; c.beginPath(); c.moveTo(r.x, r.y + r.h);
+  for (let x = r.x; x <= r.x + r.w; x += 8) c.lineTo(x, r.y + 20 + Math.sin(x * 0.12 + time * 2) * 2);
+  c.lineTo(r.x + r.w, r.y + r.h); c.fill(); c.restore();
+  box(c, r.x + 14, r.y - 5, 16, 9, 3, '#3a4256', 2.5);
+}
+function drawSpring(c, r) {
+  const cx = r.x + r.w / 2;
+  box(c, cx - 5, r.y, 10, r.h, 4, '#4a5263', 2.5);
+  [[9, INK], [5, '#e5484d']].forEach(function (s) {
+    c.beginPath(); c.moveTo(cx - 14, r.y + 6);
+    for (let i = 1; i <= 8; i++) c.lineTo(cx + (i % 2 === 0 ? -14 : 14), r.y + 6 + i * (r.h - 14) / 8);
+    c.lineWidth = s[0]; c.strokeStyle = s[1]; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke();
+  });
+}
+function drawBattery(c, r, time, busy) {
+  box(c, r.x, r.y, r.w, r.h, 8, '#254a8f', 3.5);
+  const n = 10, w = (r.w - 14) / n;
+  for (let i = 0; i < n; i++) {
+    const lit = busy ? 0.75 + 0.25 * Math.sin(time * 8 - i * 0.8) : 0.8;
+    box(c, r.x + 7 + i * w + 2, r.y + 7, w - 4, r.h - 14, 3, 'rgba(110, 230, 150, ' + lit + ')', 1.5);
+  }
+}
+function drawMotorPart(c, r, spin) {
+  disc(c, r.x + r.w - 6, r.y + r.h / 2, 20, '#8d96a6', 3.5); gear(c, r.x + r.w - 6, r.y + r.h / 2, 13, 8, spin * 0.4, '#ffb938');   // 감속기
+  box(c, r.x, r.y, r.w - 14, r.h, 13, grad(c, r.y, r.y + r.h, '#dfe4ec', '#9aa3b2'), 3.5);
+  box(c, r.x + 8, r.y + 8, r.w - 30, r.h - 16, 6, '#262c3a', 2);
+  for (let x = r.x + 12; x < r.x + r.w - 26; x += 5) { seg(c, x, r.y + 11, x, r.y + 17, 2.5, '#e0792b'); seg(c, x, r.y + r.h - 17, x, r.y + r.h - 11, 2.5, '#e0792b'); }
+  box(c, r.x + 11, r.y + r.h / 2 - 5, r.w - 36, 10, 3, '#aab2c0', 1.5);
+  c.save(); c.beginPath(); c.rect(r.x + 11, r.y + r.h / 2 - 5, r.w - 36, 10); c.clip();
+  for (let x = r.x - 6 + mod(spin * 6, 12); x < r.x + r.w; x += 12) seg(c, x, r.y + r.h / 2 - 5, x + 5, r.y + r.h / 2 + 5, 2.5, '#e5484d');
+  c.restore();
+}
+function drawInverter(c, r, battery, motor, time, busy) {
+  pipe(c, [[battery.x + battery.w - 20, battery.y + 4], [battery.x + battery.w - 20, r.y + r.h / 2], [r.x + 4, r.y + r.h / 2]], 4, '#ff8a2a');
+  pipe(c, [[r.x + r.w / 2, r.y + r.h - 2], [r.x + r.w / 2, motor.y + 4]], 4, '#ff8a2a');
+  box(c, r.x, r.y, r.w, r.h, 6, '#3a4256', 3.5);
+  for (let x = r.x + 8; x < r.x + r.w - 20; x += 7) seg(c, x, r.y + 7, x, r.y + r.h - 7, 2.5, '#6f7888');
+  poly(c, [[r.x + r.w - 13, r.y + 5], [r.x + r.w - 19, r.y + 18], [r.x + r.w - 13, r.y + 18], [r.x + r.w - 16, r.y + 29], [r.x + r.w - 6, r.y + 14], [r.x + r.w - 12, r.y + 14]], busy && Math.sin(time * 10) > 0 ? '#fff3b0' : '#ffd66b', 1.5);
+}
+function drawFrunk(c, r) {
+  c.setLineDash([8, 6]); box(c, r.x, r.y, r.w, r.h, 10, 'rgba(255, 255, 255, .14)', 3); c.setLineDash([]);
+  c.save(); c.translate(r.x + r.w / 2 - 75, r.y + r.h - 66);
+  r = { x: 0, y: 0, w: 150, h: 66 };
+  c.beginPath(); c.arc(r.x + 55, r.y + 24, 12, Math.PI, 0); c.lineWidth = 4; c.strokeStyle = INK; c.stroke();
+  box(c, r.x + 28, r.y + 22, 54, 36, 6, '#c98a4b', 3); seg(c, r.x + 28, r.y + 34, r.x + 82, r.y + 34, 2.5, INK);
+  disc(c, r.x + 112, r.y + 44, 14, '#f2d024', 3); seg(c, r.x + 99, r.y + 42, r.x + 125, r.y + 48, 2.5, INK);
+  c.restore();
+}
+function drawSeats(c, count) {
+  c.globalAlpha = 0.5;
+  [0, 150].slice(0, count).forEach(function (dx) {
+    poly(c, [[452 + dx, 400], [500 + dx, 400], [512 + dx, 322], [526 + dx, 322], [516 + dx, 422], [452 + dx, 422]], '#3a4256', 3);
+    box(c, 506 + dx, 300, 22, 22, 7, '#3a4256', 3);
+  });
+  seg(c, 380, 386, 412, 352, 6, INK); c.beginPath(); c.ellipse(415, 348, 7, 22, 0.75, 0, Math.PI * 2); c.lineWidth = 6; c.strokeStyle = INK; c.stroke();
+  c.globalAlpha = 1;
+}
+// ---- 유명한 차의 속 그리기: 그릴 것 목록(items)을 차례로 그린다 ----
+function drawEngineEnd(c, r, engine, crank) {   // 가로로 놓인 엔진: 옆에서 보면 실린더가 하나만 보인다
+  box(c, r.x + 4, r.y + 14, r.w - 8, r.h - 20, 8, grad(c, r.y + 14, r.y + r.h, '#b3bbc8', '#7d8696'), 3.5);
+  box(c, r.x + 14, r.y + r.h - 9, r.w - 28, 11, 4, '#5d6676', 3);
+  box(c, r.x, r.y, r.w, 19, 7, engine.cover, 3.5);
+  const cx = r.x + r.w / 2 + 12, st = cylinderState(engine, 0, crank), py = r.y + 26 + (1 - Math.cos(st.phi * Math.PI / 180)) * 8;
+  box(c, cx - 13, r.y + 24, 26, 36, 4, '#262c3a', 2);
+  if (st.stroke === 2 && st.k < 0.45) box(c, cx - 11, r.y + 26, 22, py - r.y - 25, 3, 'rgba(255, 170, 60, ' + (1 - st.k * 2) + ')', 0);
+  seg(c, cx, py + 8, cx, r.y + 58, 3, '#aab2c0'); box(c, cx - 11, py, 22, 10, 2.5, '#eef1f5', 1.5);
+  const bx = r.x + 17, a = crank * Math.PI / 180;                                         // 타이밍 체인: 크랭크가 캠을 돌린다
+  c.lineWidth = 3; c.strokeStyle = INK; c.beginPath(); c.moveTo(bx - 9, r.y + r.h - 22); c.lineTo(bx - 6, r.y + 24); c.moveTo(bx + 9, r.y + r.h - 22); c.lineTo(bx + 6, r.y + 24); c.stroke();
+  disc(c, bx, r.y + 26, 7, '#ffb938', 2.5); disc(c, bx, r.y + r.h - 22, 11, '#3a4256', 3);
+  seg(c, bx, r.y + r.h - 22, bx + Math.cos(a) * 8, r.y + r.h - 22 + Math.sin(a) * 8, 3, '#ffd66b');
+  c.save(); c.translate(r.x + r.w / 2, r.y + 10); c.scale(-1, 1); text(c, engine.badge, 0, 0, 12, '#fff', 'center'); c.restore();
+}
+function drawEngineFlat(c, r, engine, crank) {   // 수평대향: 실린더가 누워 있어서 엔진이 납작하다
+  box(c, r.x, r.y + 12, r.w, r.h - 12, 10, grad(c, r.y, r.y + r.h, '#b3bbc8', '#7d8696'), 3.5);
+  box(c, r.x + 6, r.y, r.w - 12, 17, 7, engine.cover, 3.5);
+  for (let i = 0; i < 3; i++) {
+    const cx = r.x + 21 + i * (r.w - 42) / 2, cy = r.y + 37, st = cylinderState(engine, i * 2, crank), near = (1 + Math.cos(st.phi * Math.PI / 180)) / 2;
+    disc(c, cx, cy, 15, '#262c3a', 2.5);
+    if (st.stroke === 2 && st.k < 0.45) disc(c, cx, cy, 13, 'rgba(255, 170, 60, ' + (1 - st.k * 2) + ')', 0);
+    disc(c, cx, cy, 5 + near * 7, '#eef1f5', 1.5);
+  }
+  c.save(); c.translate(r.x + r.w / 2, r.y + 9); c.scale(-1, 1); text(c, engine.badge, 0, 0, 11, '#fff', 'center'); c.restore();
+}
+function drawTurbos(c, it, spin) {
+  it.pts.forEach(function (p, i) {
+    box(c, p[0] - 4, p[1] - it.r - 5, 13, 11, 3, '#c8ced8', 2.5);
+    disc(c, p[0], p[1], it.r, '#c8ced8', 3); disc(c, p[0], p[1], it.r * 0.6, '#e0792b', 2);
+    spokes(c, p[0], p[1], it.r * 0.55, 6, spin * (i % 2 === 0 ? 1 : -1), 2, INK); disc(c, p[0], p[1], 2.5, '#eef1f5', 1);
+  });
+}
+function drawCooler(c, r) {
+  box(c, r.x, r.y, r.w, r.h, 4, '#a9cdf2', 3);
+  if (r.w > r.h) for (let x = r.x + 6; x < r.x + r.w - 3; x += 6) seg(c, x, r.y + 3, x, r.y + r.h - 3, 1.5, '#3f78b8');
+  else for (let y = r.y + 6; y < r.y + r.h - 3; y += 6) seg(c, r.x + 3, y, r.x + r.w - 3, y, 1.5, '#3f78b8');
+}
+function coil(c, cx, y0, y1, half, turns, color) {
+  [[9, INK], [5, color]].forEach(function (s) {
+    c.beginPath(); c.moveTo(cx - half, y0);
+    for (let i = 1; i <= turns; i++) c.lineTo(cx + (i % 2 === 0 ? -half : half), y0 + i * (y1 - y0) / turns);
+    c.lineWidth = s[0]; c.strokeStyle = s[1]; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke();
+  });
+}
+function drawSus(c, it) {
+  const cx = it.x + it.w / 2, y0 = it.y, y1 = it.y + it.h;
+  if (it.type === 'strut') {                     // 긴 기둥 하나에 스프링과 쇼크 업소버가 같이
+    box(c, cx - 5, y0, 10, it.h, 4, '#4a5263', 2.5); box(c, cx - 13, y0 - 3, 26, 7, 3, '#3a4256', 2.5); coil(c, cx, y0 + 8, y1 - 8, 14, 8, '#e5484d');
+  } else if (it.type === 'wish') {               // 위아래 팔 두 개가 바퀴를 잡고, 짧은 스프링이 비스듬히
+    seg(c, cx - 36, y1 - 2, cx + 36, y1 - 2, 8, INK); seg(c, cx - 35, y1 - 2, cx + 35, y1 - 2, 4, '#c8ced8');
+    c.save(); c.translate(cx, y1 - 4); c.rotate(0.3 * it.dir); box(c, -4, -56, 8, 54, 3, '#4a5263', 2.5); coil(c, 0, -52, -12, 11, 6, '#f2c230'); c.restore();
+    disc(c, cx - 35, y1 - 2, 4.5, '#eef1f5', 2); disc(c, cx + 35, y1 - 2, 4.5, '#eef1f5', 2);
+  } else if (it.type === 'multi') {              // 가는 팔 여러 개 + 따로 선 스프링과 쇼크 업소버
+    seg(c, cx - 34, y1 - 12, cx + 4, y1 - 2, 5, INK); seg(c, cx - 30, y1 + 4, cx + 30, y1 - 6, 5, INK); seg(c, cx - 33, y1 - 12, cx + 3, y1 - 2, 2, '#c8ced8');
+    box(c, cx + 9, y0 + 6, 8, it.h - 8, 3, '#4a5263', 2.5); coil(c, cx - 7, y0 + 30, y1 - 6, 12, 5, '#3b82c4');
+  } else if (it.type === 'air') {                // 쇠 스프링 대신 공기 주머니
+    box(c, cx - 4, y0 + 4, 8, it.h - 4, 3, '#4a5263', 2.5);
+    box(c, cx - 15, y0 + 18, 30, 44, 12, '#2a2f3a', 3); seg(c, cx - 13, y0 + 33, cx + 13, y0 + 33, 2, '#7d8696'); seg(c, cx - 13, y0 + 46, cx + 13, y0 + 46, 2, '#7d8696');
+    box(c, cx - 11, y0 + 8, 22, 12, 4, '#7ec8f0', 2.5);
+  } else {                                       // 통짜 차축: 굵은 팔이 차축을 붙잡는다
+    seg(c, cx, y1 + 42, cx + 120 * it.dir, y1 + 30, 11, INK); seg(c, cx, y1 + 42, cx + 120 * it.dir, y1 + 30, 6, '#8d96a6'); disc(c, cx + 120 * it.dir, y1 + 30, 6, '#eef1f5', 2.5);
+    box(c, cx - 5, y0, 10, it.h, 4, '#4a5263', 2.5); coil(c, cx, y0 + 8, y1 - 6, 16, 6, '#35b46a');
+  }
+}
+function drawRodPart(c, r, spin, tube) {
+  box(c, r.x, r.y, r.w, r.h, r.h / 2, tube ? '#7d8696' : '#aab2c0', 3);
+  if (tube) { seg(c, r.x + 8, r.y + r.h / 2, r.x + r.w - 8, r.y + r.h / 2, 2, '#c8ced8'); return; }
+  c.save(); c.beginPath(); c.rect(r.x + 2, r.y + 1, r.w - 4, r.h - 2); c.clip();
+  for (let x = r.x - 20 + mod(spin * 5, 22); x < r.x + r.w; x += 22) seg(c, x, r.y, x + 8, r.y + r.h, 2.5, '#5d6676');
+  c.restore();
+}
+function drawDiffPart(c, r, spin) { const cx = r.x + r.w / 2, cy = r.y + r.h / 2; disc(c, cx, cy, r.r, '#8d96a6', 3.5); gear(c, cx, cy, r.r * 0.66, 8, spin * 0.5, '#ffb938'); }
+function drawTransfer(c, r, spin) {
+  box(c, r.x, r.y, r.w, r.h, 10, '#9aa3b2', 3.5);
+  gear(c, r.x + r.w / 2, r.y + 17, 12, 7, spin, '#f2c860'); gear(c, r.x + r.w / 2, r.y + r.h - 16, 12, 7, -spin, '#dfe4ec');
+}
+function drawExhaustPart(c, it) {
+  pipe(c, it.pts, 7, '#b0723c');
+  if (it.cat) box(c, 452, it.y + 9, 50, 18, 8, '#c3c8d1', 3);
+  const n = it.tips === 3 ? 3 : it.tips >= 2 ? 2 : 1;
+  if (it.style !== 'side') for (let k = 0; k < n; k++) box(c, it.x + it.w - 2, it.y + 15 - n * 5.5 + k * 11, 20, 9, 3, '#eef1f5', 2.5);
+  box(c, it.x, it.y, it.w, it.h, Math.min(14, it.h / 2), grad(c, it.y, it.y + it.h, '#dfe4ec', '#9aa3b2'), 3.5);
+  seg(c, it.x + 16, it.y + 3, it.x + 16, it.y + it.h - 3, 2, '#7d8696'); seg(c, it.x + it.w - 16, it.y + 3, it.x + it.w - 16, it.y + it.h - 3, 2, '#7d8696');
+}
+function drawFramePart(c, r) {
+  box(c, r.x, r.y, r.w, r.h, 5, '#4a5263', 3.5);
+  for (let x = r.x + 24; x < r.x + r.w - 10; x += 46) disc(c, x, r.y + r.h / 2, 3.5, '#aab2c0', 1.5);
+}
+function drawTubPart(c, r) {
+  c.save(); c.beginPath(); c.roundRect(r.x, r.y, r.w, r.h, 26); c.lineWidth = 13; c.strokeStyle = INK; c.stroke(); c.lineWidth = 8; c.strokeStyle = '#3a4050'; c.stroke();
+  c.setLineDash([3, 5]); c.lineWidth = 3; c.strokeStyle = '#8d96a6'; c.stroke(); c.restore();
+}
+function drawStarsPart(c, r, time) {
+  for (let i = 0; i < 22; i++) { const d = DOTS[i % DOTS.length], k = 0.5 + 0.5 * Math.sin(time * 2.4 + i * 1.7); disc(c, r.x + (i + d[0]) * r.w / 22, r.y + d[1] * r.h, 1.4 + k * 1.3, 'rgba(255, 244, 190, ' + (0.45 + 0.55 * k) + ')', 0); }
+}
+function drawSparePart(c, r) { box(c, r.x - 6, r.y + r.h / 2 - 9, 10, 18, 3, '#4a5263', 2.5); box(c, r.x, r.y, r.w, r.h, 12, '#262a33', 4); box(c, r.x + 5, r.y + 14, r.w - 10, r.h - 28, 7, '#c3c8d1', 2.5); }
+function drawWingPart(c, it, paint) {
+  const x = it.ax, y = it.ay, up = it.type === 'big' ? 34 : 12, fill = it.type === 'active' ? '#2a2f3a' : paint;
+  seg(c, x - 4, y - up, x - 2, y + 8, 6, INK); if (it.type === 'big') seg(c, x + 20, y - up - 3, x + 22, y + 10, 6, INK);
+  poly(c, [[x - 34, y - up - 2], [x + 34, y - up - 12], [x + 38, y - up], [x - 26, y - up + 9]], fill, 4);
+}
+function drawChargePart(c, r, time, busy) {
+  box(c, r.x, r.y, r.w, r.h, 8, '#eef1f5', 3); disc(c, r.x + r.w / 2, r.y + r.h / 2, 9, '#262c3a', 2);
+  [[-4, -3], [4, -3], [0, 4]].forEach(function (d) { disc(c, r.x + r.w / 2 + d[0], r.y + r.h / 2 + d[1], 2, busy && Math.sin(time * 6) > 0 ? '#6ee696' : '#ffd66b', 0); });
+}
+function drawSeatRows(c, rows) {
+  c.globalAlpha = 0.5;
+  [[0, 1], [150, rows >= 2 ? 1 : 0.7]].slice(0, rows > 1 ? 2 : 1).forEach(function (s) {
+    c.save(); c.translate(452 + s[0], 422); c.scale(s[1], s[1]);
+    poly(c, [[0, -22], [48, -22], [60, -100], [74, -100], [64, 0], [0, 0]], '#3a4256', 3); box(c, 54, -122, 22, 22, 7, '#3a4256', 3); c.restore();
+  });
+  seg(c, 380, 386, 412, 352, 6, INK); c.beginPath(); c.ellipse(415, 348, 7, 22, 0.75, 0, Math.PI * 2); c.lineWidth = 6; c.strokeStyle = INK; c.stroke();
+  c.globalAlpha = 1;
+}
+function drawItem(c, it, car, paint, view) {
+  const k = it.kind;
+  if (k === 'seats') drawSeatRows(c, it.rows);
+  else if (k === 'frame') drawFramePart(c, it);
+  else if (k === 'tub') drawTubPart(c, it);
+  else if (k === 'stars') drawStarsPart(c, it, view.time);
+  else if (k === 'radiator') drawRadiator(c, it, view.running ? view.spin * 3 : 0.4);
+  else if (k === 'cooler') drawCooler(c, it);
+  else if (k === 'frunk') drawFrunk(c, it);
+  else if (k === 'battery') drawBattery(c, it, view.time, view.running);
+  else if (k === 'motor') drawMotorPart(c, it, view.spin);
+  else if (k === 'inverter') drawInverter(c, it, { x: it.bx - it.w + 20, y: it.by - 4, w: it.w, h: 0 }, { x: it.mx, y: it.my, w: 0, h: 0 }, view.time, view.running);
+  else if (k === 'charge') drawChargePart(c, it, view.time, view.running);
+  else if (k === 'tank') drawTank(c, it, view.time);
+  else if (k === 'exhaust') drawExhaustPart(c, it);
+  else if (k === 'shaft') drawRodPart(c, it, view.spin, it.tube);
+  else if (k === 'diff') drawDiffPart(c, it, view.spin);
+  else if (k === 'transfer') drawTransfer(c, it, view.spin);
+  else if (k === 'gearbox') { c.save(); if (it.flip) { c.translate(2 * it.x + it.w, 0); c.scale(-1, 1); } drawGearbox(c, it, car.gearbox, view.spin); c.restore(); }
+  else if (k === 'filter') drawIntakePart(c, it, 'na', 0);
+  else if (k === 'turbo') drawTurbos(c, it, view.spin * 4);
+  else if (k === 'engine') { if (it.view === 'end') drawEngineEnd(c, it, car.engine, view.crank); else if (it.view === 'flat') drawEngineFlat(c, it, car.engine, view.crank); else drawEngineMini(c, it, car.engine, view.crank, -1); }
+  else if (k === 'glass') { box(c, it.x, it.y, it.w, it.h, 5, 'rgba(170, 222, 255, .75)', 3); seg(c, it.x + 10, it.y + 4, it.x + it.w * 0.4, it.y + 4, 2.5, '#fff'); }
+  else if (k === 'bar') { seg(c, it.x + 6, it.y, it.x + 6, it.y + it.h, 11, INK); seg(c, it.x + 6, it.y, it.x + 6, it.y + it.h, 6, '#e5484d'); }
+  else if (k === 'sus') drawSus(c, it);
+  else if (k === 'tips') [0, 18].forEach(function (dx) { disc(c, it.x + 10 + dx, it.y + 10, 8.5, '#eef1f5', 3); disc(c, it.x + 10 + dx, it.y + 10, 4.5, '#262c3a', 0); });
+  else if (k === 'spare') drawSparePart(c, it);
+  else if (k === 'wing') drawWingPart(c, it, paint);
+  else throw new Error('그릴 줄 모르는 부품: ' + k);
+}
+function drawModelParts(c, car, lay, paint, view, out) { lay.items.forEach(function (it) { if (it.out === out) drawItem(c, it, car, paint, view); }); }
+
+// view: { wheel, crank, spin, time, running, pitch, bounce, blur, popId, popK, alpha }
+function drawCar(c, car, lay, paint, view) {
+  const P = lay.parts, wy = lay.wheelY;
+  const pop = function (id, fn) {   // 방금 바꾼 부품은 통통 튄다
+    if (view.popId !== id) { fn(); return; }
+    const r = P[id], s = 1 + 0.4 * Math.sin(Math.PI * view.popK) * (1 - view.popK);
+    c.save(); c.translate(r.x + r.w / 2, r.y + r.h / 2); c.scale(s, s); c.translate(-r.x - r.w / 2, -r.y - r.h / 2); fn(); c.restore();
+  };
+  c.save();
+  c.translate(500, 470 + view.bounce); c.rotate(-view.pitch); c.translate(-500, -470);
+  c.translate(1000, 0); c.scale(-1, 1);
+  c.beginPath(); c.ellipse(500, GROUND + 4, 430, 13, 0, 0, Math.PI * 2); c.fillStyle = 'rgba(0, 0, 0, .3)'; c.fill();
+  if (lay.model) {
+    drawModelParts(c, car, lay, paint, view, false);
+    pop('body', function () { drawShell(c, car.body.id, paint, view.alpha); });
+    drawModelParts(c, car, lay, paint, view, true);
+    drawWheel(c, AXLE_F, GROUND - car.tireF.radius, car.tireF, view.wheel, view.blur); drawWheel(c, AXLE_R, wy, car.tire, view.wheel, view.blur);
+    c.restore(); return;
+  }
+  drawSeats(c, lay.seats);
+  drawRadiator(c, P.radiator, view.running ? view.spin * 3 : 0.4);
+  if (lay.hasSpring) pop('spring', function () { drawSpring(c, P.spring); });
+  if (car.electric) {
+    drawFrunk(c, P.frunk);
+    drawBattery(c, P.battery, view.time, view.running);
+    drawInverter(c, P.inverter, P.battery, P.engine, view.time, view.running);
+    pop('engine', function () { drawMotorPart(c, P.engine, view.spin); });
+  } else {
+    drawExhaust(c, lay.pipeFrom, P.exhaust, car.layout === 'front');
+    drawTank(c, P.tank, view.time);
+    if (P.shaft) drawShaft(c, P.shaft, view.spin);
+    if (P.frunk) drawFrunk(c, P.frunk);
+    pop('gearbox', function () {
+      const g = P.gearbox;
+      c.save(); if (lay.gearFlip < 0) { c.translate(2 * g.x + g.w, 0); c.scale(-1, 1); }
+      drawGearbox(c, g, car.gearbox, view.spin); c.restore();
+    });
+    pop('intake', function () { drawIntakePart(c, P.intake, car.intake.id, view.spin * 4); });
+    pop('engine', function () { drawEngineMini(c, P.engine, car.engine, view.crank, -1); });
+  }
+  pop('body', function () { drawShell(c, car.body.id, paint, view.alpha); drawSportsWing(c, car.body.id, paint); });
+  pop('tire', function () { drawWheel(c, AXLE_F, wy, car.tire, view.wheel, view.blur); });
+  drawWheel(c, AXLE_R, wy, car.tire, view.wheel, view.blur);
+  c.restore();
+}
+function drawPartLabels(c, car, lay, hover, showAll) {
+  if (lay.model) {
+    lay.labels.forEach(function (l) {
+      const on = l.id === hover, p = lay.parts[l.id];
+      if (!showAll && !on) return;
+      if (on) { c.setLineDash([9, 7]); c.lineWidth = 4; c.strokeStyle = '#ffd66b'; c.beginPath(); c.roundRect(1000 - p.x - p.w - 5, p.y - 5, p.w + 10, p.h + 10, 10); c.stroke(); c.setLineDash([]); }
+    });
+    const shown = lay.labels.filter(function (l) { return l.id === hover || (showAll && l.id !== 'body'); });
+    shown.forEach(function (l) { if (l.id !== 'body') leader(c, l.lx, l.ly, l.ax, l.ay); });
+    shown.forEach(function (l) { tag(c, l.text, l.lx, l.ly, l.id === hover ? 18 : 16, l.id === hover ? '#ffd66b' : '#fff6dc', INK); });
+    return;
+  }
+  Object.keys(lay.parts).forEach(function (id) {
+    if (!showAll && id !== hover) return;
+    const p = lay.parts[id], on = id === hover;
+    if (on) { c.setLineDash([9, 7]); c.lineWidth = 4; c.strokeStyle = '#ffd66b'; c.beginPath(); c.roundRect(1000 - p.x - p.w - 5, p.y - 5, p.w + 10, p.h + 10, 10); c.stroke(); c.setLineDash([]); }
+    if (id === 'body' && !on) return;
+    const tx = clamp(1000 - (p.x + p.w / 2), 1000 - p.x - p.w, 1000 - p.x), ty = clamp(p.ly, p.y, p.y + p.h);
+    leader(c, 1000 - p.lx, p.ly, tx, ty === p.ly ? p.y + p.h / 2 : ty);
+    tag(c, partName(car, id), 1000 - p.lx, p.ly, on ? 19 : 16, on ? '#ffd66b' : '#fff6dc', INK);
+  });
+}
+
+// ============================================================
+// ⑦ 배경 — 차고와 시험 주행장
+// ============================================================
+function drawGarage(c, time) {
+  c.fillStyle = grad(c, 0, 500, '#465679', '#2c3857'); c.fillRect(0, 0, 1000, 500);
+  c.strokeStyle = 'rgba(0, 0, 0, .14)'; c.lineWidth = 2;
+  for (let x = 0; x < 1000; x += 125) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 392); c.stroke(); }
+  c.fillStyle = '#27314d'; c.fillRect(0, 392, 1000, 108); c.fillStyle = '#e0792b'; c.fillRect(0, 386, 1000, 8); c.fillStyle = INK; c.fillRect(0, 394, 1000, 3);
+  box(c, 40, 76, 230, 170, 12, '#d0aa72', 5);                                             // 공구 걸이판
+  for (let x = 58; x < 262; x += 18) for (let y = 94; y < 240; y += 18) disc(c, x, y, 1.8, '#a37f4b', 0);
+  seg(c, 80, 112, 80, 208, 9, INK); seg(c, 80, 112, 80, 208, 5, '#c8ced8'); disc(c, 80, 106, 13, '#c8ced8', 3.5); disc(c, 80, 98, 6, '#d0aa72', 0);   // 스패너
+  seg(c, 125, 104, 125, 160, 5, '#8d96a6'); box(c, 116, 160, 18, 52, 7, '#e5484d', 3.5);    // 드라이버
+  seg(c, 176, 122, 176, 212, 9, '#a2621a'); box(c, 156, 100, 46, 24, 5, '#5d6676', 3.5);    // 망치
+  box(c, 218, 104, 34, 12, 4, '#f2d024', 3); box(c, 218, 128, 34, 12, 4, '#35b46a', 3); box(c, 222, 152, 26, 58, 5, '#2f7fe0', 3.5);
+  box(c, 345, 26, 310, 64, 16, INK, 0); box(c, 351, 32, 298, 52, 12, '#232c44', 0);       // 간판
+  c.shadowColor = '#ffb938'; c.shadowBlur = 14 + Math.sin(time * 3) * 4; text(c, '뚝딱 자동차 연구소', 500, 59, 30, '#ffd66b', 'center'); c.shadowBlur = 0;
+  box(c, 742, 96, 220, 12, 4, '#a2621a', 3.5); box(c, 742, 188, 220, 12, 4, '#a2621a', 3.5);   // 선반
+  [['#e5484d', 758, 60], ['#f2d024', 800, 52], ['#2f7fe0', 838, 60], ['#35b46a', 890, 44]].forEach(function (b) { box(c, b[1], 96 - b[2], 32, b[2], 5, b[0], 3.5); box(c, b[1] + 8, 90 - b[2], 16, 8, 2, '#3a4256', 2); });
+  disc(c, 790, 160, 27, '#262a33', 4); disc(c, 790, 160, 12, '#465679', 3); disc(c, 852, 160, 27, '#262a33', 4); disc(c, 852, 160, 12, '#465679', 3);
+  box(c, 898, 142, 50, 46, 6, '#f59f0b', 3.5); seg(c, 908, 156, 938, 156, 3, INK);
+  [150, 850].forEach(function (x) {                                                       // 전등
+    seg(c, x, 0, x, 30, 4, INK); poly(c, [[x - 30, 50], [x + 30, 50], [x + 16, 28], [x - 16, 28]], '#ffb938', 4);
+    const g = c.createLinearGradient(0, 50, 0, 420); g.addColorStop(0, 'rgba(255, 236, 170, .28)'); g.addColorStop(1, 'rgba(255, 236, 170, 0)');
+    c.fillStyle = g; c.beginPath(); c.moveTo(x - 26, 52); c.lineTo(x + 26, 52); c.lineTo(x + 190, 420); c.lineTo(x - 190, 420); c.fill();
+  });
+  c.fillStyle = grad(c, 500, 640, '#a0a6b1', '#6a707c'); c.fillRect(0, 500, 1000, 140);   // 바닥
+  c.strokeStyle = 'rgba(0, 0, 0, .12)'; c.lineWidth = 2;
+  for (let x = -200; x < 1200; x += 140) { c.beginPath(); c.moveTo(500 + (x - 500) * 0.8, 512); c.lineTo(500 + (x - 500) * 1.5, 640); c.stroke(); }
+  c.save(); c.beginPath(); c.rect(0, 500, 1000, 12); c.clip(); c.fillStyle = '#f2d024'; c.fillRect(0, 500, 1000, 12);
+  for (let x = -20; x < 1020; x += 34) poly(c, [[x, 512], [x + 12, 500], [x + 29, 500], [x + 17, 512]], INK, 0);
+  c.restore(); c.fillStyle = INK; c.fillRect(0, 498, 1000, 3);
+}
+const PX_PER_M = 60;
+function drawTrack(c, dist, v, time) {
+  const off = function (par, period) { return mod(dist * PX_PER_M * par, period); };
+  c.fillStyle = grad(c, 0, 500, '#5fb9f0', '#dff3fb'); c.fillRect(0, 0, 1000, 512);
+  disc(c, 120, 250, 36, '#fff3b0', 0);
+  for (let k = -1; k < 4; k++) {                                                          // 구름
+    const x = k * 420 - off(0.02, 420) + 200, y = 210 + (k % 2) * 40;
+    c.fillStyle = 'rgba(255, 255, 255, .9)'; [[0, 0, 34], [36, 8, 26], [-34, 10, 24], [8, 16, 30]].forEach(function (b) { c.beginPath(); c.arc(x + b[0], y + b[1], b[2], 0, Math.PI * 2); c.fill(); });
+  }
+  for (let k = -1; k < 4; k++) {                                                          // 먼 산
+    const x = k * 460 - off(0.05, 460);
+    c.beginPath(); c.moveTo(x - 40, 480); c.quadraticCurveTo(x + 150, 300, x + 300, 420); c.quadraticCurveTo(x + 400, 340, x + 520, 480); c.closePath();
+    c.fillStyle = '#8fbfa8'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#5f9480'; c.stroke();
+  }
+  for (let k = -1; k < 8; k++) {                                                          // 나무
+    const x = k * 180 - off(0.3, 180);
+    seg(c, x + 60, 480, x + 60, 450, 8, '#7a5230'); disc(c, x + 60, 430, 26, '#4f9a5a', 3.5); disc(c, x + 52, 422, 9, '#6fb878', 0);
+  }
+  box(c, -10, 472, 1020, 14, 3, '#dfe4ec', 3);                                            // 가드레일
+  for (let x = -off(1, 130); x < 1010; x += 130) box(c, x, 470, 9, 36, 2, '#8d96a6', 2.5);
+  c.fillStyle = grad(c, 512, 640, '#565c68', '#3c414b'); c.fillRect(0, 512, 1000, 128);   // 아스팔트
+  for (let x = -off(1, 120) - 60; x < 1010; x += 60) { c.fillStyle = mod(Math.round((x + off(1, 120)) / 60), 2) === 0 ? '#e5484d' : '#f4f4f0'; c.fillRect(x, 502, 60, 11); }
+  c.fillStyle = INK; c.fillRect(0, 500, 1000, 3); c.fillRect(0, 512, 1000, 3);
+  const stretch = clamp(v / 30, 0, 1);
+  for (let x = -off(1, 240); x < 1010; x += 240) { c.fillStyle = 'rgba(244, 244, 240, ' + (0.95 - stretch * 0.5) + ')'; c.fillRect(x - stretch * 70, 586, 100 + stretch * 140, 9); }
+  const lineX = 900 - dist * PX_PER_M;                                                    // 출발선
+  if (lineX > -60) for (let i = 0; i < 2; i++) for (let j = 0; j < 8; j++) { c.fillStyle = (i + j) % 2 === 0 ? '#f4f4f0' : INK; c.fillRect(lineX + i * 16, 514 + j * 16, 16, 16); }
+  if (v > 18) {                                                                           // 속도선
+    c.strokeStyle = 'rgba(255, 255, 255, ' + clamp((v - 18) / 60, 0, 0.5) + ')'; c.lineWidth = 3; c.lineCap = 'round';
+    for (let i = 0; i < 12; i++) { const y = 170 + mod(i * 97, 300), x = mod(i * 271 - time * (900 + i * 60), 1300) - 150, len = 60 + v * 1.5; c.beginPath(); c.moveTo(x, y); c.lineTo(x + len, y); c.stroke(); }
+  }
+}
+function drawDial(c, x, y, r, value, max, step, per, redFrom, label, big) {
+  disc(c, x, y, r + 7, INK, 0); disc(c, x, y, r, '#fff6dc', 0);
+  const a0 = Math.PI * 0.75, sweep = Math.PI * 1.5;
+  if (redFrom < max) { c.beginPath(); c.arc(x, y, r - 7, a0 + sweep * redFrom / max, a0 + sweep); c.lineWidth = 9; c.strokeStyle = '#e5484d'; c.lineCap = 'butt'; c.stroke(); }
+  for (let m = 0; m <= max + 0.001; m += step) {
+    const a = a0 + sweep * m / max;
+    seg(c, x + Math.cos(a) * (r - 4), y + Math.sin(a) * (r - 4), x + Math.cos(a) * (r - 14), y + Math.sin(a) * (r - 14), 3, INK);
+    text(c, String(Math.round(m / per)), x + Math.cos(a) * (r - 27), y + Math.sin(a) * (r - 27), r * 0.17, INK, 'center');
+  }
+  const an = a0 + sweep * clamp(value / max, 0, 1);
+  seg(c, x - Math.cos(an) * 10, y - Math.sin(an) * 10, x + Math.cos(an) * (r - 16), y + Math.sin(an) * (r - 16), 6, INK);
+  seg(c, x, y, x + Math.cos(an) * (r - 18), y + Math.sin(an) * (r - 18), 3, '#e5484d');
+  disc(c, x, y, 8, INK, 0);
+  text(c, big, x, y + r * 0.52, r * 0.3, INK, 'center'); text(c, label, x, y + r * 0.8, r * 0.16, '#a2621a', 'center');
+}
+
+// ============================================================
+// ⑧ 엔진 속 그리기 — 실린더 하나를 그리는 조각들 (크랭크 중심이 (0,0), 실린더는 위쪽)
+// ============================================================
+const DOTS = [[.12, .2], [.5, .1], [.85, .25], [.3, .45], [.7, .5], [.15, .75], [.5, .7], [.88, .8], [.35, .9], [.65, .3], [.2, .55], [.78, .65], [.45, .35], [.6, .88]];
+function drawBore(c, st, time) {
+  box(c, -EG.bore / 2, -DECK, EG.bore, DECK - 64, 0, '#262c3a', 0);
+  const top = -DECK, hgt = -(st.h + EG.crown) - top, k = st.k;
+  const fills = ['rgba(90, 175, 250, ' + (0.2 + 0.35 * k) + ')', 'rgba(150, 130, 250, ' + (0.5 + 0.4 * k) + ')', 'rgba(255, 150, 40, ' + (0.95 - 0.55 * k) + ')', 'rgba(140, 146, 158, ' + (0.7 - 0.3 * k) + ')'];
+  c.fillStyle = fills[st.stroke]; c.fillRect(-EG.bore / 2, top, EG.bore, hgt);
+  if (st.stroke === 2 && k < 0.3) { c.fillStyle = 'rgba(255, 250, 200, ' + (1 - k / 0.3) + ')'; c.fillRect(-EG.bore / 2, top, EG.bore, hgt); }
+  const count = st.stroke === 0 ? Math.ceil(DOTS.length * k) : st.stroke === 3 ? Math.ceil(DOTS.length * (1 - k)) : DOTS.length;
+  const dotColor = ['#d6efff', '#e6dcff', '#fff3b0', '#d5dae2'][st.stroke], jit = st.stroke === 2 ? 3 : 1;
+  for (let i = 0; i < count; i++) {
+    const d = DOTS[i];
+    disc(c, -EG.bore / 2 + 8 + d[0] * (EG.bore - 16) + Math.sin(time * 9 + i * 2.3) * jit, top + 5 + d[1] * Math.max(0, hgt - 10) + Math.cos(time * 8 + i) * jit, st.stroke === 2 ? 4 : 3, dotColor, 0);
+  }
+}
+function drawPiston(c, st) {
+  const y = -(st.h + EG.crown), w = EG.bore - 4;
+  box(c, -w / 2, y, w, EG.pistonH, 8, grad(c, y, y + EG.pistonH, '#eef1f5', '#aab2c0'), 3.5);
+  [8, 15, 22].forEach(function (d) { seg(c, -w / 2 + 3, y + d, w / 2 - 3, y + d, 2.5, '#5d6676'); });
+  disc(c, 0, -st.h, 9, '#8d96a6', 2.5);
+}
+function drawRod(c, x1, y1, x2, y2) {
+  const a = Math.atan2(y2 - y1, x2 - x1), nx = -Math.sin(a), ny = Math.cos(a);
+  poly(c, [[x1 + nx * 7, y1 + ny * 7], [x2 + nx * 12, y2 + ny * 12], [x2 - nx * 12, y2 - ny * 12], [x1 - nx * 7, y1 - ny * 7]], '#cfd5de', 3.5);
+  disc(c, x1, y1, 11, '#cfd5de', 3); disc(c, x2, y2, 18, '#cfd5de', 3.5); disc(c, x2, y2, 8, '#8d96a6', 2.5);
+}
+function drawHead(c, st, engine, time) {
+  const y0 = -DECK - EG.headH, y1 = -DECK;
+  box(c, -57, y0, 114, EG.headH + 2, 7, '#b3bbc8', 3.5);
+  box(c, -59, y0 - 14, 118, 17, 7, engine.cover, 3.5);
+  const inOpen = st.stroke === 0 ? Math.sin(Math.PI * st.k) : 0, exOpen = st.stroke === 3 ? Math.sin(Math.PI * st.k) : 0;
+  [[-22, inOpen, 'rgba(90, 175, 250, .9)', '#eef1f5'], [22, exOpen, 'rgba(150, 156, 168, .95)', '#d9b48a']].forEach(function (v) {
+    box(c, v[0] - 9, y0 + 3, 18, EG.headH - 1, 3, v[1] > 0.05 ? v[2] : '#262c3a', 0);                 // 가스가 지나는 길
+    const vy = y1 + v[1] * 12;
+    seg(c, v[0], y0 + 6, v[0], vy, 4, '#5d6676');
+    c.beginPath(); c.ellipse(v[0], vy + 2, 15, 5, 0, 0, Math.PI * 2); c.fillStyle = v[3]; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+  });
+  box(c, -5, y0 + 4, 10, 32, 3, '#f4f4f0', 2); box(c, -3, y1 - 18, 6, 22, 1.5, '#8d96a6', 1.5);        // 점화 플러그
+  if (st.stroke === 2 && st.k < 0.25) {
+    const s = 1 - st.k / 0.25;
+    c.save(); c.translate(0, y1 + 10); c.rotate(time * 20);
+    c.beginPath(); for (let i = 0; i < 10; i++) { const rr = (i % 2 === 0 ? 18 : 7) * s + 4, a = i * Math.PI / 5; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    c.closePath(); c.fillStyle = '#fffbe0'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#ff8a2a'; c.stroke(); c.restore();
+  }
+}
+function flowDots(c, x1, y1, x2, y2, phase, color) {   // 관 속을 흐르는 점
+  const len = Math.hypot(x2 - x1, y2 - y1), n = Math.max(1, Math.floor(len / 34));
+  for (let i = 0; i < n; i++) { const k = mod(i / n + phase, 1); disc(c, lerp(x1, x2, k), lerp(y1, y2, k), 3.2, color, 0); }
+}
+function snail(c, x, y, r, color, spin) {
+  disc(c, x, y, r, color, 4); disc(c, x, y, r - 11, '#262c3a', 2.5);
+  for (let k = 0; k < 8; k++) { const a = spin + k * Math.PI / 4; c.beginPath(); c.moveTo(x + Math.cos(a) * 4, y + Math.sin(a) * 4); c.quadraticCurveTo(x + Math.cos(a + 0.5) * (r - 18), y + Math.sin(a + 0.5) * (r - 18), x + Math.cos(a + 0.8) * (r - 13), y + Math.sin(a + 0.8) * (r - 13)); c.lineWidth = 3; c.strokeStyle = '#dfe4ec'; c.lineCap = 'round'; c.stroke(); }
+  disc(c, x, y, 5, '#eef1f5', 2);
+}
+const AIR_BLUE = '#5d9fe0', GAS_BROWN = '#b0723c';
+// 엔진 왼쪽: 공기가 들어오고 배기가스가 나가는 곳 (공기 필터 · 터보 · 슈퍼차저)
+function drawInduction(c, car, yIn, yEx, lab, pulley) {
+  const kind = car.intake.id, x = 112, flow = lab.flow;
+  pipe(c, [[26, yEx], [150, yEx]], 16, GAS_BROWN); flowDots(c, 150, yEx, 26, yEx, flow, '#e8d2b8');
+  if (kind === 'turbo') {
+    pipe(c, [[26, yIn], [150, yIn]], 16, AIR_BLUE); flowDots(c, 26, yIn, 150, yIn, flow, '#d6efff');
+    seg(c, x, yEx, x, yIn, 12, INK); seg(c, x, yEx, x, yIn, 6, '#c8ced8');
+    snail(c, x, yEx, 28, '#d9744a', lab.turbo); snail(c, x, yIn, 28, '#9cc4ee', lab.turbo);
+    tag(c, '터보', x, yIn + 46, 17, '#fff6dc', INK);
+    if (!lab.small) { text(c, '배기가스가 위쪽 바람개비를 돌리면', 30, yIn + 76, 13, '#c3d2f2', 'left'); text(c, '같은 축의 아래쪽이 공기를 밀어 넣어요', 30, yIn + 93, 13, '#c3d2f2', 'left'); }
+  } else if (kind === 'super') {
+    const bx = 70, by = yIn - 26;
+    [[INK, 9], ['#3a4256', 5]].forEach(function (s) { seg(c, pulley.x - 12, pulley.y - 14, x - 12, yIn + 30, s[1], s[0]); seg(c, pulley.x + 12, pulley.y - 14, x + 12, yIn + 30, s[1], s[0]); });
+    box(c, bx, by, 84, 52, 12, '#c8ced8', 4);
+    [-18, 18].forEach(function (d, i) { const cx = bx + 42 + d, ang = lab.crankRad * (i === 0 ? 1 : -1); disc(c, cx, yIn, 17, '#262c3a', 2.5); c.save(); c.translate(cx, yIn); c.rotate(ang); c.beginPath(); c.ellipse(0, 0, 15, 7, 0, 0, Math.PI * 2); c.fillStyle = '#9cc4ee'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke(); c.restore(); });
+    disc(c, x, yIn + 34, 13, '#3a4256', 3.5); spokes(c, x, yIn + 34, 11, 3, lab.crankRad, 3, '#aab2c0');
+    pipe(c, [[26, yIn], [bx, yIn]], 16, AIR_BLUE); flowDots(c, 26, yIn, bx, yIn, flow, '#d6efff');
+    tag(c, '슈퍼차저', x, yIn + 66, 17, '#fff6dc', INK);
+    text(c, '엔진이 벨트로 직접 돌려요', 30, yIn + 94, 13, '#c3d2f2', 'left');
+  } else {
+    box(c, 46, yIn - 26, 94, 52, 10, '#2f3644', 4);
+    for (let fx = 58; fx < 132; fx += 9) seg(c, fx, yIn - 16, fx, yIn + 16, 4, '#ffb938');
+    for (let i = 0; i < 3; i++) { const ax = 8 + mod(flow * 3 + i / 3, 1) * 30; seg(c, ax, yIn - 12 + i * 12, ax + 10, yIn - 12 + i * 12, 3, '#d6efff'); }
+    tag(c, '공기 필터', 93, yIn + 46, 17, '#fff6dc', INK);
+  }
+}
+function drawStrokeTag(c, x, y, st, focus) {
+  tag(c, STROKES[st.stroke].name, x, y, focus ? 19 : 16, STROKES[st.stroke].color, '#fff');
+}
+// 한 줄로 선 엔진을 옆에서 본 모습
+function drawEngineRow(c, car, theta, lab) {
+  const eng = car.engine, n = eng.cylinders, big = n > 4, cy = 478, pitch = n === 3 ? 170 : big ? 118 : 150, yIn = 160, yEx = 98;
+  const xs = eng.fire.map(function (_, i) { return (big ? 590 : 545) + (i - (n - 1) / 2) * pitch; });
+  lab.small = big;
+  if (big) { c.save(); c.translate(24, 112); c.scale(0.8, 0.8); }   // 실린더가 많으면 작게 그린다
+  const x0 = xs[0] - 64, x1 = xs[n - 1] + 64, headTop = cy - DECK - EG.headH - 14;
+  const sts = eng.fire.map(function (_, i) { return cylinderState(eng, i, theta); });
+  pipe(c, [[140, yIn], [xs[n - 1] - 6, yIn]], 16, AIR_BLUE);
+  xs.forEach(function (x) { pipe(c, [[x - 22, yIn], [x - 22, headTop + 6]], 12, AIR_BLUE); });
+  flowDots(c, 150, yIn, xs[n - 1] - 22, yIn, lab.flow, '#d6efff');
+  text(c, '공기 →', 215, yIn - 20, 14, '#bfe0ff', 'center');
+  xs.forEach(function (x) { pipe(c, [[x + 22, yEx], [x + 22, headTop + 6]], 12, GAS_BROWN); });
+  pipe(c, [[140, yEx], [xs[n - 1] + 30, yEx]], 16, GAS_BROWN);
+  flowDots(c, xs[n - 1] + 22, yEx, 150, yEx, lab.flow, '#e8d2b8');
+  text(c, '← 배기가스', 225, yEx - 20, 14, '#f0cfa8', 'center');
+  drawInduction(c, car, yIn, yEx, lab, { x: x0 - 30, y: cy });
+  box(c, x0, cy - DECK - 2, x1 - x0, DECK + 36, 16, grad(c, cy - DECK, cy + 34, '#a7afbd', '#7d8696'), 4);   // 블록
+  box(c, x0 + 20, cy + 26, x1 - x0 - 40, 58, 16, '#6f7888', 4);                                           // 오일 팬
+  box(c, x0 + 12, cy - 70, x1 - x0 - 24, 146, 12, '#262c3a', 0);
+  box(c, x0 + 26, cy + 56, x1 - x0 - 52, 20, 8, 'rgba(214, 150, 40, .8)', 0);
+  box(c, x0 - 50, cy - 10, x1 - x0 + 86, 20, 8, '#c8ced8', 3);                                             // 크랭크축
+  box(c, x0 - 40, cy - 26, 18, 52, 6, '#3a4256', 3.5);
+  box(c, x1 + 10, cy - 74, 26, 148, 7, '#4a5263', 3.5);                                                    // 플라이휠
+  c.save(); c.beginPath(); c.rect(x1 + 12, cy - 72, 22, 144); c.clip();
+  for (let y = cy - 90 + mod(theta * 0.4, 18); y < cy + 80; y += 18) seg(c, x1 + 12, y, x1 + 34, y, 3, '#8d96a6');
+  c.restore();
+  xs.forEach(function (x, i) {
+    const st = sts[i], pinY = -EG.r * Math.cos(st.phi * Math.PI / 180);
+    c.save(); c.translate(x, cy);
+    drawBore(c, st, lab.time);
+    [-27, 15].forEach(function (wx) { box(c, wx, Math.min(0, pinY) - 12, 12, Math.abs(pinY) + 24, 6, '#aab2c0', 3); });
+    box(c, -15, pinY - 8, 30, 16, 4, '#dfe4ec', 2.5);
+    drawRod(c, 0, -st.h, 0, pinY);
+    drawPiston(c, st);
+    drawHead(c, st, eng, lab.time);
+    if (lab.slow && i === 0) { c.setLineDash([10, 7]); c.lineWidth = 4; c.strokeStyle = '#ffd66b'; c.beginPath(); c.roundRect(-64, -DECK - 74, 128, DECK + 12, 14); c.stroke(); c.setLineDash([]); }
+    drawStrokeTag(c, 0, -(st.h + EG.crown) + EG.pistonH - 15, st, lab.slow && i === 0);
+    text(c, (i + 1) + '번', 0, 96, 15, '#eef1f5', 'center');
+    c.restore();
+  });
+  if (lab.labels) {
+    const a = xs[0], b = xs[n - 1], s0 = sts[0], sn = sts[n - 1];
+    leader(c, x0 - 62, cy - DECK - 16, a - 24, cy - DECK + 4); tag(c, '흡기 밸브', x0 - 62, cy - DECK - 16, 16, '#fff6dc', INK);
+    leader(c, x0 - 62, cy - 168, a - 36, cy - s0.h - 4); tag(c, '피스톤', x0 - 62, cy - 168, 16, '#fff6dc', INK);
+    leader(c, x0 - 66, cy - 104, a - 6, cy - s0.h + 62); tag(c, '커넥팅 로드', x0 - 66, cy - 104, 16, '#fff6dc', INK);
+    leader(c, x1 + 68, cy - DECK - 60, b, cy - DECK - 40); tag(c, '점화 플러그', x1 + 68, cy - DECK - 60, 16, '#fff6dc', INK);
+    leader(c, x1 + 68, cy - DECK - 14, b + 24, cy - DECK + 4 + (sn.stroke === 3 ? 8 : 0)); tag(c, '배기 밸브', x1 + 68, cy - DECK - 14, 16, '#fff6dc', INK);
+    leader(c, x1 + 74, cy - 110, x1 + 24, cy - 50); tag(c, '플라이휠', x1 + 74, cy - 110, 16, '#fff6dc', INK);
+    leader(c, x1 + 74, cy + 62, x1 - 30, cy + 2); tag(c, '크랭크축', x1 + 74, cy + 62, 16, '#fff6dc', INK);
+  }
+  if (big) c.restore();
+  return { smoke: big ? [24 + 22 * 0.8, 112 + yEx * 0.8] : [22, yEx] };
+}
+// V자로 선 엔진을 앞에서 본 모습 (앞쪽 실린더 두 개가 보인다)
+function drawEngineV(c, car, theta, lab) {
+  const eng = car.engine, C = { x: 545, y: 478 }, half = eng.bank / 2 * Math.PI / 180;
+  const plenumTop = C.y - (eng.bank >= 180 ? 204 : eng.bank >= 90 ? 302 : 340), yIn = plenumTop + 20, yEx = yIn - 62;
+  const banks = eng.shown.map(function (s) { return { side: s.side, cyl: s.cyl, ang: s.side * half, st: cylinderState(eng, s.cyl, theta) }; });
+  const at = function (b, lx, ly) {   // 실린더 기준 자리 → 화면 자리
+    const x = lx * b.side, cs = Math.cos(b.ang), sn = Math.sin(b.ang);
+    return [C.x + x * cs - ly * sn, C.y + x * sn + ly * cs];
+  };
+  const left = banks.find(function (b) { return b.side === -1; }), right = banks.find(function (b) { return b.side === 1; });
+  const top = -DECK - EG.headH - 10;
+  pipe(c, [[140, yIn], [C.x - 40, yIn]], 16, AIR_BLUE); flowDots(c, 150, yIn, C.x - 46, yIn, lab.flow, '#d6efff');
+  text(c, '공기 →', 215, yIn - 20, 14, '#bfe0ff', 'center');
+  banks.forEach(function (b) { const p = at(b, -22, top); pipe(c, [[C.x + b.side * 30, plenumTop + 36], p], 12, AIR_BLUE); });
+  const le = at(left, 22, top), le2 = at(left, 22, top - 40), re = at(right, 22, top), re2 = at(right, 22, top - 40);
+  pipe(c, [le, le2, [236, yEx], [140, yEx]], 14, GAS_BROWN); flowDots(c, 236, yEx, 150, yEx, lab.flow, '#e8d2b8');
+  text(c, '← 배기가스', 196, yEx - 20, 14, '#f0cfa8', 'center');
+  pipe(c, [re, re2, [re2[0] + 34, re2[1] - 46]], 14, GAS_BROWN);
+  drawInduction(c, car, yIn, yEx, lab, { x: C.x - 40, y: C.y + 10 });
+  box(c, C.x - 52, plenumTop, 104, 46, 14, '#7fb4ea', 4); text(c, '흡기 통', C.x, plenumTop + 24, 15, INK, 'center');
+  box(c, C.x - 84, C.y + 56, 168, 52, 16, '#6f7888', 4);                                    // 오일 팬
+  disc(c, C.x, C.y, 96, '#8d96a6', 4);
+  banks.forEach(function (b) { c.save(); c.translate(C.x, C.y); c.rotate(b.ang); box(c, -57, -DECK - 2, 114, DECK - 58, 10, grad(c, -DECK, -60, '#a7afbd', '#7d8696'), 4); c.restore(); });
+  disc(c, C.x, C.y, 82, '#262c3a', 0);
+  box(c, C.x - 66, C.y + 62, 132, 30, 10, '#262c3a', 0); box(c, C.x - 60, C.y + 78, 120, 16, 7, 'rgba(214, 150, 40, .8)', 0);
+  banks.forEach(function (b) { c.save(); c.translate(C.x, C.y); c.rotate(b.ang); drawBore(c, b.st, lab.time); c.restore(); });
+  const pins = banks.map(function (b) { const a = b.ang + b.st.phi * Math.PI / 180; return [C.x + EG.r * Math.sin(a), C.y - EG.r * Math.cos(a)]; });
+  const mx = (pins[0][0] + pins[1][0]) / 2 - C.x, my = (pins[0][1] + pins[1][1]) / 2 - C.y, back = Math.atan2(-my, -mx);
+  c.beginPath(); c.moveTo(C.x, C.y); c.arc(C.x, C.y, 66, back - 1.1, back + 1.1); c.closePath(); c.fillStyle = '#aab2c0'; c.fill(); c.lineWidth = 3.5; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke();   // 균형추
+  pins.forEach(function (p) { seg(c, C.x, C.y, p[0], p[1], 32, INK); seg(c, C.x, C.y, p[0], p[1], 25, '#aab2c0'); });
+  disc(c, C.x, C.y, 19, '#dfe4ec', 3.5);
+  banks.forEach(function (b, i) { const w = [C.x + b.st.h * Math.sin(b.ang), C.y - b.st.h * Math.cos(b.ang)]; drawRod(c, w[0], w[1], pins[i][0], pins[i][1]); });
+  banks.forEach(function (b) {
+    c.save(); c.translate(C.x, C.y); c.rotate(b.ang); drawPiston(c, b.st); c.scale(b.side, 1); drawHead(c, b.st, eng, lab.time); c.restore();
+    const mid = b.st.h + EG.crown - EG.pistonH + 15, p = [C.x + mid * Math.sin(b.ang), C.y - mid * Math.cos(b.ang)];
+    drawStrokeTag(c, p[0], p[1], b.st, lab.slow && b.cyl === 0);
+    const num = at(b, 0, -DECK - EG.headH - 34); tag(c, (b.cyl + 1) + '번', num[0], num[1], 15, '#232c44', '#eef1f5');
+  });
+  text(c, '앞에서 본 모습이에요.', 150, C.y + 40, 15, '#c3d2f2', 'center'); text(c, '뒤로 ' + (eng.cylinders / 2 - 1) + '쌍이 더 줄지어 있어요', 150, C.y + 62, 15, '#c3d2f2', 'center');
+  if (eng.id === 'w16') text(c, 'W형은 V형 엔진 둘을 나란히 붙인 모양!', 150, C.y + 84, 15, '#ffd66b', 'center');
+  if (eng.bank >= 180) text(c, '실린더가 누워서 마주 봐요', 150, C.y + 84, 15, '#ffd66b', 'center');
+  if (lab.labels) {
+    const ri = banks.indexOf(right), w = [C.x + right.st.h * Math.sin(right.ang), C.y - right.st.h * Math.cos(right.ang)];
+    const marks = [['점화 플러그', at(right, 0, top + 22)], ['배기 밸브', at(right, 22, -DECK + 5)], ['피스톤', at(right, 30, -(right.st.h + 6))],
+      ['커넥팅 로드', [(w[0] + pins[ri][0]) / 2, (w[1] + pins[ri][1]) / 2]], ['크랭크축', [C.x + 10, C.y + 6]]];
+    marks.forEach(function (m, i) { const y = 332 + i * 46; leader(c, 916, y, m[1][0], m[1][1]); tag(c, m[0], 916, y, 16, '#fff6dc', INK); });
+    const pi = at(right, -22, -DECK + 5); leader(c, C.x, plenumTop + 96, pi[0], pi[1]); tag(c, '흡기 밸브', C.x, plenumTop + 96, 16, '#fff6dc', INK);
+  }
+  return { smoke: [22, yEx], smoke2: [re2[0] + 38, re2[1] - 52] };
+}
+function drawLampPanel(c, engine, theta) {
+  const isV = engine.layout === 'v', n = engine.cylinders, perRow = isV ? n / 2 : n, gap = perRow > 6 ? 30 : 36;
+  const w = Math.max(164, perRow * gap + 26), x = 990 - w, y = 60;
+  box(c, x, y, w, isV ? 100 : 78, 14, 'rgba(255, 246, 220, .96)', 4);
+  text(c, '실린더마다 지금 하는 일', x + w / 2, y + 17, 13, '#a2621a', 'center');
+  for (let i = 0; i < n; i++) {
+    const st = cylinderState(engine, i, theta), row = isV ? i % 2 : 0, col = isV ? Math.floor(i / 2) : i;
+    const cx = x + w / 2 + (col - (perRow - 1) / 2) * gap, cy = y + 46 + row * 32;
+    if (st.stroke === 2) disc(c, cx, cy, 17, 'rgba(255, 190, 60, .55)', 0);
+    disc(c, cx, cy, 13, STROKES[st.stroke].color, 2.5); text(c, String(i + 1), cx, cy + 1, i > 8 ? 13 : 15, '#fff', 'center');
+  }
+}
+function drawLegend(c, focusStroke, slow) {
+  STROKES.forEach(function (s, i) {
+    const x = 16 + i * 244, on = slow && focusStroke === i;
+    box(c, x, on ? 586 : 592, 236, on ? 46 : 38, 14, on ? '#fff' : 'rgba(255, 246, 220, .92)', on ? 5 : 3);
+    disc(c, x + 22, 611, 13, s.color, 2.5); text(c, String(i + 1), x + 22, 612, 15, '#fff', 'center');
+    text(c, s.name, x + 42, 612, 18, INK, 'left'); text(c, s.say, x + 86, 612, 14.5, '#5a5442', 'left');
+  });
+}
+// 전기 모터 속
+function drawMotorLab(c, car, theta, lab) {
+  const mx = 560, my = 322, R = 150, rad = theta * Math.PI / 180, busy = lab.rpm > 50;
+  box(c, 46, 214, 190, 216, 18, '#254a8f', 5); box(c, 116, 200, 50, 18, 5, '#3a4256', 4);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) box(c, 60 + i * 42, 230 + j * 38, 34, 30, 6, 'rgba(110, 230, 150, ' + (busy ? 0.72 + 0.28 * Math.sin(lab.time * 7 - j - i) : 0.8) + ')', 2);
+  tag(c, '① 배터리', 141, 456, 17, '#fff6dc', INK);
+  pipe(c, [[236, 322], [300, 322]], 9, '#ff8a2a'); if (busy) flowDots(c, 236, 322, 300, 322, lab.flow * 2, '#fff3b0');
+  box(c, 300, 276, 96, 92, 12, '#3a4256', 5);
+  for (let x = 314; x < 384; x += 10) seg(c, x, 290, x, 316, 3, '#6f7888');
+  text(c, '직류→교류', 348, 342, 14, '#ffd66b', 'center');
+  tag(c, '② 인버터', 348, 392, 17, '#fff6dc', INK);
+  ['#e5484d', '#35b46a', '#2f7fe0'].forEach(function (col, i) { const y = 300 + i * 22; pipe(c, [[396, y], [mx - R - 6, y]], 5, col); if (busy) flowDots(c, 396, y, mx - R - 6, y, lab.flow * 2 + i / 3, '#fff'); });
+  disc(c, mx, my, R + 16, '#aab2c0', 5); disc(c, mx, my, R, '#262c3a', 3);
+  const phaseCol = ['#e5484d', '#35b46a', '#2f7fe0'];
+  for (let k = 0; k < 6; k++) {                                                            // 고정된 코일 6개
+    const a = k * Math.PI / 3, cur = busy ? Math.cos(rad + 0.5 - a) : 0, power = Math.abs(cur);
+    c.save(); c.translate(mx, my); c.rotate(a + Math.PI / 2);
+    box(c, -26, -R + 4, 52, 44, 8, '#4a5263', 3);
+    c.globalAlpha = 0.25 + 0.75 * power; box(c, -22, -R + 8, 44, 36, 6, phaseCol[k % 3], 0); c.globalAlpha = 1;
+    for (let x = -18; x <= 18; x += 6) seg(c, x, -R + 10, x, -R + 42, 2, 'rgba(224, 121, 43, .9)');
+    c.restore();
+    if (power > 0.55) text(c, cur > 0 ? 'S' : 'N', mx + Math.cos(a) * (R - 64), my + Math.sin(a) * (R - 64), 20, cur > 0 ? '#8fc4ff' : '#ff9a9a', 'center');
+  }
+  c.save(); c.translate(mx, my); c.rotate(rad);                                            // 도는 자석
+  disc(c, 0, 0, 78, '#dfe4ec', 4);
+  c.beginPath(); c.arc(0, 0, 70, -Math.PI / 2, Math.PI / 2); c.closePath(); c.fillStyle = '#e5484d'; c.fill();
+  c.beginPath(); c.arc(0, 0, 70, Math.PI / 2, Math.PI * 1.5); c.closePath(); c.fillStyle = '#2f7fe0'; c.fill();
+  c.beginPath(); c.arc(0, 0, 70, 0, Math.PI * 2); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
+  text(c, 'N', 40, 2, 30, '#fff', 'center'); text(c, 'S', -40, 2, 30, '#fff', 'center');
+  disc(c, 0, 0, 16, '#8d96a6', 3.5); c.restore();
+  tag(c, '③ 코일이 차례로 자석이 돼요', mx, my - R - 44, 17, '#fff6dc', INK);
+  tag(c, '④ 가운데 자석이 끌려가며 돌아요', mx, my + R + 44, 17, '#fff6dc', INK);
+  seg(c, mx + R + 16, my, 800, my, 5, INK); c.setLineDash([8, 6]); seg(c, mx + R + 16, my, 800, my, 2, '#ffd66b'); c.setLineDash([]);
+  gear(c, 824, my, 24, 9, rad, '#ffb938'); gear(c, 824 + 24 + 62 - 5, my, 62, 24, -rad * 9 / 24 + 0.13, '#c8ced8');
+  tag(c, '⑤ 감속 기어', 868, my + 92, 17, '#fff6dc', INK);
+  text(c, '빠른 회전을', 868, my + 124, 14, '#c3d2f2', 'center'); text(c, '느리지만 센 회전으로', 868, my + 142, 14, '#c3d2f2', 'center');
+  ['전기가 흐르는 코일은 자석이 돼요(전자석)', '자석이 되는 코일이 빙 돌아가며 바뀌면', '가운데 자석이 그 뒤를 따라 돌아요'].forEach(function (s, i) { text(c, s, 46, 500 + i * 22, 15, '#c3d2f2', 'left'); });
+}
+
+// ============================================================
+// ⑨ 소리 — 엔진 소리는 폭발 횟수만큼 떨리는 소리를 만들어 낸다
+// ============================================================
+const VOICES = {
+  i3: { wave: 'sawtooth', mult: [1, 0.5, 1.5], gain: [0.5, 0.4, 0.2], vol: 0.2 },
+  i4: { wave: 'sawtooth', mult: [1, 0.5, 2], gain: [0.55, 0.2, 0.2], vol: 0.2 },
+  v6: { wave: 'sawtooth', mult: [1, 0.5, 0.333], gain: [0.5, 0.3, 0.25], vol: 0.21 },
+  v8: { wave: 'sawtooth', mult: [1, 0.25, 0.5], gain: [0.4, 0.5, 0.4], vol: 0.24 },
+  ev: { wave: 'sine', mult: [1, 1.5, 2.01], gain: [0.5, 0.15, 0.08], vol: 0.06 },
+  i6: { wave: 'sawtooth', mult: [1, 0.5, 2], gain: [0.55, 0.15, 0.25], vol: 0.2 },
+  b6: { wave: 'sawtooth', mult: [1, 0.5, 1.5], gain: [0.5, 0.35, 0.2], vol: 0.21 },
+  v10: { wave: 'sawtooth', mult: [1, 0.5, 2.5], gain: [0.5, 0.25, 0.25], vol: 0.22 },
+  v12: { wave: 'sawtooth', mult: [1, 2, 0.5], gain: [0.5, 0.3, 0.15], vol: 0.22 },
+  w16: { wave: 'sawtooth', mult: [1, 0.25, 0.5], gain: [0.4, 0.45, 0.4], vol: 0.24 },
+};
+const audio = { ctx: null, master: null, eng: null, on: true };
+function ensureAudio() {
+  if (audio.ctx) { if (audio.ctx.state === 'suspended') audio.ctx.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  const ctx = new AC(), master = ctx.createGain(), filter = ctx.createBiquadFilter(), out = ctx.createGain();
+  master.gain.value = 0.9; master.connect(ctx.destination);
+  filter.type = 'lowpass'; filter.frequency.value = 400; filter.Q.value = 1.4; out.gain.value = 0;
+  filter.connect(out); out.connect(master);
+  const oscs = [0, 1, 2].map(function () { const o = ctx.createOscillator(), g = ctx.createGain(); g.gain.value = 0; o.connect(g); g.connect(filter); o.start(); return { o: o, g: g }; });
+  audio.ctx = ctx; audio.master = master; audio.eng = { filter: filter, out: out, oscs: oscs };
+}
+function setEngineSound(car, rpm, load, playing) {
+  if (!audio.ctx) return;
+  const e = audio.eng, t = audio.ctx.currentTime, voice = VOICES[car.engine.id];
+  const base = car.electric ? 170 + rpm * 0.11 : rpm / 60 * car.engine.cylinders / 2;
+  e.oscs.forEach(function (v, i) {
+    if (v.o.type !== voice.wave) v.o.type = voice.wave;
+    v.o.frequency.setTargetAtTime(Math.max(8, base * voice.mult[i]), t, 0.03); v.g.gain.setTargetAtTime(voice.gain[i], t, 0.05);
+  });
+  e.filter.frequency.setTargetAtTime(car.electric ? 3200 : 240 + rpm * 0.3 + load * 500, t, 0.05);
+  e.out.gain.setTargetAtTime(playing && audio.on && rpm > 30 ? voice.vol * (0.55 + 0.45 * load) : 0, t, 0.06);
+}
+function beep(freq, dur, wave, vol, delay) {
+  if (!audio.ctx || !audio.on) return;
+  const ctx = audio.ctx, t = ctx.currentTime + delay, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = wave; o.frequency.setValueAtTime(freq, t); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(audio.master); o.start(t); o.stop(t + dur + 0.02);
+}
+function soundClick() { beep(620, 0.06, 'square', 0.07, 0); }
+function soundSwap() { [0, 0.07, 0.14].forEach(function (d, i) { beep(300 + i * 140, 0.06, 'square', 0.08, d); }); }
+function soundShift() { beep(150, 0.07, 'square', 0.1, 0); }
+function soundFinish() { [523, 659, 784, 1047].forEach(function (f, i) { beep(f, 0.22, 'triangle', 0.16, i * 0.11); }); }
+function soundStamp() { beep(110, 0.18, 'square', 0.16, 0.5); beep(880, 0.3, 'triangle', 0.12, 0.62); }
+
+// ============================================================
+// ⑩ 화면 상태와 저장
+// ============================================================
+const $ = function (id) { return document.getElementById(id); };
+const SAVE_KEY = 'car-lab-v1';
+const DPR = Math.min(2, Math.ceil(window.devicePixelRatio || 1));
+const canvas = $('game'), ctx = canvas.getContext('2d');
+canvas.width = 1000 * DPR; canvas.height = 640 * DPR;
+function loadSave() {
+  try { const raw = localStorage.getItem(SAVE_KEY); return raw ? JSON.parse(raw) : {}; } catch (e) { return {}; }
+}
+const saved = loadSave();
+const state = {
+  mode: 'title', spec: cleanSpec(saved.spec || {}), records: saved.records || {}, stamps: saved.stamps || {}, best: saved.best || { t100: 0, top: 0 },
+  time: 0, theta: 0, rpm: 0, spin: 0, wheel: 0, running: false, hover: '', labels: false, slow: false, touched: saved.touched === true,
+  modelId: MODELS.some(function (m) { return m.id === saved.modelId; }) ? saved.modelId : '',
+  pedal: 0.18, turbo: 0, turboSpeed: 0, flow: 0, popId: '', popT: 0, puffs: [], puffClock: 0, lastStrokes: [], drive: null, frozen: false,
+};
+function rebuild() {   // 지금 고른 차(내 차 또는 유명한 차)를 다시 계산한다
+  state.car = state.modelId === '' ? makeCar(state.spec) : makeModelCar(findById(MODELS, state.modelId));
+  state.lay = state.modelId === '' ? carLayout(state.car) : modelLayout(state.car, findById(MODELS, state.modelId), INSIDE[state.modelId]); state.lastStrokes = [];
+}
+function paintNow() { return state.modelId === '' ? state.spec.paint : findById(MODELS, state.modelId).paint; }
+rebuild();
+function save() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ spec: state.spec, records: state.records, stamps: state.stamps, best: state.best, touched: state.touched, modelId: state.modelId })); } catch (e) { /* 저장을 못 해도 게임은 계속된다 */ }
+}
+function won(n) { return n.toLocaleString('ko-KR'); }
+
+// ============================================================
+// ⑪ 옆 칸 — 부품 · 성능 · 도장
+// ============================================================
+function slotValue(car, id) {
+  if (id === 'engine') return car.engine.name;
+  if (id === 'intake') return car.electric ? '필요 없음' : car.intake.name;
+  if (id === 'gearbox') return car.gearbox.name;
+  return car[id].name;
+}
+function statRows(car, rec, measured) {
+  const fuel = fuelStats(car);
+  return [
+    { id: 'power', label: '힘', value: car.power, text: won(car.power) + '마력', frac: car.power / Math.max(620, car.power), sub: '', q: false, goodUp: true },
+    { id: 'mass', label: '무게', value: car.mass, text: won(car.mass) + 'kg', frac: car.mass / 2500, sub: '', q: false, goodUp: false },
+    { id: 'cost', label: '100km 가는 값', value: fuel.cost, text: won(fuel.cost) + '원', frac: fuel.cost / 26000, sub: fuel.word + ' ' + fuel.perUnit.toFixed(1) + fuel.unit, q: false, goodUp: false },
+    { id: 't100', label: '0→100', value: 0, text: measured ? rec.t100.toFixed(1) + '초' : '? 시험 주행으로 재요', frac: measured ? clamp(1 - rec.t100 / 16, 0.04, 1) : 0, sub: '', q: !measured, goodUp: false },
+    { id: 'top', label: '최고 속도', value: 0, text: measured ? '시속 ' + rec.top + 'km' : '? 시험 주행으로 재요', frac: measured ? rec.top / 340 : 0, sub: '', q: !measured, goodUp: true },
+  ];
+}
+function currentRows() {
+  const rec = state.records[state.car.key];
+  return statRows(state.car, rec || { t100: 0, top: 0 }, rec !== undefined);
+}
+function refreshSide(before) {   // before: 바꾸기 전 성능 줄(없으면 빈 배열)
+  const car = state.car;
+  if (state.modelId === '') {
+    $('slotList').innerHTML = SLOTS.map(function (s) {
+      const na = car.electric && (s.id === 'intake' || s.id === 'gearbox');
+      return '<button class="slot' + (na && s.id === 'intake' ? ' na' : '') + '" data-slot="' + s.id + '"><span class="k">' + s.label + '</span><span class="v">' + slotValue(car, s.id) + '</span><span class="go">▸</span></button>';
+    }).join('');
+  } else {
+    const m = findById(MODELS, state.modelId);
+    const rows = [['엔진', m.engineName, 'engine'], ['변속기', m.gearName, 'gearbox'], ['굴림', DRIVE_NAME[m.drive], ''], ['자리', car.electric ? '모터는 바퀴 옆' : '엔진은 ' + LAYOUT_NAME[m.layout], '']];
+    $('slotList').innerHTML = '<div class="mname"><small>' + m.flag + ' ' + m.brand + '</small>' + m.name + '</div>' + rows.map(function (r) {
+      return r[2] === '' ? '<div class="slot fix"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>'
+        : '<button class="slot" data-slot="' + r[2] + '"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span><span class="go">▸</span></button>';
+    }).join('') + '<button class="slot back" data-custom="1">🔧 내 차 만들기로 돌아가기</button>';
+  }
+  $('paintRow').hidden = state.modelId !== '';
+  $('paintRow').innerHTML = PAINTS.map(function (p) { return '<button class="chip' + (p === state.spec.paint ? ' on' : '') + '" data-paint="' + p + '" style="background:' + p + '" title="차 색"></button>'; }).join('');
+  $('statList').innerHTML = currentRows().map(function (r) {
+    const old = before.find(function (b) { return b.id === r.id; });
+    let delta = '';
+    if (old && !r.q && old.value !== r.value && r.value !== 0) {
+      const d = r.value - old.value, good = (d > 0) === r.goodUp;
+      delta = '<span class="delta ' + (good ? 'good' : 'bad') + '">' + (d > 0 ? '+' : '−') + won(Math.abs(d)) + '</span>';
+    }
+    return '<div class="stat' + (r.q ? ' q' : '') + '"><div class="top"><span>' + r.label + delta + '</span><span class="val">' + r.text + '</span></div>' +
+      '<div class="barbg"><div class="barfg" style="width:' + Math.round(clamp(r.frac, 0, 1) * 100) + '%"></div></div>' + (r.sub ? '<div class="sub">' + r.sub + '</div>' : '') + '</div>';
+  }).join('');
+  const done = MISSIONS.filter(function (m) { return state.stamps[m.id] === true; }).length;
+  $('stampCount').textContent = done + ' / ' + MISSIONS.length;
+  $('stampRow').innerHTML = MISSIONS.map(function (m, i) { const ok = state.stamps[m.id] === true; return '<button class="stamp' + (ok ? ' done' : '') + '" data-orders="1" title="' + m.title + '">' + (ok ? '완료' : i + 1) + '</button>'; }).join('');
+}
+
+// ============================================================
+// ⑫ 부품 카드 — 설명을 보고 다른 부품으로 바꾼다
+// ============================================================
+function optionNumbers(slot, o) {
+  if (slot === 'engine') return [o.power + '마력', (o.weight + o.battery) + 'kg', o.size];
+  if (slot === 'intake') return ['힘 ×' + o.boost, '+' + o.weight + 'kg'];
+  if (slot === 'gearbox') return [o.gears + '단', o.weight + 'kg'];
+  if (slot === 'tire') return ['접지 ' + Math.round(o.grip * 100), '구름 ' + Math.round(o.roll * 1000)];
+  return [won(o.weight) + 'kg', '바람 ' + Math.round(o.cda * 100)];
+}
+function drawOption(cv, slot, o) {
+  const c = cv.getContext('2d');
+  c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 220, 130); c.save(); c.translate(110, 66);
+  if (slot === 'engine' && o.electric) { c.scale(1.9, 1.9); drawMotorPart(c, { x: -38, y: -24, w: 76, h: 48 }, 0.4); }
+  else if (slot === 'engine') { const ew = 30 * (o.layout === 'v' ? o.cylinders / 2 : o.cylinders) + 26; c.scale(1.25, 1.25); drawEngineMini(c, { x: -ew / 2, y: -38, w: ew, h: 82 }, o, 40, 1); }
+  else if (slot === 'intake') { c.scale(2.3, 2.3); drawIntakePart(c, { x: -25, y: -23, w: 42, h: 46 }, o.id, 0.5); }
+  else if (slot === 'gearbox') { c.scale(1.9, 1.9); drawGearbox(c, { x: -41, y: -27, w: 82, h: 54 }, o, 0); }
+  else if (slot === 'tire') { c.scale(0.98, 0.98); drawWheel(c, 0, 0, o, 0.3, 0); }
+  else { c.scale(-0.235, 0.235); c.translate(-500, -370); drawShell(c, o.id, state.spec.paint, 1); drawSportsWing(c, o.id, state.spec.paint); TIRES.slice(1, 2).forEach(function (t) { drawWheel(c, AXLE_F, GROUND - t.radius, t, 0, 0); drawWheel(c, AXLE_R, GROUND - t.radius, t, 0, 0); }); }
+  c.restore();
+}
+function openSheet(id) {
+  const car = state.car, isModel = state.modelId !== '', slot = isModel ? undefined : SLOTS.find(function (s) { return s.id === id; });
+  const info = id === 'engine' && car.electric ? PART_INFO.motor : PART_INFO[INFO_ALIAS[id] || id];
+  const note = isModel ? INSIDE[state.modelId].notes[id] || '' : '';
+  const blocked = car.electric && (id === 'intake' || id === 'gearbox');
+  $('sheetTitle').textContent = info.title;
+  $('sheetWhat').textContent = blocked ? (id === 'intake' ? '전기 모터는 연료를 태우지 않아서 공기를 마시지 않아요. 그래서 터보도 슈퍼차저도 필요 없어요.' : '전기 모터는 느리게 돌 때도 빠르게 돌 때도 힘이 좋아요. 그래서 기어를 바꿀 필요 없이 1단 감속기 하나면 돼요.') : info.what;
+  $('sheetFact').textContent = '💡 ' + (isModel && (id === 'engine' || id === 'body') ? findById(MODELS, state.modelId).fact + ' ' + note : note !== '' ? note : info.fact);
+  if (isModel) $('sheetTitle').textContent = id === 'engine' ? findById(MODELS, state.modelId).engineName : state.lay.names[id] || info.title;
+  const grid = $('sheetGrid');
+  grid.innerHTML = ''; grid.hidden = !slot;
+  if (slot) slot.list.forEach(function (o) {
+    const on = state.spec[id] === o.id, el = document.createElement('div');
+    el.className = 'opt' + (on && !blocked ? ' on' : '') + (blocked ? ' off' : '');
+    el.innerHTML = '<canvas width="440" height="260"></canvas><div class="nm">' + o.name + '</div><div class="nums">' + optionNumbers(id, o).map(function (n) { return '<span>' + n + '</span>'; }).join('') + '</div><div class="ft">' + o.fact + '</div>' + (on && !blocked ? '<div class="now">✔ 지금 끼운 부품</div>' : '');
+    grid.appendChild(el); drawOption(el.querySelector('canvas'), id, o);
+    if (!blocked) el.addEventListener('click', function () { chooseOption(id, o.id); });
+  });
+  $('sheet').hidden = false; state.touched = true; state.hover = ''; soundClick();
+}
+function chooseOption(slot, id) {
+  const before = currentRows();
+  state.spec[slot] = id; rebuild();
+  state.popId = slot; state.popT = 0;
+  $('sheet').hidden = true; save(); refreshSide(before); soundSwap();
+}
+
+// ============================================================
+// ⑬ 시험 주행과 결과
+// ============================================================
+function setMode(mode) {
+  state.mode = mode; state.hover = ''; state.puffs = []; canvas.style.cursor = 'default';
+  $('barGarage').hidden = mode !== 'garage'; $('barLab').hidden = mode !== 'engine'; $('barDrive').hidden = mode !== 'drive'; $('labelBtn').hidden = mode === 'drive';
+  $('help').innerHTML = mode === 'engine' ? '<b>액셀</b>을 밀면 엔진이 빨리 돌아요 · <b>천천히 보기</b>로 1번 실린더를 따라가 보세요'
+    : mode === 'drive' ? '끝까지 밟았을 때 <b>0→100</b> 시간과 <b>최고 속도</b>를 재는 중이에요'
+    : mode === 'title' ? '<b>연구소 들어가기</b>를 눌러 시작해요'
+    : '자동차 속 <b>부품</b>을 눌러 보세요 · 부품을 바꾸면 <b>성능</b>이 달라져요 · <b>시험 주행</b>으로 기록을 재요';
+}
+function startDrive() {
+  const run = simulateRun(state.car, 90), top = topSpeed(state.car);
+  state.drive = { run: run, top: top, end: runEndTime(run, top.v), t: -1.2, dist: 0, fast: false, gear: 0, done: false };
+  $('fastBtn').classList.remove('on'); setMode('drive');
+}
+function finishDrive() {
+  const d = state.drive, car = state.car, fuel = fuelStats(car), topKmh = Math.round(d.top.v * 3.6);
+  const result = { t100: d.run.t100, reached: d.run.reached, topKmh: topKmh, cost: fuel.cost };
+  d.done = true;
+  state.records[car.key] = { t100: Math.round(result.t100 * 10) / 10, top: topKmh };
+  const fresh = car.model !== '' ? [] : MISSIONS.filter(function (m) { return state.stamps[m.id] !== true && missionPassed(m, car, result); });
+  fresh.forEach(function (m) { state.stamps[m.id] = true; });
+  const bestT = result.reached && (state.best.t100 === 0 || result.t100 < state.best.t100), bestTop = topKmh > state.best.top;
+  if (bestT) state.best.t100 = result.t100;
+  if (bestTop) state.best.top = topKmh;
+  $('resNums').innerHTML = [
+    ['0 → 시속 100km', result.t100.toFixed(2) + '<small>초</small>', bestT ? '🏆 내 최고 기록!' : '최고 ' + state.best.t100.toFixed(2) + '초'],
+    ['최고 속도', topKmh + '<small>km/h</small>', bestTop ? '🏆 내 최고 기록!' : '최고 ' + state.best.top + 'km/h'],
+    ['100km 가는 값', won(fuel.cost) + '<small>원</small>', fuel.word + ' ' + fuel.perUnit.toFixed(1) + fuel.unit],
+  ].map(function (t) { return '<div class="tile"><div class="lb">' + t[0] + '</div><div class="big">' + t[1] + '</div><div class="rec">' + t[2] + '</div></div>'; }).join('');
+  $('resStamps').innerHTML = fresh.map(function (m) { return '<span class="got">📮 의뢰 성공! ' + m.title + '</span>'; }).join('');
+  if (car.model !== '') { const m = findById(MODELS, car.model); $('resStamps').innerHTML = '<span class="real">' + m.flag + ' ' + m.brand + ' ' + m.name + ' · 진짜 차 기록: 0→100 ' + m.t100 + '초, 최고 시속 ' + m.top + 'km</span>'; }
+  $('resTip').textContent = '💡 왜 그럴까? ' + pickInsight(car, d.run, d.top);
+  $('result').hidden = false; save(); refreshSide([]); soundFinish();
+  if (fresh.length > 0) soundStamp();
+}
+function openOrders() {
+  $('ordersList').innerHTML = MISSIONS.map(function (m, i) {
+    const ok = state.stamps[m.id] === true;
+    return '<div class="order' + (ok ? ' done' : '') + '"><div class="mark">' + (ok ? '완료' : i + 1) + '</div><div><div class="t">' + m.title + '</div><div class="a">손님: "' + m.ask + '"</div></div></div>';
+  }).join('');
+  $('orders').hidden = false; soundClick();
+}
+function openShowroom() {
+  const driven = MODELS.filter(function (m) { return state.records['model-' + m.id] !== undefined; }).length;
+  $('showSub').textContent = '차를 고르면 속을 들여다보고 시험 주행을 할 수 있어요 · 타 본 차 ' + driven + ' / ' + MODELS.length;
+  const grid = $('showGrid'); grid.innerHTML = '';
+  MODELS.forEach(function (m) {
+    const el = document.createElement('div'), base = findById(ALL_ENGINES, m.engine);
+    el.className = 'car' + (state.modelId === m.id ? ' on' : '');
+    el.innerHTML = '<canvas width="400" height="190"></canvas><div class="br">' + m.flag + ' ' + m.brand + '</div><div class="nm">' + m.name + '</div><div class="sp">' + base.name + ' · ' + won(m.power) + '마력<br>0→100 ' + m.t100 + '초 · 시속 ' + m.top + 'km</div>' + (state.records['model-' + m.id] !== undefined ? '<div class="ok">타 봄</div>' : '');
+    grid.appendChild(el);
+    const c = el.querySelector('canvas').getContext('2d'), mc = makeModelCar(m), ml = modelLayout(mc, m, INSIDE[m.id]);
+    c.translate(200, 108); c.scale(-0.4, 0.4); c.translate(-500, -370);
+    drawShell(c, m.shape, m.paint, 1); drawModelParts(c, mc, ml, m.paint, carView({}), true); drawWheel(c, AXLE_F, GROUND - mc.tireF.radius, mc.tireF, 0.3, 0); drawWheel(c, AXLE_R, GROUND - mc.tire.radius, mc.tire, 0.3, 0);
+    el.addEventListener('click', function () { state.modelId = m.id; rebuild(); state.popId = 'body'; state.popT = 0; $('showroom').hidden = true; save(); refreshSide([]); soundSwap(); });
+  });
+  $('showroom').hidden = false; soundClick();
+}
+function nextMission() { return MISSIONS.find(function (m) { return state.stamps[m.id] !== true; }); }
+
+// ============================================================
+// ⑭ 매 장면 — 움직임 계산과 그리기
+// ============================================================
+function spawnPuff(x, y, vx, vy, r, color) { if (state.puffs.length < 70) state.puffs.push({ x: x, y: y, vx: vx, vy: vy, r: r, age: 0, life: 1.1, color: color }); }
+function update(dt) {
+  const car = state.car, red = car.engine.redline;
+  state.time += dt;
+  let target = 0, load = 0, playing = false, turnsPerSec = 0;
+  if (state.mode === 'engine') {
+    target = car.engine.idle + (red - car.engine.idle) * state.pedal; load = state.pedal; playing = true;
+    turnsPerSec = target < 40 ? 0 : state.slow ? 0.3 : lerp(1.1, 8, target / red);
+  } else if (state.mode === 'garage' || state.mode === 'title') {
+    const on = state.running || state.mode === 'title';
+    target = on ? Math.max(car.engine.idle, car.electric ? 600 : 0) : 0; playing = state.running && state.mode === 'garage'; turnsPerSec = on ? 1.6 : 0;
+    if (on && car.electric) turnsPerSec = 0.5;
+  } else if (state.mode === 'drive') {
+    const d = state.drive;
+    if (!d.done) {
+      const lapse = d.run.reached && d.t >= d.run.t100;
+      const speed = d.t < 0 ? 1 : lapse ? Math.max(6, (d.end - d.run.t100) / 7) : d.fast ? 4 : 1;
+      d.t += dt * speed;
+      const s = sampleAt(d.run, Math.max(0, d.t));
+      if (d.t >= 0) { d.dist += s.v * dt * speed; state.wheel += (s.slip ? 60 : s.v / WHEEL_R) * dt; }
+      if (s.gear !== d.gear) { d.gear = s.gear; soundShift(); }
+      if (s.slip && d.t > 0) spawnPuff(1000 - AXLE_R - 40, GROUND - 6, -220 - Math.random() * 120, -30 - Math.random() * 50, 13, '#eef1f5');
+      if (!car.electric && Math.random() < 0.5) spawnPuff(state.lay.tip[0], state.lay.tip[1], -160 - s.v * 3, -20, 7, '#c3c8d1');
+      d.now = s;
+      if (d.t >= d.end) finishDrive();
+    }
+    target = d.t < 0 ? (car.electric ? 0 : red * (0.25 + 0.13 * Math.sin(state.time * 9))) : d.now.rpm; load = 1; playing = !d.done; turnsPerSec = lerp(1.5, 8, target / red);
+  }
+  state.rpm = lerp(state.rpm, target, 1 - Math.exp(-dt * (state.mode === 'drive' ? 18 : 5)));
+  state.theta += turnsPerSec * 360 * dt; state.spin += turnsPerSec * dt * 3; state.flow = mod(state.flow + turnsPerSec * dt * 0.35, 1);
+  const wantTurbo = car.intake.id === 'turbo' ? clamp((state.rpm / red - 0.15) / 0.5, 0, 1) : 0;
+  state.turboSpeed = lerp(state.turboSpeed, wantTurbo, 1 - Math.exp(-dt * 2.2)); state.turbo += (2 + state.turboSpeed * 40) * dt * (turnsPerSec > 0 ? 1 : 0);
+  if (state.popId !== '') { state.popT += dt; if (state.popT > 0.55) state.popId = ''; }
+  if (state.mode === 'garage' && state.running && !car.electric) { state.puffClock += dt; if (state.puffClock > 0.22) { state.puffClock = 0; spawnPuff(state.lay.tip[0], state.lay.tip[1], -50, -18, 7, '#c3c8d1'); } }
+  state.puffs.forEach(function (p) { p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 20 * dt; });
+  state.puffs = state.puffs.filter(function (p) { return p.age < p.life; });
+  setEngineSound(car, state.rpm, load, playing);
+}
+function drawPuffs(c) {
+  state.puffs.forEach(function (p) { c.globalAlpha = 0.55 * (1 - p.age / p.life); disc(c, p.x, p.y, p.r * (1 + p.age * 1.6), p.color, 0); });
+  c.globalAlpha = 1;
+}
+function carView(extra) {
+  return Object.assign({ wheel: state.wheel, crank: state.theta, spin: state.spin, time: state.time, running: state.running, pitch: 0, bounce: 0, blur: 0,
+    popId: state.popId, popK: clamp(state.popT / 0.55, 0, 1), alpha: 0.3 }, extra);
+}
+function drawGarageScene(c) {
+  const car = state.car, shaking = state.running && !car.electric;
+  drawGarage(c, state.time);
+  drawCar(c, car, state.lay, paintNow(), carView({ bounce: shaking ? Math.sin(state.time * 46) * 0.7 : 0, running: state.running || state.mode === 'title' }));
+  drawPuffs(c);
+  if (state.mode !== 'garage') return;
+  drawPartLabels(c, car, state.lay, state.hover, state.labels);
+  const m = nextMission();
+  if (state.modelId !== '') { const md = findById(MODELS, state.modelId); tag(c, md.flag + ' ' + md.brand + ' ' + md.name + ' · ' + md.engineName + ' · ' + won(md.power) + '마력', 500, 606, 18, '#fff6dc', INK); }
+  else tag(c, m ? '📮 다음 의뢰 · ' + m.title + ' — ' + m.ask : '🎉 의뢰를 모두 해냈어요! 나만의 차를 더 만들어 보세요', 500, 606, 18, '#fff6dc', INK);
+  if (!state.touched && !state.labels && state.hover === '' && state.modelId === '') {
+    const p = state.lay.parts.engine, x = 1000 - (p.x + p.w / 2), y = p.y - 40 + Math.sin(state.time * 5) * 6;
+    tag(c, '엔진을 눌러 보세요 👇', x, y - 16, 19, '#ffd66b', INK);
+  }
+}
+function drawEngineScene(c) {
+  const car = state.car, eng = car.engine;
+  c.fillStyle = grad(c, 0, 640, '#33405f', '#1b2236'); c.fillRect(0, 0, 1000, 640);
+  c.strokeStyle = 'rgba(255, 255, 255, .04)'; c.lineWidth = 1;
+  for (let x = 0; x < 1000; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 640); c.stroke(); }
+  for (let y = 0; y < 640; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(1000, y); c.stroke(); }
+  const lab = { time: state.time, flow: state.flow, turbo: state.turbo, crankRad: state.theta * Math.PI / 180, slow: state.slow, labels: state.labels, rpm: state.rpm };
+  const perMin = Math.round(state.rpm / 100) * 100;
+  if (car.electric) {
+    drawMotorLab(c, car, state.theta, lab);
+    tag(c, '전기 모터 · 1분에 ' + won(perMin) + '번 회전 = 1초에 ' + Math.round(perMin / 60) + '번', 500, 34, 19, '#232c44', '#ffd66b');
+    return;
+  }
+  const out = eng.layout === 'v' ? drawEngineV(c, car, state.theta, lab) : drawEngineRow(c, car, state.theta, lab);
+  eng.fire.forEach(function (_, i) {   // 배기 행정이 시작될 때마다 연기 한 덩이
+    const s = cylinderState(eng, i, state.theta).stroke;
+    if (s === 3 && state.lastStrokes[i] !== 3) {
+      const toSide = out.smoke2 && eng.shown.some(function (sh) { return sh.cyl === i && sh.side === 1; });
+      const p = toSide ? out.smoke2 : out.smoke;
+      spawnPuff(p[0], p[1], toSide ? 20 : -26, -34, 12, '#aab2c0');
+    }
+    state.lastStrokes[i] = s;
+  });
+  drawPuffs(c);
+  drawLampPanel(c, eng, state.theta);
+  drawLegend(c, cylinderState(eng, 0, state.theta).stroke, state.slow);
+  const say = state.slow ? '🐢 진짜보다 아주 느리게 보여 주는 중' : '1분에 ' + won(perMin) + '번 회전 = 1초에 ' + Math.round(perMin / 60) + '번';
+  const what = state.modelId === '' ? eng.name + (car.intake.id === 'na' ? '' : ' + ' + car.intake.name) : findById(MODELS, state.modelId).name + ' · ' + findById(MODELS, state.modelId).engineName;
+  tag(c, what + ' · ' + say, eng.cylinders > 12 ? 380 : 480, 34, eng.cylinders > 12 ? 17 : 19, '#232c44', '#ffd66b');
+}
+function drawDriveScene(c) {
+  const d = state.drive, car = state.car, s = d.now || { v: 0, rpm: 0, gear: 0, slip: false, accel: 0 }, kmh = s.v * 3.6;
+  const waiting = d.t < 0, lapse = d.run.reached && d.t >= d.run.t100;
+  drawTrack(c, d.dist, s.v, state.time);
+  drawPuffs(c);
+  drawCar(c, car, state.lay, paintNow(), carView({ running: true, pitch: clamp(waiting ? 0 : s.accel, -2, 9) * 0.0035, bounce: Math.sin(state.time * 50) * (0.5 + s.v / 60), blur: clamp((s.v - 6) / 20, 0, 1) }));
+  const dialMax = d.top.v * 3.6 > 340 ? 480 : 360;
+  drawDial(c, 118, 108, 84, kmh, dialMax, dialMax / 8 > 50 ? 60 : 40, 1, 999, 'km/h', String(Math.round(kmh)));
+  const red = car.engine.redline, maxK = Math.ceil(red / 1000) * 1000;
+  drawDial(c, 300, 108, 66, state.rpm, maxK, maxK > 9000 ? 3000 : 1000, 1000, red, '×1000 회전', (state.rpm / 1000).toFixed(1));
+  box(c, 384, 62, 92, 92, 18, '#fff6dc', 5); text(c, car.electric ? '1' : String(s.gear + 1), 430, 100, 48, INK, 'center'); text(c, car.electric ? '단 고정' : '단', 430, 136, 15, '#a2621a', 'center');
+  box(c, 640, 26, 334, 124, 20, '#fff6dc', 5);
+  text(c, '0 → 시속 100km', 807, 50, 18, '#a2621a', 'center');
+  const shown = waiting ? 0 : lapse ? d.run.t100 : d.t;
+  text(c, shown.toFixed(2) + '초', 807, 92, 46, lapse ? '#2f9e5b' : INK, 'center');
+  text(c, waiting ? '준비…' : lapse ? '✔ 기록! 이제 최고 속도를 재요 ⏩' : s.slip ? '바퀴가 헛돌아요!' : '재는 중…', 807, 130, 16, s.slip && !lapse && !waiting ? '#d9480f' : '#5a5442', 'center');
+  if (waiting) { const n = Math.ceil(-d.t / 0.4); tag(c, n > 0 ? String(n) : '출발!', 500, 250, 64, '#ffd66b', INK); }
+}
+function draw() {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (state.mode === 'engine') drawEngineScene(ctx);
+  else if (state.mode === 'drive') drawDriveScene(ctx);
+  else drawGarageScene(ctx);
+}
+let lastFrame = 0;
+function frame(now) {
+  const dt = clamp((now - lastFrame) / 1000, 0, 0.05); lastFrame = now;
+  if (!state.frozen) update(dt);
+  draw(); requestAnimationFrame(frame);
+}
+
+// ============================================================
+// ⑮ 누르기 — 버튼과 화면
+// ============================================================
+function canvasPoint(e) { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * 1000 / r.width, (e.clientY - r.top) * 640 / r.height]; }
+canvas.addEventListener('pointermove', function (e) {
+  if (state.mode !== 'garage') return;
+  const p = canvasPoint(e); state.hover = hitPart(state.lay, p[0], p[1]); canvas.style.cursor = state.hover === '' ? 'default' : 'pointer';
+});
+canvas.addEventListener('pointerleave', function () { state.hover = ''; });
+canvas.addEventListener('pointerdown', function (e) {
+  ensureAudio();
+  if (state.mode !== 'garage') return;
+  const p = canvasPoint(e), id = hitPart(state.lay, p[0], p[1]);
+  if (id !== '') openSheet(id);
+});
+$('side').addEventListener('click', function (e) {
+  ensureAudio();
+  const el = e.target.closest('button');
+  if (!el || state.mode === 'drive' || state.mode === 'title') return;
+  if (el.dataset.slot) openSheet(el.dataset.slot);
+  else if (el.dataset.paint) { state.spec.paint = el.dataset.paint; save(); refreshSide([]); soundClick(); }
+  else if (el.dataset.orders) openOrders();
+  else if (el.dataset.custom) { state.modelId = ''; rebuild(); save(); refreshSide([]); soundSwap(); }
+});
+$('startBtn').addEventListener('click', function () { ensureAudio(); $('title').hidden = true; setMode('garage'); soundSwap(); });
+$('sheetClose').addEventListener('click', function () { $('sheet').hidden = true; save(); });
+$('keyBtn').addEventListener('click', function () {
+  ensureAudio(); state.running = !state.running; $('keyBtn').textContent = state.running ? '🔑 시동 끄기' : '🔑 시동 걸기';
+  if (state.running) [0, 0.09, 0.18, 0.27].forEach(function (dl) { beep(90, 0.06, 'sawtooth', 0.12, dl); });
+});
+$('labBtn').addEventListener('click', function () { ensureAudio(); state.lastStrokes = []; setMode('engine'); soundClick(); });
+$('backBtn').addEventListener('click', function () { setMode('garage'); soundClick(); });
+$('driveBtn').addEventListener('click', function () { ensureAudio(); startDrive(); });
+$('ordersBtn').addEventListener('click', function () { ensureAudio(); openOrders(); });
+$('showBtn').addEventListener('click', function () { ensureAudio(); openShowroom(); });
+$('showClose').addEventListener('click', function () { $('showroom').hidden = true; });
+$('ordersClose').addEventListener('click', function () { $('orders').hidden = true; });
+$('ordersReset').addEventListener('click', function () {
+  state.stamps = {}; state.records = {}; state.best = { t100: 0, top: 0 }; state.spec = cleanSpec({}); state.modelId = ''; rebuild();
+  save(); refreshSide([]); $('orders').hidden = true;
+});
+$('resBack').addEventListener('click', function () { $('result').hidden = true; setMode('garage'); });
+$('resAgain').addEventListener('click', function () { $('result').hidden = true; startDrive(); });
+$('rpmRange').addEventListener('input', function (e) { state.pedal = Number(e.target.value) / 100; });
+$('slowBtn').addEventListener('click', function () { state.slow = !state.slow; $('slowBtn').classList.toggle('on', state.slow); soundClick(); });
+$('fastBtn').addEventListener('click', function () { state.drive.fast = !state.drive.fast; $('fastBtn').classList.toggle('on', state.drive.fast); });
+$('labelBtn').addEventListener('click', function () { ensureAudio(); state.labels = !state.labels; $('labelBtn').classList.toggle('on', state.labels); soundClick(); });
+$('soundBtn').addEventListener('click', function () { ensureAudio(); audio.on = !audio.on; $('soundBtn').textContent = audio.on ? '🔊 소리 켬' : '🔇 소리 끔'; });
+
+// 시험용: 주소 끝에 #mode=engine&engine=v8&intake=turbo&labels=1&theta=200 처럼 적으면 그 장면에서 멈춰 보여 준다
+(function () {
+  const q = new URLSearchParams(location.hash.slice(1));
+  if (!q.has('mode')) return;
+  state.spec = cleanSpec({ engine: q.get('engine'), intake: q.get('intake'), gearbox: q.get('gearbox'), tire: q.get('tire'), body: q.get('body'), paint: q.has('paint') ? '#' + q.get('paint') : '' });
+  state.modelId = MODELS.some(function (m) { return m.id === q.get('model'); }) ? q.get('model') : ''; rebuild(); state.touched = true;
+  $('title').hidden = true; state.labels = q.has('labels'); state.slow = q.has('slow'); state.running = q.has('run'); state.hover = q.get('hover') || '';
+  state.pedal = q.has('pedal') ? Number(q.get('pedal')) : 0.18;
+  if (q.get('mode') === 'drive') { startDrive(); state.drive.t = Number(q.get('t') || 2); state.drive.dist = Number(q.get('t') || 2) * 12; }
+  else setMode(q.get('mode'));
+  update(0.03); state.rpm = state.car.engine.idle + (state.car.engine.redline - state.car.engine.idle) * state.pedal;
+  if (q.has('theta')) { state.theta = Number(q.get('theta')); state.frozen = true; state.rpm = state.mode === 'drive' ? state.drive.now.rpm : state.rpm; }
+  if (q.has('sheet')) openSheet(q.get('sheet'));
+  if (q.has('orders')) openOrders();
+  if (q.has('show')) openShowroom();
+  if (q.has('finish')) { state.drive.t = state.drive.end; state.frozen = false; }
+})();
+
+if (state.mode === 'title') setMode('title');
+refreshSide([]);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

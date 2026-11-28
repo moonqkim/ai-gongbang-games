@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>몬친구 탐험대 3D</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #9fd8ff; font-family: sans-serif; color: #fff;
+               user-select: none; -webkit-user-select: none; touch-action: none; }
+  canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .ui { position: fixed; z-index: 2; }
+  .pill { background: rgba(20,28,48,.72); border-radius: 999px; padding: 8px 16px; font-weight: bold; backdrop-filter: blur(6px); }
+  #me { top: 12px; left: 12px; font-size: 15px; display: none; }
+  #me i { display: inline-block; width: 90px; height: 7px; border-radius: 4px; background: rgba(255,255,255,.25); margin-left: 8px; vertical-align: middle; overflow: hidden; }
+  #me i b { display: block; height: 100%; background: #ffd166; }
+  #topRight { top: 12px; right: 12px; display: flex; gap: 8px; }
+  button { font-family: inherit; cursor: pointer; border: 0; font-weight: bold; }
+  #topRight button, #run, #berryBtn { font-size: 15px; padding: 9px 16px; border-radius: 999px; background: rgba(255,255,255,.92); color: #223; }
+  #bag { bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 16px; display: none; white-space: nowrap; }
+  #hint { top: 62px; left: 50%; transform: translateX(-50%); font-size: 17px; text-align: center; display: none; max-width: 90vw; }
+  #toast { top: 30%; left: 50%; transform: translate(-50%, -50%); font-size: 34px; font-weight: bold; text-align: center; pointer-events: none;
+           text-shadow: 0 3px 0 #223, 0 0 14px rgba(0,0,0,.5); opacity: 0; transition: opacity .25s; white-space: pre-line; }
+  #catchTop { top: 14px; left: 50%; transform: translateX(-50%); display: none; text-align: center; font-size: 22px; }
+  #catchTop small { display: block; font-size: 13px; font-weight: normal; opacity: .9; margin-top: 2px; }
+  #catchTop em { font-style: normal; padding: 1px 10px; border-radius: 999px; font-size: 13px; margin-left: 6px; }
+  #run { top: 14px; left: 14px; display: none; }
+  #berryBtn { bottom: 20px; left: 20px; display: none; }
+  #title { inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+           background: linear-gradient(rgba(20,40,70,.25), rgba(20,40,70,.55)); text-align: center; }
+  #title h1 { margin: 0; font-size: min(13vw, 92px); color: #ffd166; text-shadow: 0 6px 0 #223, 0 0 30px rgba(0,0,0,.4); }
+  #title p { margin: 0 0 14px; font-size: min(4.4vw, 22px); text-shadow: 0 2px 0 #223; }
+  #title button { font-size: 24px; padding: 14px 44px; border-radius: 16px; background: #ffd166; color: #223; box-shadow: 0 6px 0 #b8862b; }
+  #title button.sub { background: #fff; box-shadow: 0 6px 0 #9aa; font-size: 19px; padding: 11px 30px; }
+  #loading { inset: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; background: #6fb6e8; z-index: 5; text-align: center; line-height: 1.7; }
+  .sheet { inset: 0; display: none; background: rgba(14,20,38,.93); overflow: auto; padding: 18px 20px 30px; box-sizing: border-box; z-index: 4; }
+  .sheet h2 { margin: 0 0 12px; font-size: 26px; display: flex; align-items: center; gap: 14px; }
+  .sheet h2 small { flex: 1; font-size: 15px; color: #ffd166; }
+  .sheet h2 button { font-size: 16px; padding: 8px 20px; border-radius: 10px; }
+  #dexGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .card { background: rgba(255,255,255,.08); border-radius: 16px; padding: 10px; text-align: center; border: 2px solid transparent; }
+  .card.got { background: rgba(255,255,255,.15); border-color: #ffd166; }
+  .card .pair { display: flex; justify-content: center; align-items: flex-end; gap: 4px; }
+  .card img { width: 92px; height: 92px; }
+  .card img.dark { filter: brightness(0) opacity(.45); }
+  .card b { display: block; font-size: 17px; margin-top: 2px; }
+  .card small { display: block; font-size: 13px; opacity: .88; line-height: 1.6; }
+  .card em { font-style: normal; padding: 0 8px; border-radius: 999px; color: #fff; }
+  .card button { margin: 6px 3px 0; font-size: 13px; padding: 6px 12px; border-radius: 9px; background: #ffd166; color: #223; }
+  .card button:disabled { opacity: .35; cursor: default; }
+  #result { align-items: center; justify-content: center; flex-direction: column; gap: 6px; text-align: center; background: rgba(14,20,38,.78); }
+  #result img { width: 230px; height: 230px; }
+  #result h2 { display: block; font-size: 30px; margin: 0; }
+  #result p { margin: 2px 0; font-size: 18px; color: #ffd166; white-space: pre-line; line-height: 1.6; }
+  #result button { margin-top: 12px; font-size: 21px; padding: 12px 46px; border-radius: 14px; background: #ffd166; color: #223; }
+  #joy { bottom: 26px; left: 26px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,.22); display: none; }
+  #joy i { position: absolute; left: 35px; top: 35px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,.8); }
+  @media (pointer: coarse) { #joy.on { display: block; } }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="loading" class="ui">세상을 만드는 중…<br><small>(처음에는 인터넷 연결이 필요해요)</small></div>
+<div id="me" class="ui pill"></div>
+<div id="topRight" class="ui"><button id="dexBtn" style="display:none">📖 도감</button><button id="sound">🔊</button></div>
+<div id="hint" class="ui pill"></div>
+<div id="bag" class="ui pill"></div>
+<div id="toast" class="ui"></div>
+<button id="run" class="ui">✕ 그만두기</button>
+<div id="catchTop" class="ui pill"></div>
+<button id="berryBtn" class="ui"></button>
+<div id="joy" class="ui"><i></i></div>
+<div id="title" class="ui">
+  <h1>몬친구 탐험대</h1>
+  <p>숲과 호수, 바위 언덕을 걸으며 몬친구를 만나요</p>
+  <button id="contBtn" style="display:none">이어하기</button>
+  <button id="startBtn">탐험 시작!</button>
+</div>
+<div id="dex" class="ui sheet"></div>
+<div id="result" class="ui sheet"></div>
+
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+
+// ===== 1. 규칙과 자료 (계산만 한다. 화면·소리·난수는 여기서 만들지 않는다) =====
+const TYPES = {
+  fire: { name: '불', color: '#ff7a3d' }, water: { name: '물', color: '#3d9bff' }, grass: { name: '풀', color: '#56c24a' },
+  bolt: { name: '번개', color: '#e0a800' }, rock: { name: '바위', color: '#a58a67' }, wind: { name: '바람', color: '#3fbfb0' },
+};
+// names: [어릴 때, 자란 뒤] · hover: 땅에서 떠 있는 높이
+const SPECIES = {
+  modak:   { names: ['모닥이', '활활이'],   type: 'fire',  hover: 0 },
+  coal:    { names: ['숯돌이', '숯대장'],   type: 'fire',  hover: 0 },
+  pong:    { names: ['퐁퐁이', '출렁이'],   type: 'water', hover: 0 },
+  cloud:   { names: ['구름이', '먹구름이'], type: 'water', hover: 1.1 },
+  ssak:    { names: ['새싹이', '잎새미'],   type: 'grass', hover: 0 },
+  dotol:   { names: ['도톨이', '굴참이'],   type: 'grass', hover: 0 },
+  jjirit:  { names: ['찌릿이', '번쩍이'],   type: 'bolt',  hover: 0 },
+  bulb:    { names: ['반딧이', '등불이'],   type: 'bolt',  hover: 0.7 },
+  joyak:   { names: ['조약이', '바위둥'],   type: 'rock',  hover: 0 },
+  sujeong: { names: ['수정이', '보석왕'],   type: 'rock',  hover: 0 },
+  pal:     { names: ['팔랑이', '휘몰이'],   type: 'wind',  hover: 0 },
+  git:     { names: ['깃털이', '날개짱'],   type: 'wind',  hover: 0.6 },
+};
+const SPECIES_IDS = Object.keys(SPECIES);
+const STARTERS = ['modak', 'pong', 'ssak'];
+// 사는 곳마다 나오는 친구가 다르다 (여러 번 적으면 더 자주 나온다)
+const HABITAT = {
+  meadow: ['dotol', 'dotol', 'ssak', 'git', 'git', 'jjirit', 'pal', 'modak'],
+  forest: ['bulb', 'bulb', 'dotol', 'ssak', 'ssak', 'pal', 'jjirit'],
+  shore:  ['pong', 'pong', 'pong', 'cloud', 'git'],
+  water:  ['cloud'],
+  rock:   ['joyak', 'joyak', 'sujeong', 'sujeong', 'coal', 'coal', 'modak'],
+};
+const MON_COUNT = 96;          // 한 번에 세상에 나와 있는 몬친구 수
+const MON_SCALE = 1.7;         // 풍경 속에서 잘 보이도록 키운 크기
+const NEAR_RANGE = 40, NEAR_MIN = 26;   // 탐험가 둘레 이 거리 안에 늘 이만큼은 보이게 한다
+const CANDY_PER_CATCH = 3;
+const CANDY_TO_GROW = 12;
+const WORLD_RADIUS = 104;
+const WATER_Y = -3.2;
+
+function hillBump(x, z) { return 11 * Math.exp(-((x - 62) ** 2 + (z + 58) ** 2) / 1500); }
+function lakeDip(x, z) { return 7.5 * Math.exp(-((x + 58) ** 2 + (z - 52) ** 2) / 900); }
+function heightAt(x, z) {
+  return 2.2 * Math.sin(x * 0.045) * Math.cos(z * 0.04) + 1.1 * Math.sin(x * 0.11 + 1.3) * Math.sin(z * 0.09 + 0.5)
+       + hillBump(x, z) - lakeDip(x, z);
+}
+function biomeAt(x, z) {
+  const h = heightAt(x, z);
+  if (h < WATER_Y + 0.1) return 'water';
+  if (lakeDip(x, z) > 1.3) return 'shore';
+  if (hillBump(x, z) > 2.2) return 'rock';
+  if ((x + 42) ** 2 / 4900 + (z + 56) ** 2 / 2100 < 1) return 'forest';
+  return 'meadow';
+}
+// 가운데 고리가 작을 때 맞힐수록 잘 잡힌다. ringScale: 0.25(가장 작음)~1
+function throwGrade(ringScale) { return ringScale < 0.45 ? 'excellent' : ringScale < 0.72 ? 'great' : 'nice'; }
+const GRADE = { excellent: { label: '멋져요!', bonus: 1.7 }, great: { label: '좋아요!', bonus: 1.3 }, nice: { label: '나이스!', bonus: 1 } };
+function catchChance(stage, grade, berry) {
+  return Math.min(0.97, (stage === 2 ? 0.38 : 0.62) * GRADE[grade].bonus * (berry ? 1.5 : 1));
+}
+// 던진 세기(power)와 옆으로 빗나간 정도(aim)로 맞았는지 가린다
+function isHit(power, aim) { return power >= 0.5 && power <= 1.25 && Math.abs(aim) < 0.24; }
+function levelOf(xp) { let level = 1; while (xp >= level * level * 250) level++; return level; }
+function levelProgress(xp) {
+  const level = levelOf(xp), from = (level - 1) * (level - 1) * 250, to = level * level * 250;
+  return (xp - from) / (to - from);
+}
+function grownChance(level) { return Math.min(0.25, 0.04 + level * 0.02); }
+function emptyDex() {
+  const dex = {};
+  for (const id of SPECIES_IDS) dex[id] = { seen: false, got: [false, false], candy: 0, count: 0 };
+  return dex;
+}
+function dexTotal(dex) { return SPECIES_IDS.reduce((n, id) => n + dex[id].got.filter(Boolean).length, 0); }
+function hasBatchim(word) {
+  const c = word.charCodeAt(word.length - 1);
+  return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0;
+}
+const J = { ig: w => w + (hasBatchim(w) ? '이' : '가'), er: w => w + (hasBatchim(w) ? '을' : '를'), ro: w => w + (hasBatchim(w) ? '으로' : '로') };
+// 씨앗이 같으면 늘 같은 순서로 나오는 난수 (나무·바위 자리를 매번 똑같이 놓으려고)
+function seededRandom(seed) {
+  let a = seed;
+  return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+
+// ===== 2. 소리 =====
+const $ = id => document.getElementById(id);
+let AC = null, master = null, musicGain = null;
+let soundOn = localStorage.getItem('mon-sound') !== '0';
+function initAudio() {
+  if (AC) { AC.resume(); return; }
+  const C = window.AudioContext || window.webkitAudioContext;
+  if (!C) return;
+  AC = new C();
+  master = AC.createGain(); master.gain.value = soundOn ? 0.5 : 0; master.connect(AC.destination);
+  musicGain = AC.createGain(); musicGain.gain.value = 0.22; musicGain.connect(master);
+}
+function tone(freq, dur, type, vol, slideTo, when, dest) {
+  if (!AC) return;
+  const t0 = when || AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t0);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+  g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  o.connect(g); g.connect(dest || master); o.start(t0); o.stop(t0 + dur + 0.02);
+}
+function noise(dur, vol) {
+  if (!AC) return;
+  const n = Math.floor(AC.sampleRate * dur), buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = AC.createBufferSource(), g = AC.createGain();
+  s.buffer = buf; g.gain.value = vol; s.connect(g); g.connect(master); s.start();
+}
+function jingle(notes, step, type) { if (AC) notes.forEach((f, i) => tone(f, step * 1.6, type, 0.14, 0, AC.currentTime + i * step)); }
+const sfx = {
+  tap: () => tone(880, 0.06, 'square', 0.08),
+  meet: () => jingle([523, 659, 784], 0.08, 'triangle'),
+  throwOrb: () => tone(300, 0.4, 'sine', 0.15, 900),
+  hit: () => { noise(0.12, 0.25); tone(700, 0.15, 'triangle', 0.15, 300); },
+  miss: () => tone(400, 0.25, 'sine', 0.12, 180),
+  wobble: () => tone(220, 0.1, 'triangle', 0.2, 180),
+  caught: () => jingle([523, 659, 784, 659, 784, 1047], 0.1, 'square'),
+  pop: () => { noise(0.12, 0.3); tone(600, 0.15, 'square', 0.1, 200); },
+  stop: () => jingle([784, 988, 1175, 1568], 0.07, 'triangle'),
+  grow: () => jingle([392, 523, 659, 784, 1047, 1319], 0.12, 'triangle'),
+  berry: () => jingle([659, 880], 0.08, 'triangle'),
+};
+const SONG = { bpm: 96,
+  lead: 'E4 - G4 - C5 - B4 G4 A4 - F4 - D4 - - - E4 - G4 - C5 - E5 D5 C5 - A4 - G4 - - -'.split(' '),
+  bass: 'C3 - G3 - E3 - G3 - F3 - C4 - G3 - D3 - C3 - G3 - A3 - E3 - F3 - G3 - C3 - - -'.split(' ') };
+const SEMITONE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+function noteFreq(n) { return 440 * Math.pow(2, (SEMITONE[n[0]] - 9 + (Number(n[n.length - 1]) - 4) * 12) / 12); }
+let songStep = 0, songTime = 0, musicOn = false;
+setInterval(() => {
+  if (!AC || !musicOn || !soundOn) return;
+  const stepSec = 30 / SONG.bpm;
+  if (songTime < AC.currentTime) songTime = AC.currentTime + 0.05;
+  while (songTime < AC.currentTime + 0.25) {
+    const lead = SONG.lead[songStep % SONG.lead.length], bass = SONG.bass[songStep % SONG.bass.length];
+    if (lead !== '-') tone(noteFreq(lead), stepSec * 1.6, 'triangle', 0.12, 0, songTime, musicGain);
+    if (bass !== '-') tone(noteFreq(bass), stepSec * 1.8, 'sine', 0.16, 0, songTime, musicGain);
+    songTime += stepSec; songStep++;
+  }
+}, 80);
+
+// ===== 3. 3D 세상 =====
+const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog('#cfeeff', 60, 185);
+const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 500);
+scene.add(camera);
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+// 하늘: 위는 파랗고 땅 가까이는 밝다
+{
+  const geo = new THREE.SphereGeometry(400, 24, 12), colors = [], top = new THREE.Color('#4fa8f0'), low = new THREE.Color('#dff4ff');
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) { const c = low.clone().lerp(top, Math.max(0, Math.min(1, pos.getY(i) / 260))); colors.push(c.r, c.g, c.b); }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  scene.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false })));
+}
+scene.add(new THREE.HemisphereLight('#dff4ff', '#7fae5a', 1.15));
+const sun = new THREE.DirectionalLight('#fff3d6', 1.9);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 1, far: 160 });
+sun.shadow.bias = -0.0006;
+scene.add(sun, sun.target);
+
+// 땅
+{
+  const geo = new THREE.PlaneGeometry(420, 420, 210, 210); geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position, colors = [], c = new THREE.Color();
+  const PALETTE = { meadow: ['#86d05a', '#6fbf4a'], forest: ['#5fae48', '#4c9a3c'], shore: ['#ead9a0', '#dcc98a'], water: ['#7fb7a0', '#5f9f8c'], rock: ['#b3a591', '#958877'] };
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    pos.setY(i, heightAt(x, z));
+    const [a, b] = PALETTE[biomeAt(x, z)], mix = 0.5 + 0.5 * Math.sin(x * 0.31) * Math.cos(z * 0.27);
+    c.set(a).lerp(new THREE.Color(b), mix); colors.push(c.r, c.g, c.b);
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3)); geo.computeVertexNormals();
+  var ground = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
+  ground.receiveShadow = true; scene.add(ground);
+}
+const water = new THREE.Mesh(new THREE.CircleGeometry(46, 48), new THREE.MeshStandardMaterial({ color: '#4fb7e8', transparent: true, opacity: 0.82, roughness: 0.15, metalness: 0.1 }));
+water.rotation.x = -Math.PI / 2; water.position.set(-58, WATER_Y, 52); scene.add(water);
+
+// 나무 · 바위 · 풀 · 꽃 (같은 모양을 한꺼번에 많이 그린다)
+const colliders = [];   // 탐험가가 부딪히는 것: { x, z, r }
+const obstacles = [];   // 나무·바위 전부: { x, z, r(몸통), view(시야를 가리는 크기) }
+{
+  const rnd = seededRandom(7), dummy = new THREE.Object3D(), color = new THREE.Color();
+  const trees = [], rocks = [], tufts = [], flowers = [];
+  for (let i = 0; i < 5200; i++) {
+    const x = (rnd() - 0.5) * 300, z = (rnd() - 0.5) * 300, b = biomeAt(x, z), r = rnd();
+    if (b === 'water' || Math.hypot(x, z - 20) < 7) continue;
+    const chance = { forest: 0.3, meadow: 0.022, shore: 0.012, rock: 0.012 }[b];
+    if (r < chance) trees.push({ x, z, s: 0.8 + rnd() * 0.9, pine: b === 'forest' ? rnd() < 0.65 : rnd() < 0.25, tint: rnd() });
+    else if (r < chance + (b === 'rock' ? 0.16 : 0.012)) rocks.push({ x, z, s: 0.5 + rnd() * (b === 'rock' ? 2.2 : 1), a: rnd() * 6, tint: rnd() });
+  }
+  for (let i = 0; i < 9000; i++) {
+    const x = (rnd() - 0.5) * 250, z = (rnd() - 0.5) * 250, b = biomeAt(x, z);
+    if (b === 'meadow' || b === 'forest') (rnd() < 0.16 && b === 'meadow' ? flowers : tufts).push({ x, z, s: 0.6 + rnd() * 0.9, tint: rnd() });
+  }
+  const make = (geo, mat, list, shadow) => {
+    const m = new THREE.InstancedMesh(geo, mat, Math.max(1, list.length));
+    m.castShadow = shadow; m.receiveShadow = shadow; scene.add(m); return m;
+  };
+  const put = (mesh, i, x, y, z, sx, sy, sz, ry) => {
+    dummy.position.set(x, y, z); dummy.scale.set(sx, sy, sz); dummy.rotation.set(0, ry, 0); dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix);
+  };
+  const white = () => new THREE.MeshLambertMaterial({ color: '#ffffff' });
+  const pines = trees.filter(t => t.pine), rounds = trees.filter(t => !t.pine);
+  const trunk = make(new THREE.CylinderGeometry(0.28, 0.4, 2, 7), new THREE.MeshLambertMaterial({ color: '#7a5230' }), trees, true);
+  const pineLow = make(new THREE.ConeGeometry(1.9, 3.4, 8), white(), pines, true);
+  const pineTop = make(new THREE.ConeGeometry(1.35, 2.8, 8), white(), pines, true);
+  const leafBall = make(new THREE.IcosahedronGeometry(1.9, 1), new THREE.MeshLambertMaterial({ color: '#ffffff', flatShading: true }), rounds, true);
+  trees.forEach((t, i) => { put(trunk, i, t.x, heightAt(t.x, t.z) + t.s, t.z, t.s, t.s, t.s, 0); colliders.push({ x: t.x, z: t.z, r: 0.55 * t.s }); obstacles.push({ x: t.x, z: t.z, r: 0.55 * t.s, view: 1.9 * t.s }); });
+  pines.forEach((t, i) => {
+    const y = heightAt(t.x, t.z);
+    put(pineLow, i, t.x, y + t.s * 3.2, t.z, t.s, t.s, t.s, t.tint * 6); put(pineTop, i, t.x, y + t.s * 5, t.z, t.s, t.s, t.s, t.tint * 6);
+    color.set('#2f8a4a').lerp(new THREE.Color('#4aa858'), t.tint); pineLow.setColorAt(i, color); pineTop.setColorAt(i, color.offsetHSL(0, 0, 0.04));
+  });
+  rounds.forEach((t, i) => {
+    put(leafBall, i, t.x, heightAt(t.x, t.z) + t.s * 3.4, t.z, t.s, t.s * 0.95, t.s, t.tint * 6);
+    leafBall.setColorAt(i, color.set('#58b848').lerp(new THREE.Color('#8fd45a'), t.tint));
+  });
+  const rock = make(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ color: '#ffffff', flatShading: true }), rocks, true);
+  rocks.forEach((k, i) => {
+    put(rock, i, k.x, heightAt(k.x, k.z) + k.s * 0.3, k.z, k.s, k.s * 0.75, k.s * 0.9, k.a);
+    rock.setColorAt(i, color.set('#8f8578').lerp(new THREE.Color('#bdb2a2'), k.tint));
+    if (k.s > 1) colliders.push({ x: k.x, z: k.z, r: k.s * 0.8 });
+    obstacles.push({ x: k.x, z: k.z, r: k.s, view: k.s });
+  });
+  const tuft = make(new THREE.ConeGeometry(0.16, 0.8, 4), white(), tufts, false);
+  tufts.forEach((k, i) => { put(tuft, i, k.x, heightAt(k.x, k.z) + 0.3 * k.s, k.z, k.s, k.s, k.s, k.tint * 6); tuft.setColorAt(i, color.set('#4f9f3a').lerp(new THREE.Color('#9bdc62'), k.tint)); });
+  const flower = make(new THREE.SphereGeometry(0.13, 7, 6), white(), flowers, false);
+  const FLOWER_COLORS = ['#ff8fb3', '#ffffff', '#ffd84a', '#b79bff', '#ff7a5a'];
+  flowers.forEach((k, i) => { put(flower, i, k.x, heightAt(k.x, k.z) + 0.28, k.z, k.s, k.s * 0.7, k.s, 0); flower.setColorAt(i, color.set(FLOWER_COLORS[Math.floor(k.tint * 5)])); });
+}
+const clouds = [];
+{
+  const rnd = seededRandom(3), mat = new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false, transparent: true, opacity: 0.92 }), geo = new THREE.SphereGeometry(1, 10, 8);
+  for (let i = 0; i < 14; i++) {
+    const g = new THREE.Group();
+    for (let k = 0; k < 5; k++) { const m = new THREE.Mesh(geo, mat); m.position.set((k - 2) * 5 + rnd() * 3, rnd() * 2, rnd() * 4); m.scale.set(5 + rnd() * 4, 2.6 + rnd() * 2, 4 + rnd() * 3); g.add(m); }
+    g.position.set((rnd() - 0.5) * 420, 55 + rnd() * 25, (rnd() - 0.5) * 420); scene.add(g); clouds.push(g);
+  }
+}
+
+// ----- 모양 만들기 도우미 -----
+const GEO = {
+  sphere: new THREE.SphereGeometry(1, 22, 16), cone: new THREE.ConeGeometry(1, 1, 14), cone6: new THREE.ConeGeometry(1, 1, 6),
+  dode: new THREE.DodecahedronGeometry(1, 0), cyl: new THREE.CylinderGeometry(1, 1, 1, 12), hex: new THREE.CylinderGeometry(1, 1, 1, 6),
+  half: new THREE.SphereGeometry(1, 22, 10, 0, Math.PI * 2, 0, Math.PI / 2), box: new THREE.BoxGeometry(1, 1, 1),
+  smile: new THREE.TorusGeometry(1, 0.22, 6, 12, Math.PI), ring: new THREE.TorusGeometry(1, 0.12, 8, 28),
+};
+const matCache = new Map();
+function mat(color, opts) {
+  const key = color + JSON.stringify(opts || {});
+  if (!matCache.has(key)) matCache.set(key, new THREE.MeshToonMaterial({ color, ...opts }));
+  return matCache.get(key);
+}
+// 부품 하나를 붙인다. scale은 숫자 하나 또는 [x, y, z]
+function part(parent, geo, color, pos, scale, rot, opts) {
+  const m = new THREE.Mesh(GEO[geo], mat(color, opts));
+  m.position.set(pos[0], pos[1], pos[2]);
+  if (typeof scale === 'number') m.scale.setScalar(scale); else m.scale.set(scale[0], scale[1], scale[2]);
+  if (rot) m.rotation.set(rot[0], rot[1], rot[2]);
+  m.castShadow = true; parent.add(m); return m;
+}
+// 얼굴: 눈 두 개 · 반짝임 · 볼 · 웃는 입. z는 얼굴이 붙을 앞면의 위치
+function face(g, y, z, gap, r, o) {
+  for (const s of [-1, 1]) {
+    part(g, 'sphere', '#2a2140', [s * gap, y, z], [r * 0.8, r, r * 0.45]);
+    part(g, 'sphere', '#ffffff', [s * gap - r * 0.22, y + r * 0.35, z + r * 0.36], r * 0.3);
+    part(g, 'sphere', o.cheek, [s * (gap + r * 1.9), y - r * 1.1, z - r * 0.7], [r * 0.75, r * 0.45, r * 0.25]);
+    if (o.brave) part(g, 'box', '#2a2140', [s * gap, y + r * 1.45, z + r * 0.2], [r * 1.9, r * 0.36, r * 0.3], [0, 0, -s * 0.45]);
+  }
+  if (!o.noMouth) part(g, 'smile', '#2a2140', [0, y - r * 0.75, z + r * 0.55], r * 0.6, [0, 0, Math.PI]);
+}
+// 몬친구 모양. g에 부품을 붙이고, 움직임 함수 (t) => {} 를 돌려준다. 앞은 +z 쪽
+const BUILD = {
+  modak(g, st) {   // 모닥불 요정
+    const big = st === 2;
+    part(g, 'sphere', '#ff8a3c', [0, 0.62, 0], [0.6, 0.64, 0.6]); part(g, 'sphere', '#ffe2b0', [0, 0.5, 0.3], [0.38, 0.4, 0.34]);
+    for (const s of [-1, 1]) part(g, 'sphere', '#d9541e', [s * 0.26, 0.08, 0.1], [0.2, 0.1, 0.26]);
+    const flame = part(g, 'cone', '#ffb02e', [0, 1.5, 0], [0.26, big ? 0.9 : 0.7, 0.26], null, { emissive: '#ff7a00', emissiveIntensity: 0.5 });
+    part(g, 'cone', '#fff1a8', [0, 1.4, 0.08], [0.12, 0.42, 0.12], null, { emissive: '#ffd060', emissiveIntensity: 0.6 });
+    const sides = big ? [-1, 1].map(s => part(g, 'cone', '#ff6a2a', [s * 0.36, 1.25, 0], [0.2, 0.62, 0.2], [0, 0, -s * 0.45], { emissive: '#ff4a00', emissiveIntensity: 0.4 })) : [];
+    if (big) for (const s of [-1, 1]) part(g, 'sphere', '#ff8a3c', [s * 0.64, 0.6, 0.08], [0.16, 0.22, 0.16]);
+    face(g, 0.76, 0.54, 0.2, 0.09, { brave: big, cheek: '#ff5a5a' });
+    return t => { flame.scale.y = (big ? 0.9 : 0.7) * (1 + Math.sin(t * 9) * 0.12); flame.rotation.z = Math.sin(t * 5) * 0.12; sides.forEach((f, i) => { f.scale.y = 0.62 * (1 + Math.sin(t * 8 + i * 2) * 0.15); }); };
+  },
+  coal(g, st) {    // 숯 돌멩이
+    const big = st === 2;
+    part(g, 'dode', '#4a4350', [0, 0.52, 0], [0.64, 0.56, 0.58], [0, 0.31, 0], { flatShading: true });
+    const cracks = [[-0.34, 0.3, 0.47, 0.6], [0.36, 0.34, 0.45, -0.7], [-0.1, 0.16, 0.5, -0.2]].map(([x, y, z, a]) =>
+      part(g, 'box', '#ff8a2a', [x, y, z], [0.2, 0.04, 0.04], [0, 0, a], { emissive: '#ff5a00', emissiveIntensity: 1 }));
+    const flame = part(g, 'cone', '#ffb02e', [0.05, big ? 1.4 : 1.25, 0], [0.2, big ? 0.7 : 0.45, 0.2], null, { emissive: '#ff7a00', emissiveIntensity: 0.5 });
+    if (big) for (const s of [-1, 1]) part(g, 'dode', '#3d3742', [s * 0.8, 0.55, 0], [0.22, 0.26, 0.22], [0, 0, s], { flatShading: true });
+    face(g, 0.62, 0.5, 0.2, 0.09, { brave: big, cheek: '#ff7a3d' });
+    return t => { flame.scale.y = (big ? 0.7 : 0.45) * (1 + Math.sin(t * 9) * 0.15); cracks.forEach((c, i) => { c.material.emissiveIntensity = 0.7 + Math.sin(t * 4 + i) * 0.3; }); };
+  },
+  pong(g, st) {    // 물방울
+    const big = st === 2;
+    part(g, 'sphere', '#58b4ff', [0, 0.55, 0], [0.6, 0.55, 0.6]);
+    const tip = part(g, 'cone', '#58b4ff', [0, 1.15, 0], [0.47, 0.85, 0.47]);
+    part(g, 'sphere', '#d4f0ff', [0, 0.4, 0.3], [0.36, 0.3, 0.34]);
+    part(g, 'sphere', '#ffffff', [-0.26, 0.86, 0.36], [0.07, 0.13, 0.04], [0, 0, 0.4]);
+    if (big) {
+      for (const s of [-1, 1]) part(g, 'cone', '#2f86d6', [s * 0.72, 0.72, 0], [0.12, 0.55, 0.3], [0, 0, -s * 1.2]);
+      for (const [x, z] of [[-0.36, 0.42], [0, 0.56], [0.36, 0.42]]) part(g, 'sphere', '#ffffff', [x, 0.1, z], 0.14);
+    }
+    face(g, 0.68, 0.55, 0.2, 0.09, { brave: big, cheek: '#ff9ac0' });
+    return t => { tip.rotation.z = Math.sin(t * 3) * 0.1; };
+  },
+  cloud(g, st) {   // 구름. 자라면 먹구름
+    const big = st === 2, color = big ? '#aab9d6' : '#ffffff';
+    const puffs = [[0, 0.9, 0, 0.5], [-0.45, 0.8, 0, 0.36], [0.45, 0.8, 0, 0.36], [-0.2, 1.15, -0.05, 0.32], [0.25, 1.2, -0.05, 0.34], [0, 0.68, 0.08, 0.4]];
+    if (big) puffs.push([-0.72, 0.95, 0, 0.26], [0.72, 0.95, 0, 0.26], [0, 1.42, -0.05, 0.28]);
+    for (const [x, y, z, r] of puffs) part(g, 'sphere', color, [x, y, z], r);
+    const drops = [-0.3, 0, 0.3].map(x => part(g, 'sphere', '#58b4ff', [x, 0.2, 0], [0.05, 0.09, 0.05]));
+    face(g, 0.96, 0.47, 0.17, 0.08, { brave: big, cheek: '#7fc4ff' });
+    return t => drops.forEach((d, i) => { const fall = (t * 0.9 + i / 3) % 1; d.position.y = 0.35 - fall * 0.5; d.scale.setScalar(0.06 * (1 - fall)); });
+  },
+  ssak(g, st) {    // 새싹
+    const big = st === 2;
+    part(g, 'sphere', '#9bdb6e', [0, 0.58, 0], 0.58); part(g, 'sphere', '#f4f8cf', [0, 0.44, 0.3], [0.36, 0.32, 0.32]);
+    for (const s of [-1, 1]) part(g, 'sphere', '#5aa845', [s * 0.25, 0.08, 0.1], [0.2, 0.1, 0.26]);
+    const leaves = [-1, 1].map(s => part(g, 'sphere', '#4db848', [s * 0.2, big ? 1.42 : 1.36, 0], [0.15, big ? 0.42 : 0.34, 0.05], [0, 0, -s * 0.55]));
+    if (big) {
+      for (let i = 0; i < 5; i++) part(g, 'sphere', '#ff8fb3', [Math.cos(i * 1.257) * 0.17, 1.72 + Math.sin(i * 1.257) * 0.17, 0.05], 0.13);
+      part(g, 'sphere', '#ffd84a', [0, 1.72, 0.12], 0.1);
+      for (const s of [-1, 1]) part(g, 'sphere', '#4db848', [s * 0.7, 0.55, 0.05], [0.3, 0.1, 0.06], [0, 0, s * 0.3]);
+    }
+    face(g, 0.72, 0.52, 0.2, 0.09, { brave: big, cheek: '#ff9a9a' });
+    return t => leaves.forEach((l, i) => { l.rotation.z = (i ? -0.55 : 0.55) + Math.sin(t * 2) * 0.1; });
+  },
+  dotol(g, st) {   // 도토리
+    const big = st === 2;
+    part(g, 'sphere', '#e6bd85', [0, 0.55, 0], [0.55, 0.57, 0.55]);
+    for (const s of [-1, 1]) part(g, 'sphere', '#b98a55', [s * 0.22, 0.07, 0.1], [0.18, 0.09, 0.24]);
+    part(g, 'half', '#8a5a33', [0, 0.74, 0], [0.63, 0.5, 0.63]);
+    if (big) {
+      for (const [x, y] of [[-0.3, 1.36], [0.3, 1.36], [0, 1.56]]) part(g, 'sphere', '#5cab45', [x, y, 0], 0.27);
+      for (const s of [-1, 1]) part(g, 'sphere', '#e6bd85', [s * 0.6, 0.52, 0.08], [0.15, 0.2, 0.15]);
+    } else part(g, 'cyl', '#6b4423', [0, 1.3, 0], [0.05, 0.18, 0.05]);
+    face(g, 0.52, 0.5, 0.19, 0.09, { brave: big, cheek: '#f59a7a' });
+    return () => {};
+  },
+  jjirit(g, st) {  // 번개 밤송이
+    const big = st === 2, spikes = new THREE.Group(), n = big ? 26 : 16, up = new THREE.Vector3(0, 1, 0);
+    spikes.position.set(0, 0.62, 0); g.add(spikes);
+    part(g, 'sphere', '#ffd93b', [0, 0.62, 0], 0.44);
+    for (let i = 0; i < n; i++) {
+      const y = 1 - (i + 0.5) / n * 2, rad = Math.sqrt(1 - y * y), a = i * 2.39996, dir = new THREE.Vector3(Math.cos(a) * rad, y, Math.sin(a) * rad);
+      if (dir.z > 0.55) continue;   // 얼굴 자리는 비운다
+      const spike = part(spikes, 'cone', big ? '#ffb300' : '#ffc61a', [dir.x * 0.56, dir.y * 0.56, dir.z * 0.56], [0.14, big ? 0.5 : 0.4, 0.14]);
+      spike.quaternion.setFromUnitVectors(up, dir);
+    }
+    for (const s of [-1, 1]) part(g, 'sphere', '#e0a800', [s * 0.18, 0.06, 0.08], [0.14, 0.08, 0.18]);
+    face(g, 0.68, 0.4, 0.15, 0.08, { brave: big, cheek: '#ff9f43' });
+    return t => { spikes.scale.setScalar(1 + Math.sin(t * 10) * 0.03); spikes.rotation.z = Math.sin(t * 1.5) * 0.08; };
+  },
+  bulb(g, st) {    // 반딧불이
+    const big = st === 2;
+    const glow = part(g, 'sphere', '#ffe14a', [0, 0.42, -0.12], big ? 0.42 : 0.33, null, { emissive: '#ffb800', emissiveIntensity: 0.8 });
+    part(g, 'sphere', '#3f5f8a', [0, 0.92, 0.05], 0.36);
+    const wings = [-1, 1].map(s => part(g, 'sphere', '#dff6ff', [s * 0.42, 1.12, -0.12], [0.36, 0.03, 0.2], null, { transparent: true, opacity: 0.65 }));
+    for (const s of [-1, 1]) {
+      part(g, 'cyl', '#2a2140', [s * 0.17, 1.38, 0.1], [0.018, 0.3, 0.018], [0, 0, -s * 0.45]);
+      if (big) part(g, 'sphere', '#ffe14a', [s * 0.25, 1.53, 0.1], 0.07, null, { emissive: '#ffb800', emissiveIntensity: 0.8 });
+    }
+    face(g, 0.96, 0.37, 0.14, 0.075, { brave: big, cheek: '#ffe14a' });
+    return t => { wings.forEach((w, i) => { w.rotation.z = (i ? -1 : 1) * (0.3 + Math.sin(t * 30) * 0.35); }); glow.material.emissiveIntensity = 0.7 + Math.sin(t * 3) * 0.3; };
+  },
+  joyak(g, st) {   // 조약돌
+    const big = st === 2;
+    part(g, 'dode', '#a59b8f', [0, 0.44, 0], [0.64, 0.46, 0.56], [0, 0.31, 0], { flatShading: true });
+    part(g, 'sphere', '#6fb04d', [-0.24, 0.8, 0.1], [0.26, 0.07, 0.2], [0, 0, 0.25]);
+    if (big) {
+      part(g, 'dode', '#b5ab9f', [0, 1.05, 0], [0.38, 0.34, 0.36], [0, 0.31, 0], { flatShading: true });
+      part(g, 'cone6', '#63e0d0', [0, 1.55, 0], [0.12, 0.4, 0.12], null, { flatShading: true, emissive: '#2fb0a0', emissiveIntensity: 0.4 });
+      for (const s of [-1, 1]) part(g, 'dode', '#8d8378', [s * 0.8, 0.5, 0], 0.22, [0, 0, s], { flatShading: true });
+      face(g, 1.08, 0.3, 0.13, 0.07, { brave: true, cheek: '#d98a6a' });
+    } else face(g, 0.5, 0.47, 0.2, 0.09, { cheek: '#d98a6a' });
+    return () => {};
+  },
+  sujeong(g, st) { // 수정
+    const big = st === 2, shiny = { flatShading: true, emissive: '#2fb0a0', emissiveIntensity: 0.25 };
+    part(g, 'hex', '#7fe3d4', [0, 0.5, 0], [0.44, 1, 0.44], [0, Math.PI / 6, 0], shiny);
+    part(g, 'cone6', '#a8f0e4', [0, 1.3, 0], [0.44, 0.6, 0.44], [0, Math.PI / 6, 0], shiny);
+    const sides = big ? [[-1, '#ff9fd0'], [1, '#b79bff']].map(([s, c]) => {
+      const k = new THREE.Group(); k.position.set(s * 0.52, 0.1, -0.1); k.rotation.z = -s * 0.5; g.add(k);
+      part(k, 'hex', c, [0, 0.35, 0], [0.2, 0.7, 0.2], null, { flatShading: true }); part(k, 'cone6', c, [0, 0.85, 0], [0.2, 0.3, 0.2], null, { flatShading: true });
+      return k;
+    }) : [];
+    face(g, 0.55, 0.39, 0.15, 0.08, { brave: big, cheek: '#ff9fd0' });
+    return t => sides.forEach((k, i) => { k.rotation.z = (i ? -0.5 : 0.5) + Math.sin(t * 2 + i) * 0.05; });
+  },
+  pal(g, st) {     // 바람개비
+    const big = st === 2, blades = big ? 6 : 4, wheel = new THREE.Group(), colors = ['#ff8fb3', '#ffd84a', '#5fcfc4', '#5aa9ff', '#b79bff', '#ff9f43'];
+    part(g, 'sphere', '#8fe6da', [0, 0.55, 0], 0.55); part(g, 'sphere', '#eafffb', [0, 0.42, 0.28], [0.34, 0.3, 0.3]);
+    for (const s of [-1, 1]) part(g, 'sphere', '#3fae9f', [s * 0.24, 0.07, 0.1], [0.18, 0.09, 0.24]);
+    part(g, 'cyl', '#2a2140', [0, 1.26, 0], [0.025, 0.4, 0.025]);
+    wheel.position.set(0, 1.52, 0.06); g.add(wheel);
+    for (let i = 0; i < blades; i++) {
+      const a = i * 2 * Math.PI / blades, len = big ? 0.42 : 0.34;
+      part(wheel, 'cone', colors[i], [Math.cos(a) * len * 0.55, Math.sin(a) * len * 0.55, 0], [0.13, len, 0.03], [0, 0, a - Math.PI / 2]);
+    }
+    part(wheel, 'sphere', '#ffffff', [0, 0, 0.03], 0.06);
+    if (big) part(g, 'ring', '#ff8fb3', [0, 0.2, 0], [0.46, 0.46, 0.7], [Math.PI / 2, 0, 0]);
+    face(g, 0.68, 0.5, 0.19, 0.09, { brave: big, cheek: '#ff9ac0' });
+    return t => { wheel.rotation.z = t * 6; };
+  },
+  git(g, st) {     // 깃털 새
+    const big = st === 2;
+    part(g, 'sphere', '#d9f3fb', [0, 0.6, 0], 0.5); part(g, 'sphere', '#ffffff', [0, 0.48, 0.24], [0.3, 0.28, 0.3]);
+    part(g, 'cone', '#ff9f43', [0, 0.62, 0.54], [0.1, 0.22, 0.1], [Math.PI / 2, 0, 0]);
+    const wings = [-1, 1].map(s => part(g, 'sphere', '#9fdcf0', [s * 0.56, 0.66, 0], [big ? 0.42 : 0.3, 0.07, 0.22]));
+    for (const a of big ? [-0.5, 0, 0.5] : [0]) part(g, 'sphere', '#5aa9ff', [a * 0.3, 1.2 - Math.abs(a) * 0.1, 0], [0.05, 0.22, 0.1], [0, 0, -a]);
+    if (big) for (const a of [-0.35, 0, 0.35]) part(g, 'sphere', '#5aa9ff', [a * 0.4, 0.5, -0.62], [0.08, 0.04, 0.32], [0.3, a, 0]);
+    face(g, 0.76, 0.42, 0.16, 0.08, { brave: big, cheek: '#ffb3c7', noMouth: true });
+    return t => wings.forEach((w, i) => { w.rotation.z = (i ? -1 : 1) * (0.2 + Math.sin(t * 12) * 0.5); });
+  },
+};
+function buildMon(id, stage) {
+  const g = new THREE.Group(), inner = new THREE.Group();
+  g.add(inner); inner.scale.setScalar(stage === 2 ? 1.45 : 1);
+  g.userData.anim = BUILD[id](inner, stage); g.userData.inner = inner;
+  return g;
+}
+// 이름표
+const labelCache = new Map();
+function nameLabel(text) {
+  if (!labelCache.has(text)) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+    const g = c.getContext('2d');
+    g.fillStyle = 'rgba(20,28,48,.75)'; g.beginPath(); g.roundRect(8, 8, 240, 48, 24); g.fill();
+    g.fillStyle = '#fff'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 34);
+    labelCache.set(text, new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false }));
+  }
+  const s = new THREE.Sprite(labelCache.get(text)); s.scale.set(1.8, 0.45, 1); return s;
+}
+// 도감에 넣을 작은 사진
+const thumbRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+thumbRenderer.setSize(256, 256);
+const thumbCache = new Map();
+function thumb(id, stage) {
+  const key = id + stage;
+  if (!thumbCache.has(key)) {
+    const s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50), mon = buildMon(id, stage), k = stage === 2 ? 1.45 : 1;
+    s.add(new THREE.HemisphereLight('#ffffff', '#99aacc', 1.3)); const d = new THREE.DirectionalLight('#ffffff', 1.6); d.position.set(2, 4, 5); s.add(d);
+    mon.userData.anim(1); mon.rotation.y = -0.35; s.add(mon);
+    cam.position.set(0, 1.3 * k, 3.9 * k); cam.lookAt(0, 0.82 * k, 0);
+    thumbRenderer.render(s, cam);
+    thumbCache.set(key, thumbRenderer.domElement.toDataURL());
+  }
+  return thumbCache.get(key);
+}
+
+// ----- 탐험가 -----
+const player = new THREE.Group(); scene.add(player);
+const legs = [-1, 1].map(s => part(player, 'cyl', '#3b4a6b', [s * 0.2, 0.42, 0], [0.15, 0.85, 0.15]));
+part(player, 'sphere', '#3fb6a8', [0, 1.25, 0], [0.46, 0.6, 0.36]);
+part(player, 'box', '#ffd166', [0, 1.3, -0.4], [0.5, 0.6, 0.26]);
+const arms = [-1, 1].map(s => part(player, 'cyl', '#3fb6a8', [s * 0.52, 1.25, 0], [0.11, 0.7, 0.11]));
+part(player, 'sphere', '#ffd9b3', [0, 2.08, 0], 0.38);
+part(player, 'half', '#ff9f43', [0, 2.16, 0], [0.41, 0.36, 0.41]);
+part(player, 'cyl', '#ff9f43', [0, 2.17, 0.36], [0.26, 0.05, 0.2]);
+for (const s of [-1, 1]) part(player, 'sphere', '#2a2140', [s * 0.14, 2.06, 0.34], [0.05, 0.07, 0.03]);
+
+// ----- 쉼터: 누르면 별방울을 준다 -----
+const STOP_SPOTS = [[14, 6], [-34, -14], [-30, 34], [44, 26], [42, -30], [-70, -60], [8, -66], [78, -66]];
+const stops = STOP_SPOTS.map(([x, z]) => {
+  const g = new THREE.Group(); g.position.set(x, heightAt(x, z), z); scene.add(g);
+  part(g, 'cyl', '#e8eef7', [0, 0.15, 0], [0.9, 0.3, 0.9]); part(g, 'cyl', '#c8d4e6', [0, 2, 0], [0.13, 3.6, 0.13]);
+  const disc = new THREE.Group(); disc.position.y = 4.5; g.add(disc);
+  const plate = part(disc, 'cyl', '#39b6ff', [0, 0, 0], [0.9, 0.16, 0.9], [Math.PI / 2, 0, 0], { emissive: '#1f8fe0', emissiveIntensity: 0.6 });
+  part(disc, 'ring', '#ffffff', [0, 0, 0], 1.12);
+  colliders.push({ x, z, r: 1 }); obstacles.push({ x, z, r: 1, view: 1.2 });
+  return { x, z, disc, plate, readyAt: 0, spin: 0 };
+});
+
+// ===== 4. 게임 상태 =====
+const SAVE_KEY = 'monchingu3d-save-v1';
+function newState() {
+  return { mode: 'title', dex: emptyDex(), orbs: 12, berries: 3, xp: 0, buddyId: '', buddyStage: 1, done: false, x: 0, z: 20 };
+}
+let G = newState();
+function saveGame() {
+  const { dex, orbs, berries, xp, buddyId, buddyStage, done } = G;
+  localStorage.setItem(SAVE_KEY, JSON.stringify({ dex, orbs, berries, xp, buddyId, buddyStage, done, x: player.position.x, z: player.position.z }));
+}
+const mons = [];            // 세상에 나와 있는 몬친구
+let cur = null;             // 지금 잡으려는 몬친구 (없으면 null)
+let buddy = null;           // 따라다니는 짝꿍 모양 (없으면 null)
+let goal = null;            // 걸어갈 곳 { x, z, range, then }
+let clock = 0, camYaw = 0, camDist = 15;
+const look = new THREE.Vector3(0, 2, 20);
+
+function isCrowded(x, z) { return obstacles.some(o => Math.hypot(o.x - x, o.z - z) < o.r + 1.3); }
+// 몬친구에서 angle 쪽으로 back만큼 떨어진 자리에서 볼 때, 사이를 가리는 것이 없는가
+function isClearView(m, angle, back) {
+  const cx = m.x + Math.sin(angle) * back, cz = m.z + Math.cos(angle) * back;
+  const camY = Math.max(heightAt(cx, cz), WATER_Y) + 2.8, monY = Math.max(heightAt(m.x, m.z), WATER_Y) + 1;
+  for (let i = 1; i < 6; i++) {   // 땅이 솟아서 가리는지
+    const t = i / 6;
+    if (heightAt(m.x + (cx - m.x) * t, m.z + (cz - m.z) * t) > monY + (camY - monY) * t - 0.4) return false;
+  }
+  return !obstacles.some(o => {   // 나무·바위가 사이에 있는지
+    const t = Math.max(0.12, Math.min(1.15, ((o.x - m.x) * (cx - m.x) + (o.z - m.z) * (cz - m.z)) / (back * back)));
+    return Math.hypot(o.x - (m.x + (cx - m.x) * t), o.z - (m.z + (cz - m.z) * t)) < o.view + 0.9;
+  });
+}
+function clearViewAngle(m, back) {
+  const base = Math.atan2(player.position.x - m.x, player.position.z - m.z);
+  for (const turn of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, 3.1]) if (isClearView(m, base + turn, back)) return base + turn;
+  return base;
+}
+function randomSpot(minFromPlayer) {
+  for (let i = 0; i < 60; i++) {
+    const a = Math.random() * 7, r = 8 + Math.sqrt(Math.random()) * (WORLD_RADIUS - 10), x = Math.cos(a) * r, z = Math.sin(a) * r;
+    if (Math.hypot(x - player.position.x, z - player.position.z) >= minFromPlayer && !isCrowded(x, z)) return { x, z };
+  }
+  return { x: 30, z: 30 };
+}
+function spawnMon(id, stage, x, z) {
+  const sp = SPECIES[id], g = buildMon(id, stage), label = nameLabel(sp.names[stage - 1]);
+  label.position.y = (stage === 2 ? 2.95 : 2.15); g.add(label);
+  g.position.set(x, heightAt(x, z), z); g.rotation.y = Math.random() * 6; scene.add(g);
+  const m = { id, stage, g, label, x, z, homeX: x, homeZ: z, tx: x, tz: z, wait: Math.random() * 3, seed: Math.random() * 10, yaw: g.rotation.y, pop: 0, shrink: 1, berry: false, back: 10, viewAngle: 0 };
+  mons.push(m); return m;
+}
+function spawnWild(minFromPlayer) {
+  const { x, z } = randomSpot(minFromPlayer), list = HABITAT[biomeAt(x, z)];
+  const id = list[Math.floor(Math.random() * list.length)];
+  spawnMon(id, Math.random() < grownChance(levelOf(G.xp)) ? 2 : 1, x, z);
+}
+// 탐험가 둘레가 썰렁하면 가장 먼 친구를 가까운 곳으로 옮겨 온다 (뿅 하고 나타난다)
+let crowdTimer = 0;
+function keepCrowd(dt) {
+  if ((crowdTimer -= dt) > 0 || G.mode !== 'explore') return;
+  crowdTimer = 0.5;
+  const p = player.position, dist = m => Math.hypot(m.x - p.x, m.z - p.z);
+  if (mons.filter(m => dist(m) < NEAR_RANGE).length >= NEAR_MIN) return;
+  const far = mons.filter(m => m !== cur).reduce((a, b) => (dist(b) > dist(a) ? b : a));
+  const a = Math.random() * 7, r = 14 + Math.random() * (NEAR_RANGE - 16), x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r;
+  if (Math.hypot(x, z) > WORLD_RADIUS || isCrowded(x, z)) return;
+  const list = HABITAT[biomeAt(x, z)], id = list[Math.floor(Math.random() * list.length)];
+  removeMon(far); spawnMon(id, Math.random() < grownChance(levelOf(G.xp)) ? 2 : 1, x, z);
+}
+function removeMon(m) { scene.remove(m.g); mons.splice(mons.indexOf(m), 1); }
+function canStand(m, x, z) {
+  if (Math.hypot(x, z) > WORLD_RADIUS || isCrowded(x, z)) return false;
+  return SPECIES[m.id].hover > 0 || heightAt(x, z) > WATER_Y + 0.2;
+}
+function updateMons(dt) {
+  for (const m of mons) {
+    const sp = SPECIES[m.id], t = clock + m.seed;
+    m.g.userData.anim(t);
+    m.pop = Math.min(1, m.pop + dt * 3);
+    let hop = 0;
+    if (m !== cur) {
+      const dx = m.tx - m.x, dz = m.tz - m.z, d = Math.hypot(dx, dz);
+      if (d > 0.2) {
+        const step = Math.min(d, dt * (sp.hover ? 2.4 : 1.7));
+        m.x += dx / d * step; m.z += dz / d * step; m.yaw = Math.atan2(dx, dz);
+        hop = sp.hover ? 0 : Math.abs(Math.sin(t * 7)) * 0.28;
+      } else if ((m.wait -= dt) <= 0) {
+        const a = Math.random() * 7, r = 2 + Math.random() * 7, nx = m.homeX + Math.cos(a) * r, nz = m.homeZ + Math.sin(a) * r;
+        if (canStand(m, nx, nz)) { m.tx = nx; m.tz = nz; }
+        m.wait = 1.5 + Math.random() * 4;
+      } else if (Math.hypot(player.position.x - m.x, player.position.z - m.z) < 9) {
+        m.yaw = Math.atan2(player.position.x - m.x, player.position.z - m.z);   // 가까이 오면 쳐다본다
+      }
+    } else m.yaw = Math.atan2(camera.position.x - m.x, camera.position.z - m.z);
+    const ground = Math.max(heightAt(m.x, m.z), WATER_Y);
+    m.g.position.set(m.x, ground + sp.hover + (sp.hover ? Math.sin(t * 2) * 0.15 : 0) + hop, m.z);
+    let turn = m.yaw - m.g.rotation.y; turn = Math.atan2(Math.sin(turn), Math.cos(turn)); m.g.rotation.y += turn * Math.min(1, dt * 8);
+    const squash = 1 + Math.sin(t * 3) * 0.03;
+    const k = m.pop * m.shrink * MON_SCALE;
+    m.g.scale.set(k * (2 - squash), k * squash, k * (2 - squash));
+    m.label.visible = G.mode === 'explore' && camera.position.distanceTo(m.g.position) < 34;
+  }
+}
+
+// ----- 움직임 도우미: 정해진 시간 동안 값을 조금씩 바꾼다 -----
+const tweens = [];
+function tween(ms, fn) { return new Promise(done => tweens.push({ t: 0, ms, fn, done })); }
+const wait = ms => tween(ms, () => {});
+function updateTweens(dtMs) {
+  for (let i = tweens.length - 1; i >= 0; i--) {
+    const tw = tweens[i]; tw.t = Math.min(1, tw.t + dtMs / tw.ms); tw.fn(tw.t);
+    if (tw.t >= 1) { tweens.splice(i, 1); tw.done(); }
+  }
+}
+// 반짝이 가루
+const sparks = [];
+function burst(pos, color, count, speed) {
+  for (let i = 0; i < count; i++) {
+    const m = new THREE.Mesh(GEO.sphere, new THREE.MeshBasicMaterial({ color, transparent: true }));
+    m.position.copy(pos); m.scale.setScalar(0.08 + Math.random() * 0.1); scene.add(m);
+    const a = Math.random() * 7, up = Math.random();
+    sparks.push({ m, v: new THREE.Vector3(Math.cos(a) * (1 - up * 0.5), 0.6 + up, Math.sin(a) * (1 - up * 0.5)).multiplyScalar(speed * (0.5 + Math.random())), life: 0.9 });
+  }
+}
+function updateSparks(dt) {
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const s = sparks[i]; s.life -= dt; s.v.y -= dt * 7; s.m.position.addScaledVector(s.v, dt); s.m.material.opacity = Math.max(0, s.life / 0.9);
+    if (s.life <= 0) { scene.remove(s.m); sparks.splice(i, 1); }
+  }
+}
+let toastTimer = 0;
+function toast(text, ms) {
+  $('toast').textContent = text; $('toast').style.opacity = 1;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').style.opacity = 0; }, ms || 1300);
+}
+function hint(text) { $('hint').textContent = text; $('hint').style.display = text && G.mode === 'explore' ? 'block' : 'none'; }
+let hintText = '';
+function refreshUi() {
+  const explore = G.mode === 'explore', catching = G.mode === 'catch', level = levelOf(G.xp);
+  $('me').style.display = explore ? 'block' : 'none';
+  $('me').innerHTML = `탐험가 Lv.${level}<i><b style="width:${levelProgress(G.xp) * 100}%"></b></i> &nbsp;📖 ${dexTotal(G.dex)}/24`;
+  $('bag').style.display = explore || catching ? 'block' : 'none';
+  $('bag').textContent = `별방울 ${G.orbs}개 · 달콤열매 ${G.berries}개`;
+  $('dexBtn').style.display = explore ? 'block' : 'none';
+  $('run').style.display = $('catchTop').style.display = catching ? 'block' : 'none';
+  $('berryBtn').style.display = catching ? 'block' : 'none';
+  $('joy').classList.toggle('on', explore);
+  hint(hintText);
+}
+
+// ===== 5. 탐험 =====
+const keys = new Set(), joy = { x: 0, y: 0 };
+const KEY_DIR = { ArrowUp: [0, 1], KeyW: [0, 1], ArrowDown: [0, -1], KeyS: [0, -1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
+function moveInput() {
+  let x = joy.x, y = joy.y;
+  for (const k of keys) if (KEY_DIR[k]) { x += KEY_DIR[k][0]; y += KEY_DIR[k][1]; }
+  return { x, y };
+}
+let walkPhase = 0;
+function updatePlayer(dt) {
+  const p = player.position, input = moveInput();
+  let vx = 0, vz = 0;
+  if (input.x || input.y) {
+    goal = null;
+    const len = Math.max(1, Math.hypot(input.x, input.y)), fx = -Math.sin(camYaw), fz = -Math.cos(camYaw);
+    vx = (fx * input.y + -fz * input.x) / len; vz = (fz * input.y + fx * input.x) / len;
+  } else if (goal) {
+    const dx = goal.x - p.x, dz = goal.z - p.z, d = Math.hypot(dx, dz);
+    if (d <= goal.range) { const then = goal.then; goal = null; then(); }
+    else { vx = dx / d; vz = dz / d; }
+  }
+  const moving = vx || vz;
+  if (moving) {
+    let nx = p.x + vx * dt * 9, nz = p.z + vz * dt * 9;
+    for (const c of colliders) {   // 나무·바위에 부딪히면 옆으로 밀려난다
+      const dx = nx - c.x, dz = nz - c.z, d = Math.hypot(dx, dz), min = c.r + 0.5;
+      if (d < min && d > 0.001) { nx = c.x + dx / d * min; nz = c.z + dz / d * min; }
+    }
+    const far = Math.hypot(nx, nz);
+    if (far > WORLD_RADIUS) { nx *= WORLD_RADIUS / far; nz *= WORLD_RADIUS / far; }
+    if (heightAt(nx, nz) > WATER_Y - 0.5) { p.x = nx; p.z = nz; } else goal = null;   // 깊은 물에는 못 들어간다
+    let turn = Math.atan2(vx, vz) - player.rotation.y; turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+    player.rotation.y += turn * Math.min(1, dt * 12);
+    walkPhase += dt * 11;
+  } else walkPhase = 0;
+  const swing = Math.sin(walkPhase) * 0.7;
+  legs[0].rotation.x = swing; legs[1].rotation.x = -swing; arms[0].rotation.x = -swing; arms[1].rotation.x = swing;
+  p.y = Math.max(heightAt(p.x, p.z), WATER_Y - 0.5) + Math.abs(Math.sin(walkPhase)) * 0.08;
+  if (buddy) {   // 짝꿍은 뒤에서 따라온다
+    const bx = p.x - Math.sin(player.rotation.y) * 2.6 + Math.cos(player.rotation.y) * 1.6, bz = p.z - Math.cos(player.rotation.y) * 2.6 - Math.sin(player.rotation.y) * 1.6;
+    const b = buddy.position, dx = bx - b.x, dz = bz - b.z, d = Math.hypot(dx, dz), hover = SPECIES[G.buddyId].hover;
+    if (d > 0.3) { b.x += dx * Math.min(1, dt * 4); b.z += dz * Math.min(1, dt * 4); buddy.rotation.y = Math.atan2(dx, dz); }
+    b.y = Math.max(heightAt(b.x, b.z), WATER_Y) + hover + (d > 0.5 && !hover ? Math.abs(Math.sin(clock * 9)) * 0.25 : 0);
+    buddy.userData.anim(clock);
+  }
+}
+function setBuddy() {
+  if (buddy) scene.remove(buddy);
+  buddy = null;
+  if (!G.buddyId) return;
+  buddy = buildMon(G.buddyId, G.buddyStage); buddy.scale.setScalar(1.1);
+  buddy.position.set(player.position.x - 2, 0, player.position.z - 2); scene.add(buddy);
+}
+function updateStops(dt) {
+  for (const s of stops) {
+    const ready = clock >= s.readyAt;
+    s.spin = Math.max(0, s.spin - dt);
+    s.disc.rotation.y += dt * (1 + s.spin * 14);
+    s.plate.material = mat(ready ? '#39b6ff' : '#b77bff', { emissive: ready ? '#1f8fe0' : '#7a3fd0', emissiveIntensity: 0.6 });
+  }
+}
+function useStop(s) {
+  if (clock < s.readyAt) { toast('조금 뒤에 다시 와요', 900); return; }
+  const orbs = 3 + Math.floor(Math.random() * 3), berry = Math.random() < 0.5 ? 1 : 0;
+  G.orbs += orbs; G.berries += berry; G.xp += 30; s.readyAt = clock + 45; s.spin = 1.5;
+  sfx.stop(); burst(new THREE.Vector3(s.x, heightAt(s.x, s.z) + 4.5, s.z), '#39b6ff', 20, 5);
+  toast(`별방울 +${orbs}` + (berry ? `\n달콤열매 +1` : ''), 1400);
+  if (hintText.includes('쉼터')) hintText = '';
+  refreshUi(); saveGame();
+}
+// 화면에서 누른 자리와 가장 가까운 몬친구·쉼터를 찾는다. 없으면 { kind: '' }
+const v3 = new THREE.Vector3();
+function pickAt(sx, sy) {
+  let best = { kind: '', d: 80 };
+  const test = (kind, ref, x, y, z) => {
+    v3.set(x, y, z).project(camera);
+    if (v3.z > 1) return;
+    const d = Math.hypot((v3.x + 1) / 2 * innerWidth - sx, (1 - v3.y) / 2 * innerHeight - sy);
+    if (d < best.d) best = { kind, ref, d };
+  };
+  for (const m of mons) test('mon', m, m.g.position.x, m.g.position.y + monHeight(m), m.g.position.z);
+  for (const s of stops) test('stop', s, s.x, heightAt(s.x, s.z) + 4.5, s.z);
+  return best;
+}
+const raycaster = new THREE.Raycaster();
+function tapWorld(sx, sy) {
+  const hit = pickAt(sx, sy);
+  if (hit.kind === 'mon') { sfx.tap(); goal = { x: hit.ref.x, z: hit.ref.z, range: 10, then: () => startCatch(hit.ref) }; return; }
+  if (hit.kind === 'stop') { sfx.tap(); goal = { x: hit.ref.x, z: hit.ref.z, range: 5, then: () => useStop(hit.ref) }; return; }
+  raycaster.setFromCamera(new THREE.Vector2(sx / innerWidth * 2 - 1, 1 - sy / innerHeight * 2), camera);
+  const ground0 = raycaster.intersectObject(ground)[0];
+  if (ground0) goal = { x: ground0.point.x, z: ground0.point.z, range: 0.4, then: () => {} };
+}
+function nearestMon(range) {
+  let best = null, bestD = range;
+  for (const m of mons) { const d = Math.hypot(m.x - player.position.x, m.z - player.position.z); if (d < bestD) { best = m; bestD = d; } }
+  return best;
+}
+
+// ===== 6. 잡기 =====
+const orb = new THREE.Group();
+part(orb, 'sphere', '#58d6c4', [0, 0, 0], 1, null, { emissive: '#1f9f90', emissiveIntensity: 0.25 });
+part(orb, 'ring', '#ffffff', [0, 0, 0], 1.02, [Math.PI / 2, 0, 0]);
+part(orb, 'sphere', '#ffd84a', [0, 0, 0.92], [0.32, 0.32, 0.14], null, { emissive: '#ffb800', emissiveIntensity: 0.5 });
+const ORB_HOME = new THREE.Vector3(0, -1.05, -3.2);
+orb.visible = false; camera.add(orb); orb.position.copy(ORB_HOME); orb.scale.setScalar(0.34);
+const ringOuter = new THREE.Mesh(new THREE.RingGeometry(0.95, 1, 48), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, depthTest: false, side: THREE.DoubleSide }));
+const ringInner = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 48), new THREE.MeshBasicMaterial({ color: '#6fe36f', transparent: true, depthTest: false, side: THREE.DoubleSide }));
+ringOuter.renderOrder = ringInner.renderOrder = 5; ringOuter.visible = ringInner.visible = false; scene.add(ringOuter, ringInner);
+let ringScale = 1, orbBusy = false;
+const monHeight = m => (m.stage === 2 ? 1.2 : 0.8) * MON_SCALE;   // 몸 가운데 높이
+const monCenter = m => new THREE.Vector3(m.g.position.x, m.g.position.y + monHeight(m), m.g.position.z);
+
+function startCatch(m) {
+  if (G.mode !== 'explore' || !mons.includes(m)) return;
+  if (G.orbs < 1) { toast('별방울이 없어요!\n파란 쉼터를 눌러 보세요', 1800); return; }
+  cur = m; G.mode = 'catch'; goal = null; orbBusy = false; m.berry = false;
+  m.back = m.stage === 2 ? 13 : 10; m.viewAngle = clearViewAngle(m, m.back);
+  G.dex[m.id].seen = true;
+  player.visible = false; if (buddy) buddy.visible = false;
+  orb.visible = true; orb.position.copy(ORB_HOME); ringOuter.visible = ringInner.visible = true;
+  const sp = SPECIES[m.id], type = TYPES[sp.type];
+  $('catchTop').innerHTML = `${sp.names[m.stage - 1]}<em style="background:${type.color}">${type.name}</em><small>별방울을 위로 밀어서 던져요 (스페이스도 돼요)</small>`;
+  ringInner.material.color.set(m.stage === 2 ? '#ff9f43' : '#6fe36f');
+  sfx.meet(); refreshUi(); refreshBerryBtn();
+}
+function refreshBerryBtn() {
+  $('berryBtn').textContent = cur && cur.berry ? '🍓 맛있게 먹는 중' : `🍓 달콤열매 주기 (${G.berries})`;
+  $('berryBtn').disabled = !cur || cur.berry || G.berries < 1;
+}
+function endCatch() {
+  cur = null; G.mode = 'explore';
+  player.visible = true; if (buddy) buddy.visible = true;
+  orb.visible = false; ringOuter.visible = ringInner.visible = false;
+  refreshUi(); saveGame();
+}
+function updateCatch(dt) {
+  if (!cur) return;
+  ringScale = 1 - ((clock * 0.6) % 1) * 0.75;
+  const c = monCenter(cur), base = (cur.stage === 2 ? 1.7 : 1.25) * MON_SCALE;
+  for (const r of [ringOuter, ringInner]) { r.position.copy(c); r.quaternion.copy(camera.quaternion); r.visible = !orbBusy; }
+  ringOuter.scale.setScalar(base); ringInner.scale.setScalar(base * ringScale);
+  if (!orbBusy && !drag) { orb.position.lerp(ORB_HOME, Math.min(1, dt * 10)); orb.rotation.y += dt * 1.5; }
+}
+// power: 던진 세기(0.5~1.25가 알맞음), aim: 옆으로 빗나간 정도
+async function throwOrb(power, aim) {
+  if (!cur || orbBusy) return;
+  orbBusy = true; G.orbs--; refreshUi(); sfx.throwOrb();
+  const m = cur, hit = isHit(power, aim), grade = throwGrade(ringScale), start = orb.getWorldPosition(new THREE.Vector3());
+  const side = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), forward = camera.getWorldDirection(new THREE.Vector3());
+  const end = monCenter(m);
+  if (!hit) end.addScaledVector(side, aim * 9).addScaledVector(forward, (power - 0.85) * 9).setY(heightAt(end.x, end.z) + 0.2);
+  scene.attach(orb);
+  await tween(520, t => { orb.position.lerpVectors(start, end, t); orb.position.y += Math.sin(t * Math.PI) * 2.6; orb.rotation.x -= 0.4; });
+  if (!hit) {
+    sfx.miss(); toast(power < 0.5 ? '조금 더 세게!' : power > 1.25 ? '너무 셌어요!' : '아깝다!', 900);
+    await tween(300, t => { orb.position.y += Math.sin(t * Math.PI) * 0.05; orb.scale.setScalar(0.34 * (1 - t)); });
+    return resetOrb();
+  }
+  sfx.hit(); toast(GRADE[grade].label, 800); burst(end, '#ffffff', 14, 4);
+  await tween(280, t => { m.shrink = 1 - t; });
+  const floor = Math.max(heightAt(m.x, m.z), WATER_Y) + 0.34;
+  await tween(320, t => { orb.position.y = end.y + (floor - end.y) * t * t; });
+  const success = Math.random() < catchChance(m.stage, grade, m.berry), wobbles = success ? 3 : 1 + Math.floor(Math.random() * 2);
+  m.berry = false;
+  for (let i = 0; i < wobbles; i++) { sfx.wobble(); await tween(420, t => { orb.rotation.z = Math.sin(t * Math.PI * 2) * 0.5; }); await wait(260); }
+  if (success) {
+    sfx.caught(); burst(orb.position, '#ffd84a', 34, 6);
+    await wait(500);
+    return caught(m);
+  }
+  sfx.pop(); burst(orb.position, '#58d6c4', 16, 4); orb.visible = false;
+  await tween(260, t => { m.shrink = t; });
+  if (Math.random() < (m.stage === 2 ? 0.22 : 0.12) || G.orbs < 1) {
+    toast(G.orbs < 1 ? '별방울이 다 떨어졌어요!' : `${J.ig(SPECIES[m.id].names[m.stage - 1])} 달아났어요!`, 1500);
+    await tween(350, t => { m.shrink = 1 - t; });
+    burst(monCenter(m), '#ffffff', 16, 3); removeMon(m); setTimeout(() => spawnWild(30), 5000);
+    resetOrb(); return endCatch();
+  }
+  toast('앗! 빠져나왔어요', 900);
+  resetOrb(); refreshBerryBtn();
+}
+function resetOrb() {
+  camera.attach(orb); orb.position.copy(ORB_HOME); orb.rotation.set(0, 0, 0); orb.scale.setScalar(0.34);
+  orb.visible = G.mode === 'catch'; orbBusy = false;
+  if (cur && G.orbs < 1) { toast('별방울이 다 떨어졌어요!', 1400); endCatch(); }
+}
+function caught(m) {
+  const entry = G.dex[m.id], isNew = !entry.got[m.stage - 1], name = SPECIES[m.id].names[m.stage - 1], before = levelOf(G.xp);
+  entry.seen = true; entry.got[m.stage - 1] = true; entry.count++; entry.candy += CANDY_PER_CATCH;
+  G.xp += isNew ? 500 : 100;
+  if (!G.buddyId) { G.buddyId = m.id; G.buddyStage = m.stage; }
+  removeMon(m); setTimeout(() => spawnWild(30), 4000);
+  resetOrb(); cur = null; G.mode = 'result';
+  player.visible = true; orb.visible = false; ringOuter.visible = ringInner.visible = false;
+  setBuddy(); refreshUi(); saveGame();
+  const lines = [`별사탕 +${CANDY_PER_CATCH} (모은 것 ${entry.candy}개)`];
+  if (isNew) lines.unshift('✨ 도감에 새로 올라갔어요!');
+  if (levelOf(G.xp) > before) lines.push(`탐험가 레벨이 ${levelOf(G.xp)}(으)로 올랐어요!`);
+  if (entry.candy >= CANDY_TO_GROW && !entry.got[1]) lines.push('별사탕이 모였어요. 도감에서 자라게 할 수 있어요!');
+  showResult(`야호! ${J.er(name)} 잡았다!`, thumb(m.id, m.stage), lines);
+}
+function showResult(title, img, lines) {
+  $('result').innerHTML = `<img src="${img}" alt=""><h2>${title}</h2><p>${lines.join('\n')}</p><button id="okBtn">좋아!</button>`;
+  $('result').style.display = 'flex';
+  $('okBtn').onclick = closeResult;
+}
+function closeResult() {
+  if ($('result').style.display !== 'flex') return;
+  $('result').style.display = 'none'; G.mode = 'explore';
+  if (hintText.includes('첫 친구')) hintText = '파란 쉼터를 누르면 별방울을 받아요 · 📖 도감에서 친구를 키워요';
+  if (!G.done && dexTotal(G.dex) === 24) { G.done = true; saveGame(); sfx.grow(); showResult('도감 완성!', thumb(G.buddyId, G.buddyStage), ['몬친구 24가지 모습을 모두 모았어요.', '당신은 최고의 탐험가!']); return; }
+  refreshUi();
+}
+
+// ----- 도감 -----
+function openDex() {
+  if (G.mode !== 'explore') return;
+  G.mode = 'dex'; refreshUi(); renderDex(); $('dex').style.display = 'block';
+}
+function renderDex() {
+  $('dex').innerHTML = `<h2>몬친구 도감 <small>모은 모습 ${dexTotal(G.dex)} / 24 · 별사탕 ${CANDY_TO_GROW}개로 자라게 해요</small><button id="dexClose">닫기</button></h2>
+    <div id="dexGrid">${SPECIES_IDS.map(id => {
+      const sp = SPECIES[id], e = G.dex[id], type = TYPES[sp.type];
+      if (!e.seen) return `<div class="card"><div class="pair"><img class="dark" src="${thumb(id, 1)}" alt=""></div><b>？？？</b><small>아직 못 만났어요</small></div>`;
+      const canGrow = e.got[0] && !e.got[1] && e.candy >= CANDY_TO_GROW;
+      return `<div class="card ${e.got[0] || e.got[1] ? 'got' : ''}">
+        <div class="pair"><img class="${e.got[0] ? '' : 'dark'}" src="${thumb(id, 1)}" alt=""><img class="${e.got[1] ? '' : 'dark'}" src="${thumb(id, 2)}" alt=""></div>
+        <b>${sp.names[0]} → ${e.got[1] ? sp.names[1] : '？'}</b>
+        <small><em style="background:${type.color}">${type.name}</em> 잡은 수 ${e.count} · 별사탕 ${e.candy}</small>
+        ${e.got[0] && !e.got[1] ? `<button data-grow="${id}" ${canGrow ? '' : 'disabled'}>자라게 하기 (${Math.min(e.candy, CANDY_TO_GROW)}/${CANDY_TO_GROW})</button>` : ''}
+        ${e.got[0] || e.got[1] ? `<button data-buddy="${id}" ${G.buddyId === id ? 'disabled' : ''}>${G.buddyId === id ? '지금 짝꿍' : '짝꿍 삼기'}</button>` : ''}
+      </div>`;
+    }).join('')}</div>`;
+  $('dexClose').onclick = closeDex;
+  for (const b of $('dex').querySelectorAll('[data-grow]')) b.onclick = () => growUp(b.dataset.grow);
+  for (const b of $('dex').querySelectorAll('[data-buddy]')) b.onclick = () => {
+    G.buddyId = b.dataset.buddy; G.buddyStage = G.dex[G.buddyId].got[1] ? 2 : 1; sfx.tap(); setBuddy(); saveGame(); renderDex();
+  };
+}
+function closeDex() {
+  if ($('dex').style.display !== 'block') return;
+  $('dex').style.display = 'none'; G.mode = 'explore'; refreshUi();
+}
+function growUp(id) {
+  const e = G.dex[id], [young, grown] = SPECIES[id].names;
+  e.candy -= CANDY_TO_GROW; e.got[1] = true; G.xp += 300;
+  if (G.buddyId === id) { G.buddyStage = 2; setBuddy(); }
+  sfx.grow(); saveGame();
+  $('dex').style.display = 'none'; G.mode = 'result';
+  showResult(`${J.ig(young)} ${J.ro(grown)} 자라났다!`, thumb(id, 2), ['✨ 도감에 새 모습이 올라갔어요!']);
+}
+
+// ===== 7. 입력 =====
+let drag = null;   // 누르고 있는 손가락·마우스 (없으면 null)
+const view = $('view');
+view.addEventListener('pointerdown', e => {
+  initAudio();
+  if (G.mode !== 'explore' && G.mode !== 'catch') return;
+  view.setPointerCapture(e.pointerId);
+  drag = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: false, samples: [{ t: performance.now(), x: e.clientX, y: e.clientY }] };
+});
+view.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x;
+  drag.x = e.clientX; drag.y = e.clientY;
+  if (Math.hypot(drag.x - drag.x0, drag.y - drag.y0) > 8) drag.moved = true;
+  if (G.mode === 'explore' && drag.moved) camYaw -= dx * 0.006;
+  if (G.mode === 'catch' && !orbBusy) {   // 별방울이 손가락을 따라온다
+    const h = Math.tan(camera.fov * Math.PI / 360) * 3.2;
+    orb.position.set((e.clientX / innerWidth * 2 - 1) * h * camera.aspect, (1 - e.clientY / innerHeight * 2) * h, -3.2);
+    drag.samples.push({ t: performance.now(), x: e.clientX, y: e.clientY });
+    while (drag.samples.length > 2 && drag.samples[0].t < performance.now() - 130) drag.samples.shift();
+  }
+});
+function releaseDrag() {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (G.mode === 'explore' && !d.moved) tapWorld(d.x, d.y);
+  if (G.mode !== 'catch' || orbBusy) return;
+  const first = d.samples[0], last = d.samples[d.samples.length - 1], sec = Math.max(0.016, (last.t - first.t) / 1000);
+  const up = (first.y - last.y) / innerHeight / sec, sideways = (last.x - first.x) / innerHeight / sec;
+  const pushed = (d.y0 - d.y) / innerHeight;   // 천천히 밀어 올렸다 놓아도 던져진다
+  if (up > 0.45) throwOrb(up / 2.1, sideways / up);
+  else if (pushed > 0.15) throwOrb(pushed * 2.3, (d.x - d.x0) / innerHeight / pushed);
+}
+view.addEventListener('pointerup', releaseDrag); view.addEventListener('pointercancel', releaseDrag);
+view.addEventListener('wheel', e => { camDist = Math.max(8, Math.min(26, camDist + e.deltaY * 0.01)); }, { passive: true });
+addEventListener('keydown', e => {
+  if (KEY_DIR[e.code] || e.code === 'Space') e.preventDefault();
+  if (e.repeat) return;
+  keys.add(e.code);
+  if (e.code === 'KeyQ') camYaw += 0.5;
+  if (e.code === 'KeyE') camYaw -= 0.5;
+  if (e.code === 'Escape') { closeDex(); if (G.mode === 'catch' && !orbBusy) endCatch(); }
+  if (e.code === 'Space' || e.code === 'Enter') {
+    if (G.mode === 'result') closeResult();
+    else if (G.mode === 'catch') throwOrb(0.85, 0);
+    else if (G.mode === 'explore') { const m = nearestMon(14); if (m) goal = { x: m.x, z: m.z, range: 10, then: () => startCatch(m) }; }
+  }
+});
+addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+{
+  const pad = $('joy'), knob = pad.firstElementChild;
+  const set = e => {
+    const r = pad.getBoundingClientRect(), x = (e.clientX - r.left - 60) / 45, y = (e.clientY - r.top - 60) / 45, len = Math.max(1, Math.hypot(x, y));
+    joy.x = x / len; joy.y = -y / len; knob.style.transform = `translate(${joy.x * 35}px, ${-joy.y * 35}px)`;
+  };
+  const end = () => { joy.x = joy.y = 0; knob.style.transform = ''; };
+  pad.addEventListener('pointerdown', e => { pad.setPointerCapture(e.pointerId); set(e); });
+  pad.addEventListener('pointermove', e => { if (pad.hasPointerCapture(e.pointerId)) set(e); });
+  pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
+}
+$('dexBtn').onclick = openDex;
+$('run').onclick = () => { if (!orbBusy) endCatch(); };
+$('berryBtn').onclick = () => {
+  if (!cur || cur.berry || G.berries < 1) return;
+  G.berries--; cur.berry = true; sfx.berry(); burst(monCenter(cur), '#ff8fb3', 12, 3); toast('냠냠! 더 잘 잡혀요', 900);
+  refreshUi(); refreshBerryBtn();
+};
+$('sound').onclick = () => {
+  initAudio(); soundOn = !soundOn; localStorage.setItem('mon-sound', soundOn ? '1' : '0');
+  if (master) master.gain.value = soundOn ? 0.5 : 0;
+  $('sound').textContent = soundOn ? '🔊' : '🔇';
+};
+$('sound').textContent = soundOn ? '🔊' : '🔇';
+
+// ===== 8. 시작과 매 장면 =====
+function beginExplore() {
+  initAudio(); musicOn = true;
+  $('title').style.display = 'none'; G.mode = 'explore';
+  player.position.set(G.x, 0, G.z); look.set(G.x, 2, G.z);
+  setBuddy(); refreshUi();
+}
+$('contBtn').onclick = () => { G = Object.assign(newState(), JSON.parse(localStorage.getItem(SAVE_KEY))); beginExplore(); };
+$('startBtn').onclick = () => {
+  G = newState();
+  hintText = '첫 친구를 골라 눌러 보세요! 가까이 가서 별방울을 던져요';
+  STARTERS.forEach((id, i) => spawnMon(id, 1, (i - 1) * 4.5, 11));   // 눈앞에 세 친구가 기다린다
+  beginExplore();
+};
+$('contBtn').style.display = localStorage.getItem(SAVE_KEY) ? 'block' : 'none';
+for (let i = 0; i < MON_COUNT; i++) spawnWild(12);
+player.position.set(0, heightAt(0, 20), 20);
+$('loading').style.display = 'none';
+
+const desired = new THREE.Vector3(), wantLook = new THREE.Vector3();
+let last = performance.now();
+function frame(now) {
+  const dtMs = Math.min(50, now - last), dt = dtMs / 1000; last = now; clock += dt;
+  updateTweens(dtMs); updateSparks(dt); updateStops(dt);
+  if (G.mode === 'explore') updatePlayer(dt);
+  updateMons(dt); updateCatch(dt); keepCrowd(dt);
+  const p = player.position;
+  if (G.mode === 'title') {   // 처음 화면: 세상을 천천히 둘러본다
+    camYaw += dt * 0.08;
+    desired.set(Math.sin(camYaw) * 30, 16, 20 + Math.cos(camYaw) * 30); wantLook.set(0, 2, 20);
+  } else if (cur) {           // 잡을 때: 몬친구를 마주 본다
+    desired.set(cur.x + Math.sin(cur.viewAngle) * cur.back, 0, cur.z + Math.cos(cur.viewAngle) * cur.back); desired.y = Math.max(heightAt(desired.x, desired.z), WATER_Y) + 2.8;
+    wantLook.copy(monCenter(cur)); wantLook.y += 0.5;
+  } else {                    // 탐험: 뒤에서 내려다본다
+    desired.set(p.x + Math.sin(camYaw) * camDist * 0.78, p.y + camDist * 0.62, p.z + Math.cos(camYaw) * camDist * 0.78);
+    desired.y = Math.max(desired.y, heightAt(desired.x, desired.z) + 2);
+    wantLook.set(p.x, p.y + 1.8, p.z);
+  }
+  const ease = 1 - Math.exp(-dt * 6);
+  camera.position.lerp(desired, ease); look.lerp(wantLook, ease); camera.lookAt(look);
+  sun.position.set(p.x + 40, p.y + 70, p.z + 25); sun.target.position.copy(p);
+  water.position.y = WATER_Y + Math.sin(clock * 0.8) * 0.06;
+  for (const c of clouds) { c.position.x += dt * 1.2; if (c.position.x > 220) c.position.x = -220; }
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+Object.assign(window, { __game: { get G() { return G; }, mons, stops, player, startCatch, throwOrb, openDex, closeDex, closeResult, useStop, get cur() { return cur; }, THREE, camera } });
+</script>
+</body>
+</html>
