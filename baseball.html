@@ -47,14 +47,44 @@
   .sprow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: min(560px, 90%); }
   .sprow button { font-size: 18px; padding: 9px 4px; background: #fff; color: #222; }
   .sprow button.on { background: #ffd166; outline: 3px solid #fff; }
-  #spPitchers { grid-template-columns: repeat(5, 1fr); }
+  #spPitchers, #spBatters { grid-template-columns: repeat(2, 170px); justify-content: center; }
+  .sprow button.sigCard { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px 12px;
+    background: linear-gradient(160deg, #fff6d6, #f3c64e 55%, #b8860b); border: 3px solid var(--team); border-radius: 12px; }
+  .sprow button.sigCard.on { outline: 4px solid #fff; box-shadow: 0 0 18px #ffd166; transform: translateY(-3px); }
+  .sigCard .cTag { font-size: 13px; font-weight: bold; color: #fff; background: var(--team); border-radius: 6px; padding: 1px 8px; }
+  .sigCard .cNo { font-size: 34px; font-weight: 900; color: var(--team); line-height: 1.1; }
+  .sigCard .cName { font-size: 21px; font-weight: bold; }
+  .sigCard .cStat { font-size: 13px; color: #333; }
   #spDone { font-size: 20px; padding: 11px 26px; background: #ffd166; color: #222; }
   #spDone:disabled { opacity: .35; cursor: default; }
   #drawCols > div { display: flex; flex-direction: column; align-items: stretch; min-width: 190px; }
-  #drawCols li.rolling { color: #ffd166; }
-  .drawBtn { margin-top: 8px; font-size: 19px; padding: 10px 12px; background: #fff; color: #222; }
-  .drawBtn:disabled, #playBall:disabled { opacity: .35; cursor: default; }
   #playBall { font-size: 24px; padding: 12px 36px; background: #ffd166; color: #222; }
+  #menu { gap: 10px; }
+  #menu button.small { font-size: 17px; padding: 9px 14px; width: auto; }
+  #lbTitle { font-size: 30px; }
+  .lgrow { display: flex; gap: 10px; align-items: center; }
+  .lgcol { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .lgcol button, .lgrow button { font-size: 19px; padding: 10px 18px; background: #fff; color: #222; }
+  .lgcol button { width: 360px; }
+  #lgNick { font-size: 20px; padding: 9px 12px; border-radius: 10px; border: 0; width: 220px; }
+  .note { margin: 0; font-size: 14px; opacity: .75; }
+  #lgMsg { color: #ffd166; opacity: 1; min-height: 18px; }
+  .bigBtn { font-size: 21px !important; padding: 11px 28px !important; background: #ffd166 !important; color: #222 !important; }
+  #htPrev:disabled { opacity: .3; cursor: default; }
+  #ldBar { width: 420px; height: 22px; background: rgba(255,255,255,.15); border-radius: 11px; overflow: hidden; }
+  #ldFill { height: 100%; width: 0; background: linear-gradient(90deg, #ffd166, #f3a73b); transition: width .2s; }
+  #ldText { margin: 0; font-size: 18px; }
+  #htBody { width: min(620px, 90%); font-size: 19px; line-height: 1.6; text-align: left; }
+  #htBody li { margin-bottom: 4px; }
+  .cardgrid { display: grid; grid-template-columns: repeat(6, 92px); gap: 6px; max-height: 470px; overflow: auto; padding: 4px; }
+  .mini { border-radius: 8px; padding: 4px 2px 5px; text-align: center; color: #222; border: 2px solid var(--team); background: #f4f4f4; }
+  .mini.sig { background: linear-gradient(160deg, #fff6d6, #f3c64e 55%, #b8860b); border-width: 3px; }
+  .mini b { display: block; font-size: 20px; color: var(--team); line-height: 1.1; }
+  .mini span { display: block; font-size: 14px; font-weight: bold; }
+  #lbLevel { font-size: 20px !important; color: #ffd166; opacity: 1 !important; font-weight: bold; }
+  .mini em { display: block; font-style: normal; font-size: 12px; font-weight: bold; color: #333; }
+  .mini i.exp { display: block; height: 5px; margin: 2px 6px 0; border-radius: 3px; background: linear-gradient(90deg, #2bb24c var(--p), rgba(0,0,0,.15) var(--p)); }
+  .mini small { display: block; font-size: 11px; opacity: .75; }
 </style>
 </head>
 <body>
@@ -63,13 +93,48 @@
 <div id="guide"></div>
 <div id="wrap">
   <canvas id="c" width="1000" height="780"></canvas>
-  <div id="menu">
-    <h2>누구랑 할까요?</h2>
-    <button data-mode="friend">👫 친구와 하기</button>
-    <p>한 컴퓨터로 번갈아 투수·타자</p>
-    <button data-mode="ai">🤖 AI와 하기</button>
-    <p>내가 먼저 공격, AI는 나중 공격</p>
-    <p style="font-size:12px;opacity:.55;margin-top:16px">관중 소리: Work With Sounds / Torsten Nilsson (CC BY 4.0, Wikimedia Commons)</p>
+  <div id="login" class="panel">
+    <h2>⚾ 우리아이 AI 공방 야구</h2>
+    <div id="lgSaved" class="lgcol"></div>
+    <p id="lgNewTitle">처음이면 별명을 정하세요</p>
+    <div class="lgrow"><input id="lgNick" maxlength="10" placeholder="별명 (2~10글자)" autocomplete="off"><button id="lgGo">시작하기</button></div>
+    <p id="lgMsg" class="note"></p>
+    <p class="note">진짜 이름 대신 별명을 써요. 기록은 이 컴퓨터(브라우저)에만 저장돼요.</p>
+  </div>
+  <div id="loading" class="panel" style="display:none">
+    <h2>⚾ 경기장 준비 중...</h2>
+    <div id="ldBar"><div id="ldFill"></div></div>
+    <p id="ldText"></p>
+    <p id="ldTip" class="note"></p>
+  </div>
+  <div id="gift" class="panel" style="display:none">
+    <h2>🎁 1성 카드를 받았어요!</h2>
+    <p id="gfSub"></p>
+    <div id="gfGrid" class="cardgrid"></div>
+    <button id="gfDone" class="bigBtn">다음 → 하는 법 보기</button>
+  </div>
+  <div id="howto" class="panel" style="display:none">
+    <h2 id="htTitle"></h2>
+    <div id="htBody"></div>
+    <p id="htPage" class="note"></p>
+    <div class="lgrow"><button id="htPrev">◀ 이전</button><button id="htNext" class="bigBtn">다음 ▶</button></div>
+  </div>
+  <div id="myCards" class="panel" style="display:none">
+    <h2>🃏 내 카드</h2>
+    <p id="mcSub"></p>
+    <div id="mcGrid" class="cardgrid"></div>
+    <button id="mcBack" class="bigBtn">◀ 로비로</button>
+  </div>
+  <div id="menu" style="display:none">
+    <h2 id="lbTitle"></h2>
+    <p id="lbLevel"></p>
+    <p id="lbRecord"></p>
+    <button id="lbAi">🤖 AI와 경기</button>
+    <p>내가 먼저 공격, AI는 나중 공격 · 전적에 기록돼요</p>
+    <button id="lbFriend">👫 친구와 경기</button>
+    <p>한 컴퓨터로 번갈아 투수·타자 · 친구는 팀을 골라요</p>
+    <div class="lgrow"><button id="lbCards" class="small">🃏 내 카드</button><button id="lbHow" class="small">❓ 하는 법</button><button id="lbOut" class="small">🚪 다른 별명</button></div>
+    <p style="font-size:12px;opacity:.55;margin-top:6px">관중 소리: Work With Sounds / Torsten Nilsson (CC BY 4.0, Wikimedia Commons)</p>
   </div>
   <div id="teamPick" class="panel" style="display:none">
     <h2 id="tpTitle"></h2>
@@ -79,12 +144,12 @@
     <h2 id="spTitle"></h2>
     <p>⚾ 투수 1명</p><div id="spPitchers" class="sprow"></div>
     <p>🏏 타자 1명 (4번 타자가 돼요)</p><div id="spBatters" class="sprow"></div>
-    <button id="spDone">정했어요 → 나머지는 뽑기 🎲</button>
+    <button id="spDone">정했어요</button>
   </div>
   <div id="draw" class="panel" style="display:none">
-    <h2>🎲 선수 뽑기</h2>
+    <h2>📋 출전 선수</h2>
     <div id="drawCols"></div>
-    <p style="margin:0;font-size:15px;opacity:.75">⭐ 고른 주요 선수 · 🎲 뽑기로 온 선수</p>
+    <p style="margin:0;font-size:15px;opacity:.75">✍️ 시그니처 카드 · ★1 1성 카드</p>
     <button id="playBall">⚾ 경기 시작</button>
   </div>
 </div>
@@ -142,64 +207,205 @@ const VIEW = { x: 100, y: 220 };                       // 화면 좌표를 왼�
 let TEAM_COLOR = { A: '#c0392b', B: '#1f4fa8' };   // 팀을 고르면 그 팀 색으로 바뀜
 
 // ═════════════════════════════════════════════
-// KBO 10개 팀. pitchers · batters = 고를 수 있는 선수. 주요 선수(투수 1 · 타자 1)는 사람이 고르고 나머지 타자는 뽑기
+// KBO 10개 팀 (2026 시즌). pitchers · batters = 고를 수 있는 선수, nums = 등번호(KBO 선수 조회 · 나무위키 2026-11 확인),
+// sig = 시그니처 카드 후보: 2026 정규시즌에 팀에서 가장 잘한 타자 2 · 투수 2 (KBO 공식 기록실 2026-11-28 확인). 주요 선수(투수 1 · 타자 1)는 사람이 고르고 나머지 타자는 뽑기
 // ═════════════════════════════════════════════
 const TEAMS = [
-  { id: 'kia',     name: 'KIA 타이거즈',  short: 'KIA',  color: '#ea0029', pitchers: ['양현종', '이의리', '윤영철', '김도현', '정해영'],
-    batters: ['김도영', '나성범', '김선빈', '김태군', '한준수', '오선우', '김호령', '윤도현', '김석환', '이창진', '박민', '김규성'] },
-  { id: 'samsung', name: '삼성 라이온즈', short: '삼성', color: '#074ca1', pitchers: ['원태인', '최원태', '이승현', '배찬승', '김재윤'],
-    batters: ['구자욱', '김영웅', '강민호', '최형우', '김지찬', '이재현', '김성윤', '류지혁', '김헌곤', '이성규', '전병우', '박승규'] },
-  { id: 'lg',      name: 'LG 트윈스',     short: 'LG',   color: '#c30452', pitchers: ['임찬규', '손주영', '송승기', '김영우', '유영찬'],
-    batters: ['홍창기', '문보경', '박해민', '오지환', '신민재', '박동원', '문성주', '구본혁', '천성호', '이주헌', '최원영', '송찬의'] },
-  { id: 'doosan',  name: '두산 베어스',   short: '두산', color: '#1a1748', pitchers: ['곽빈', '최승용', '이영하', '최원준', '김택연'],
-    batters: ['양의지', '정수빈', '양석환', '강승호', '박찬호', '이유찬', '박준순', '오명진', '조수행', '김민석', '안재석', '김기연'] },
-  { id: 'kt',      name: 'KT 위즈',       short: 'KT',   color: '#3a3a3a', pitchers: ['고영표', '소형준', '오원석', '배제성', '박영현'],
-    batters: ['안현민', '허경민', '김현수', '최원준', '김상수', '장성우', '배정대', '김민혁', '문상철', '권동진', '오윤석', '한승택'] },
-  { id: 'ssg',     name: 'SSG 랜더스',    short: 'SSG',  color: '#ce0e2d', pitchers: ['김광현', '문승원', '이로운', '노경은', '조병현'],
-    batters: ['최정', '박성한', '최지훈', '한유섬', '김재환', '이지영', '조형우', '정준재', '고명준', '오태곤', '김성욱', '안상현'] },
-  { id: 'lotte',   name: '롯데 자이언츠', short: '롯데', color: '#0a2a5e', pitchers: ['박세웅', '나균안', '이민석', '정철원', '김원중'],
-    batters: ['전준우', '윤동희', '고승민', '나승엽', '황성빈', '손호영', '유강남', '전민재', '한태양', '장두성', '한동희', '김민성'] },
-  { id: 'hanwha',  name: '한화 이글스',   short: '한화', color: '#ff6600', pitchers: ['류현진', '문동주', '엄상백', '정우주', '김서현'],
-    batters: ['노시환', '문현빈', '강백호', '채은성', '최재훈', '심우준', '하주석', '이도윤', '김태연', '이진영', '황영묵', '이원석'] },
-  { id: 'nc',      name: 'NC 다이노스',   short: 'NC',   color: '#315288', pitchers: ['구창모', '신민혁', '목지훈', '김영규', '류진욱'],
-    batters: ['박민우', '박건우', '김주원', '권희동', '김형준', '김휘집', '서호철', '천재환', '이우성', '최정원', '오영수', '한석현'] },
-  { id: 'kiwoom',  name: '키움 히어로즈', short: '키움', color: '#820024', pitchers: ['안우진', '하영민', '정현우', '김윤하', '박주성'],
-    batters: ['이주형', '최주환', '안치홍', '김건희', '임지열', '김태진', '어준서', '박주홍', '김동헌', '전태현', '여동욱', '오선진'] },
+  { id: 'kia',     name: 'KIA 타이거즈',  short: 'KIA',  color: '#ea0029', pitchers: ['양현종', '이의리', '윤영철', '김도현', '정해영', '네일', '올러', '조상우', '전상현', '최지민'],
+    batters: ['김도영', '나성범', '김선빈', '김태군', '한준수', '오선우', '김호령', '윤도현', '김석환', '이창진', '박민', '김규성', '카스트로', '박정우', '변우혁', '고종욱', '정해원', '주효상', '하주석'],
+    nums: { '양현종': 54, '이의리': 48, '윤영철': 13, '김도현': 60, '정해영': 62, '네일': 40, '올러': 33, '조상우': 11, '전상현': 51, '최지민': 39, '김도영': 5, '나성범': 47, '김선빈': 3, '김태군': 42, '한준수': 25, '오선우': 56, '김호령': 27, '윤도현': 16, '김석환': 35, '이창진': 8, '박민': 2, '김규성': 14, '카스트로': 26, '박정우': 1, '변우혁': 29, '고종욱': 57, '정해원': 9, '주효상': 22, '하주석': 30 },
+    sig: { batters: [{ name: '김도영', stat: '.308 · 45홈런 · 118타점' }, { name: '나성범', stat: '.303 · 31홈런 · 97타점' }],
+            pitchers: [{ name: '올러', stat: '11승 · 3.13 · 180탈삼진' }, { name: '네일', stat: '13승 · 3.49 · 156탈삼진' }] } },
+  { id: 'samsung', name: '삼성 라이온즈', short: '삼성', color: '#074ca1', pitchers: ['원태인', '최원태', '이승현', '배찬승', '김재윤', '후라도', '페덱', '이호성', '김태훈', '양창섭'],
+    batters: ['구자욱', '김영웅', '강민호', '최형우', '김지찬', '이재현', '김성윤', '류지혁', '김헌곤', '이성규', '전병우', '박승규', '디아즈', '김도환', '박세혁', '박계범', '심재훈', '김재혁'],
+    nums: { '원태인': 18, '최원태': 20, '이승현': 57, '배찬승': 55, '김재윤': 62, '후라도': 75, '페덱': 59, '이호성': 1, '김태훈': 27, '양창섭': 42, '구자욱': 5, '김영웅': 30, '강민호': 47, '최형우': 34, '김지찬': 58, '이재현': 7, '김성윤': 39, '류지혁': 16, '김헌곤': 32, '이성규': 13, '전병우': 61, '박승규': 66, '디아즈': 0, '김도환': 24, '박세혁': 52, '박계범': 9, '심재훈': 6, '김재혁': 8 },
+    sig: { batters: [{ name: '구자욱', stat: '.371 · 15홈런 · 102타점' }, { name: '디아즈', stat: '.305 · 26홈런 · 129타점' }],
+            pitchers: [{ name: '후라도', stat: '9승 · 3.54 · 98탈삼진' }, { name: '김재윤', stat: '35세이브 · 3.22' }] } },
+  { id: 'lg',      name: 'LG 트윈스',     short: 'LG',   color: '#c30452', pitchers: ['임찬규', '손주영', '송승기', '김영우', '유영찬', '톨허스트', '카라스코', '박시원', '김윤식', '김진성'],
+    batters: ['홍창기', '문보경', '박해민', '오지환', '신민재', '박동원', '문성주', '구본혁', '천성호', '이주헌', '최원영', '송찬의', '오스틴', '문정빈', '이영빈', '김현종', '손용준'],
+    nums: { '임찬규': 1, '손주영': 29, '송승기': 13, '김영우': 67, '유영찬': 54, '톨허스트': 30, '카라스코': 59, '박시원': 58, '김윤식': 47, '김진성': 42, '홍창기': 51, '문보경': 2, '박해민': 17, '오지환': 10, '신민재': 4, '박동원': 27, '문성주': 8, '구본혁': 6, '천성호': 53, '이주헌': 63, '최원영': 3, '송찬의': 55, '오스틴': 23, '문정빈': 56, '이영빈': 7, '김현종': 66, '손용준': 15 },
+    sig: { batters: [{ name: '오스틴', stat: '.331 · 41홈런 · 127타점' }, { name: '문정빈', stat: '.277 · 19홈런 · 66타점' }],
+            pitchers: [{ name: '톨허스트', stat: '12승 · 4.24 · 126탈삼진' }, { name: '손주영', stat: '31세이브 · 3.22' }] } },
+  { id: 'doosan',  name: '두산 베어스',   short: '두산', color: '#1a1748', pitchers: ['곽빈', '최승용', '이영하', '최원준', '김택연', '잭 로그', '벤자민', '최민석', '타카다', '김정우'],
+    batters: ['양의지', '정수빈', '양석환', '강승호', '박찬호', '이유찬', '박준순', '오명진', '조수행', '김민석', '안재석', '김기연', '류승민', '김대한', '김인태', '세베리노', '박지훈', '홍성호'],
+    nums: { '곽빈': 47, '최승용': 28, '이영하': 50, '최원준': 61, '김택연': 63, '잭 로그': 39, '벤자민': 48, '최민석': 68, '타카다': 12, '김정우': 16, '양의지': 25, '정수빈': 31, '양석환': 53, '강승호': 23, '박찬호': 7, '이유찬': 13, '박준순': 52, '오명진': 6, '조수행': 51, '김민석': 2, '안재석': 62, '김기연': 22, '류승민': 14, '김대한': 32, '김인태': 33, '세베리노': 36, '박지훈': 37, '홍성호': 34 },
+    sig: { batters: [{ name: '박준순', stat: '.302 · 16홈런 · 61타점' }, { name: '양의지', stat: '.249 · 23홈런 · 79타점' }],
+            pitchers: [{ name: '곽빈', stat: '11승 · 2.24 · 197탈삼진' }, { name: '벤자민', stat: '9승 · 2.31 · 141탈삼진' }] } },
+  { id: 'kt',      name: 'KT 위즈',       short: 'KT',   color: '#3a3a3a', pitchers: ['고영표', '소형준', '오원석', '배제성', '박영현', '로건 앨런', '대니엘', '스기모토', '손동현', '주권'],
+    batters: ['안현민', '허경민', '김현수', '최원준', '김상수', '장성우', '배정대', '김민혁', '문상철', '권동진', '오윤석', '한승택', '힐리어드', '장준원', '이강민', '강현우', '장진혁', '류현인'],
+    nums: { '고영표': 1, '소형준': 30, '오원석': 47, '배제성': 19, '박영현': 60, '로건 앨런': 43, '대니엘': 36, '스기모토': 11, '손동현': 41, '주권': 38, '안현민': 23, '허경민': 13, '김현수': 10, '최원준': 3, '김상수': 7, '장성우': 22, '배정대': 27, '김민혁': 53, '문상철': 24, '권동진': 52, '오윤석': 4, '한승택': 45, '힐리어드': 34, '장준원': 56, '이강민': 6, '강현우': 55, '장진혁': 51, '류현인': 9 },
+    sig: { batters: [{ name: '최원준', stat: '.356 · 9홈런 · 74타점' }, { name: '힐리어드', stat: '.304 · 44홈런 · 139타점' }],
+            pitchers: [{ name: '고영표', stat: '15승 · 3.28 · 183탈삼진' }, { name: '박영현', stat: '30세이브 · 2.48' }] } },
+  { id: 'ssg',     name: 'SSG 랜더스',    short: 'SSG',  color: '#ce0e2d', pitchers: ['김광현', '문승원', '이로운', '노경은', '조병현', '아빌라', '타케다', '김건우', '서진용', '한두솔'],
+    batters: ['최정', '박성한', '최지훈', '한유섬', '김재환', '이지영', '조형우', '정준재', '고명준', '오태곤', '김성욱', '안상현', '에레디아', '전의산', '채현우', '김민준', '홍대인', '류효승'],
+    nums: { '김광현': 29, '문승원': 42, '이로운': 92, '노경은': 38, '조병현': 19, '아빌라': 33, '타케다': 23, '김건우': 39, '서진용': 22, '한두솔': 34, '최정': 14, '박성한': 2, '최지훈': 54, '한유섬': 35, '김재환': 32, '이지영': 56, '조형우': 20, '정준재': 3, '고명준': 18, '오태곤': 37, '김성욱': 31, '안상현': 10, '에레디아': 27, '전의산': 47, '채현우': 15, '김민준': 5, '홍대인': 97, '류효승': 45 },
+    sig: { batters: [{ name: '박성한', stat: '.330 · 5홈런 · 71타점' }, { name: '최정', stat: '.306 · 20홈런 · 57타점' }],
+            pitchers: [{ name: '아빌라', stat: '9승 · 1.44 · 93탈삼진' }, { name: '조병현', stat: '24세이브 · 2.33' }] } },
+  { id: 'lotte',   name: '롯데 자이언츠', short: '롯데', color: '#0a2a5e', pitchers: ['박세웅', '나균안', '이민석', '정철원', '김원중', '비슬리', '로드리게스', '최준용', '김진욱', '이이무라'],
+    batters: ['전준우', '윤동희', '고승민', '나승엽', '황성빈', '손호영', '유강남', '전민재', '한태양', '장두성', '한동희', '김민성', '레이예스', '노진혁', '박승욱', '손성빈', '김동혁', '박재엽'],
+    nums: { '박세웅': 21, '나균안': 43, '이민석': 37, '정철원': 65, '김원중': 34, '비슬리': 23, '로드리게스': 31, '최준용': 56, '김진욱': 15, '이이무라': 39, '전준우': 8, '윤동희': 91, '고승민': 2, '나승엽': 51, '황성빈': 0, '손호영': 33, '유강남': 27, '전민재': 13, '한태양': 6, '장두성': 7, '한동희': 25, '김민성': 16, '레이예스': 29, '노진혁': 52, '박승욱': 53, '손성빈': 28, '김동혁': 50, '박재엽': 26 },
+    sig: { batters: [{ name: '레이예스', stat: '.363 · 18홈런 · 109타점' }, { name: '한동희', stat: '.306 · 25홈런 · 81타점' }],
+            pitchers: [{ name: '로드리게스', stat: '10승 · 4.28 · 186탈삼진' }, { name: '최준용', stat: '15세이브 · 3.71' }] } },
+  { id: 'hanwha',  name: '한화 이글스',   short: '한화', color: '#ff6600', pitchers: ['류현진', '문동주', '엄상백', '정우주', '김서현', '화이트', '짐머맨', '왕옌청', '박상원', '조동욱'],
+    batters: ['노시환', '문현빈', '강백호', '채은성', '최재훈', '심우준', '이도윤', '김태연', '이진영', '황영묵', '이원석', '페라자', '정은원', '허인서', '최인호', '박정현', '한지윤'],
+    nums: { '류현진': 99, '문동주': 1, '엄상백': 11, '정우주': 61, '김서현': 44, '화이트': 24, '짐머맨': 12, '왕옌청': 19, '박상원': 58, '조동욱': 57, '노시환': 8, '문현빈': 51, '강백호': 50, '채은성': 22, '최재훈': 13, '심우준': 7, '이도윤': 5, '김태연': 25, '이진영': 10, '황영묵': 95, '이원석': 37, '페라자': 30, '정은원': 43, '허인서': 59, '최인호': 41, '박정현': 63, '한지윤': 36 },
+    sig: { batters: [{ name: '강백호', stat: '.285 · 34홈런 · 118타점' }, { name: '페라자', stat: '.289 · 20홈런 · 68타점' }],
+            pitchers: [{ name: '류현진', stat: '9승 · 3.88 · 115탈삼진' }, { name: '왕옌청', stat: '11승 · 3.97 · 100탈삼진' }] } },
+  { id: 'nc',      name: 'NC 다이노스',   short: 'NC',   color: '#315288', pitchers: ['구창모', '신민혁', '목지훈', '김영규', '류진욱', '라일리', '테일러', '토다', '전사민', '김진호'],
+    batters: ['박민우', '박건우', '김주원', '권희동', '김형준', '김휘집', '서호철', '천재환', '이우성', '최정원', '오영수', '한석현', '블레인', '신재인', '박시원', '안중열', '김한별', '도태훈'],
+    nums: { '구창모': 59, '신민혁': 18, '목지훈': 20, '김영규': 17, '류진욱': 41, '라일리': 3, '테일러': 66, '토다': 11, '전사민': 57, '김진호': 54, '박민우': 2, '박건우': 37, '김주원': 7, '권희동': 36, '김형준': 25, '김휘집': 44, '서호철': 5, '천재환': 23, '이우성': 55, '최정원': 14, '오영수': 34, '한석현': 33, '블레인': 50, '신재인': 9, '박시원': 53, '안중열': 22, '김한별': 13, '도태훈': 16 },
+    sig: { batters: [{ name: '박건우', stat: '.301 · 20홈런 · 78타점' }, { name: '박민우', stat: '.320 · 7홈런 · 72타점' }],
+            pitchers: [{ name: '라일리', stat: '8승 · 2.69 · 162탈삼진' }, { name: '구창모', stat: '12승 · 4.03 · 133탈삼진' }] } },
+  { id: 'kiwoom',  name: '키움 히어로즈', short: '키움', color: '#820024', pitchers: ['안우진', '하영민', '정현우', '김윤하', '박주성', '알칸타라', '유토', '박준현', '원종현', '배동현'],
+    batters: ['이주형', '최주환', '안치홍', '김건희', '임지열', '김태진', '어준서', '박주홍', '김동헌', '전태현', '여동욱', '오선진', '데이비슨', '서건창', '김웅빈', '권혁빈', '박찬혁', '추재현'],
+    nums: { '안우진': 41, '하영민': 50, '정현우': 13, '김윤하': 19, '박주성': 0, '알칸타라': 54, '유토': 48, '박준현': 18, '원종현': 46, '배동현': 61, '이주형': 2, '최주환': 53, '안치홍': 9, '김건희': 12, '임지열': 29, '김태진': 1, '어준서': 92, '박주홍': 57, '김동헌': 44, '전태현': 97, '여동욱': 93, '오선진': 6, '데이비슨': 34, '서건창': 14, '김웅빈': 10, '권혁빈': '00', '박찬혁': 43, '추재현': 27 },
+    sig: { batters: [{ name: '데이비슨', stat: '.297 · 28홈런 · 89타점' }, { name: '서건창', stat: '.308 · 3홈런 · 32타점' }],
+            pitchers: [{ name: '알칸타라', stat: '9승 · 3.87 · 137탈삼진' }, { name: '안우진', stat: '5승 · 3.54 · 132탈삼진' }] } },
 ];
-const LINEUP_SIZE = 9, STAR_SLOT = 3;   // 주요 타자는 4번 자리(0부터 세어 3)
+const LINEUP_SIZE = 9, STAR_SLOT = 3;   // 시그니처 타자는 4번 자리(0부터 세어 3)
+const SIG_YEAR = 2026;                  // 시그니처 카드 = 이 해에 잘한 선수
+// 카드 종류: 지금은 1성(시즌) · 시그니처 두 가지만 씀
+const CARD = { star1: { label: '★1 시즌', mark: '★1' }, sig: { label: `시그니처 ${SIG_YEAR}`, mark: '✍️' } };
 // 후보에서 n명 뽑기 (rs: 0~1 난수 n개). 같은 선수는 두 번 나오지 않음
 function drawPlayers(pool, n, rs) {
   const rest = [...pool];
   return rs.slice(0, n).map(r => rest.splice(Math.floor(r * rest.length), 1)[0]);
 }
-// choice = { team, pitcher, batter }: 고른 팀과 주요 선수(투수 1 · 타자 1)
-// 한 팀의 출전 선수: 고른 타자는 4번 고정, 나머지 여덟 자리는 남은 타자 중 뽑은 순서대로
-function buildSide(choice, rs) {
-  const rest = choice.team.batters.filter(name => name !== choice.batter);
-  const drawn = drawPlayers(rest, LINEUP_SIZE - 1, rs).map(name => ({ name, star: false }));
+// choice = { team, pitcher, batter }: 고른 팀과 시그니처 카드(투수 1 · 타자 1)
+// 한 팀의 출전 선수: 고른 시그니처 타자는 4번. 나머지 여덟 자리는 1성 카드로,
+// 고르지 않은 시그니처 후보 타자가 먼저(3번), 그다음 명단 앞쪽 타자
+function buildSide(choice) {
+  const others = choice.team.sig.batters.map(c => c.name).filter(name => name !== choice.batter);
+  const pool = [...others, ...choice.team.batters.filter(name => name !== choice.batter && !others.includes(name))];
+  const order = [pool[1], pool[2], pool[0], ...pool.slice(3, LINEUP_SIZE - 1)];   // 잘 치는 후보는 4번 앞(3번)
+  const rest = order
+    .map(name => ({ name, card: 'star1' }));
   return { team: choice.team, pitcher: choice.pitcher,
-           batters: [...drawn.slice(0, STAR_SLOT), { name: choice.batter, star: true }, ...drawn.slice(STAR_SLOT)] };
+           batters: [...rest.slice(0, STAR_SLOT), { name: choice.batter, card: 'sig' }, ...rest.slice(STAR_SLOT)] };
 }
-// 뽑기 화면에 보일 줄: 고른 선수는 ⭐, 뽑은 선수는 🎲, 아직 안 뽑은 자리는 ❓ (count = 지금까지 뽑은 수)
-function lineupRows(side, count) {
-  let drawnSoFar = 0;
-  return [`⭐ 투수 ${side.pitcher}`, ...side.batters.map((p, i) => {
-    if (p.star) return `⭐ ${i + 1}번 ${p.name}`;
-    drawnSoFar += 1;
-    return drawnSoFar <= count ? `🎲 ${i + 1}번 ${p.name}` : `❓ ${i + 1}번 ???`;
-  })];
+// 출전 선수 화면에 보일 줄: 「✍️ 4번 김도영 (5)」 · 「★1 1번 박찬호 (1)」
+// levels: 이름 → 레벨 (상대 팀은 {} 로 넘겨 레벨을 안 보임)
+function lineupRows(side, levels) {
+  const no = name => `${name} (${backNumber(side.team, name)})${name in levels ? ` Lv.${levels[name]}` : ''}`;
+  return [`${CARD.sig.mark} 투수 ${no(side.pitcher)}`,
+          ...side.batters.map((p, i) => `${CARD[p.card].mark} ${i + 1}번 ${no(p.name)}`)];
 }
-// 다음에 뽑을 타순 자리(0~8). count명을 이미 뽑았을 때
-function nextDrawSlot(side, count) {
-  return side.batters.map((p, i) => i).filter(i => !side.batters[i].star)[count];
+// 시그니처 카드 후보에서 그 선수의 기록 찾기
+function sigStat(team, name) {
+  const c = [...team.sig.batters, ...team.sig.pitchers].find(c => c.name === name);
+  if (c === undefined) throw new Error(`시그니처 카드 없음: ${team.short} ${name}`);
+  return c.stat;
 }
-// AI 팀: 팀 · 주요 투수 · 주요 타자를 모두 뽑기로 (rs: 난수 3개)
+// AI 팀: 팀 · 시그니처 투수 · 시그니처 타자를 모두 무작위로 (rs: 난수 3개)
 function randomChoice(teams, rs) {
   const team = drawPlayers(teams, 1, [rs[0]])[0];
-  return { team, pitcher: drawPlayers(team.pitchers, 1, [rs[1]])[0], batter: drawPlayers(team.batters, 1, [rs[2]])[0] };
+  return { team, pitcher: drawPlayers(team.sig.pitchers, 1, [rs[1]])[0].name,
+           batter: drawPlayers(team.sig.batters, 1, [rs[2]])[0].name };
 }
+// ═════════════════════════════════════════════
+// 저장 데이터 (순수 함수). 별명 하나 = 저장 하나. 시각은 인자(now)로 받음
+// ═════════════════════════════════════════════
+const SAVE_VERSION = 1;
+function isValidNick(nick) { const t = nick.trim(); return t.length >= 2 && t.length <= 10; }
+function newSave(nick, now) {
+  return { version: SAVE_VERSION, nick, createdAt: now, lastPlayedAt: now,
+           team: '', sigPitcher: '', sigBatter: '', cards: [], tutorialDone: false, record: { win: 0, loss: 0, draw: 0 } };
+}
+// 처음 받는 카드: 고른 시그니처 2장 + 그 팀 나머지 선수 전부 1성
+function starterCards(team, sigPitcher, sigBatter) {
+  const card = (name, role) => ({ name, role, grade: name === sigPitcher || name === sigBatter ? 'sig' : 'star1', level: 1, exp: 0 });
+  return [...team.pitchers.map(n => card(n, 'P')), ...team.batters.map(n => card(n, 'B'))];
+}
+function withTeam(save, choice) {
+  return { ...save, team: choice.team.id, sigPitcher: choice.pitcher, sigBatter: choice.batter,
+           cards: starterCards(choice.team, choice.pitcher, choice.batter) };
+}
+// 로딩이 끝난 뒤 갈 곳: 팀이 없으면 팀 설정 → 하는 법을 안 봤으면 하는 법 → 로비
+function nextStep(save) { return save.team === '' ? 'team' : !save.tutorialDone ? 'howto' : 'lobby'; }
+// AI 경기 결과 기록 (내 팀 = A)
+function withResult(save, status, now) {
+  const key = status === 'A' ? 'win' : status === 'B' ? 'loss' : 'draw';
+  return { ...save, lastPlayedAt: now, record: { ...save.record, [key]: save.record[key] + 1 } };
+}
+function recordText(r) { return `AI 전적 ${r.win}승 ${r.loss}패 ${r.draw}무`; }
+// 저장된 팀 · 시그니처로 경기용 choice 만들기
+function saveChoice(save, teams) {
+  const team = teams.find(t => t.id === save.team);
+  if (team === undefined) throw new Error(`저장된 팀 없음: ${save.team}`);
+  return { team, pitcher: save.sigPitcher, batter: save.sigBatter };
+}
+// 로딩 막대: 소리 풀기(done/total)와 최소 시간(elapsed/minMs) 중 느린 쪽
+function loadingPercent(done, total, elapsed, minMs) { return Math.round(100 * Math.min(done / total, elapsed / minMs, 1)); }
+// 저장소 내용이 깨졌으면 빈 저장소로
+function parseStore(text) {
+  try { const v = JSON.parse(text); if (v && typeof v.profiles === 'object' && v.profiles !== null) return v; } catch (e) { /* 아래 빈 값 */ }
+  return { last: '', profiles: {} };
+}
+// ═════════════════════════════════════════════
+// 선수 레벨 · 팀 레벨 (순수 함수)
+// 경기를 끝까지 하면 출전한 내 선수 10명(투수 1 · 타자 9)이 경험치를 받음. 100이 차면 레벨 업
+// 팀 레벨 = 1 + (모든 선수가 오른 레벨 합 ÷ 3). 선수 레벨이 3번 오를 때마다 팀 레벨 1
+// ═════════════════════════════════════════════
+const EXP_PER_LEVEL = 100, EXP_PLAY = 20, EXP_WIN_BONUS = 10, TEAM_LEVEL_STEP = 3;
+// 예전 저장(레벨 없음)도 Lv.1 · 경험치 0으로 맞춤
+function normalizeSave(save) { return { ...save, cards: save.cards.map(c => ({ level: 1, exp: 0, ...c })) }; }
+function gainExp(card, exp) {
+  const total = card.exp + exp;
+  return { ...card, level: card.level + Math.floor(total / EXP_PER_LEVEL), exp: total % EXP_PER_LEVEL };
+}
+function gameExp(won) { return EXP_PLAY + (won ? EXP_WIN_BONUS : 0); }
+// 한 타석 결과로 받는 활약 경험치. bat = 내 타자가 쳤을 때, pitch = 내 투수가 막았을 때
+const BAT_EXP = { single: 5, buntsingle: 5, double: 8, triple: 8, homerun: 15, hbp: 2 };
+const PITCH_EXP = { flyout: 1, groundout: 1, buntpop: 1, sacbunt: 1, doubleplay: 2, tripleplay: 3 };
+function activityExp(kind, msg, runs) {
+  const strikeout = msg === '삼진 아웃!', walk = msg === '볼넷!';
+  return { bat: (BAT_EXP[kind] || 0) + (walk ? 2 : 0) + runs * 3,
+           pitch: (PITCH_EXP[kind] || 0) + (strikeout ? 5 : 0) };
+}
+function addBonus(bonus, name, exp) { return exp > 0 ? { ...bonus, [name]: (bonus[name] || 0) + exp } : bonus; }
+// 레벨 능력: 타자는 Lv 하나에 타이밍 3ms 더 봐줌(최대 30ms), 투수는 Lv 하나에 구속 0.8% 빨라짐(최대 8%)
+function levelSwingBonus(level) { return Math.min(30, (level - 1) * 3); }
+function levelPitch(p, level) {
+  const k = Math.min(0.08, (level - 1) * 0.008);
+  return { ...p, kmh: Math.round(p.kmh * (1 + k)), ms: Math.round(p.ms * (1 - k)), aiMiss: Math.round(p.aiMiss * (1 + k * 3)) };
+}
+// 한 경기 끝: 출전한 선수(names)에게 기본 경험치 + 활약 보너스(bonus: 이름 → 경험치). 레벨이 오른 선수(ups)도 돌려줌
+function withGameExp(save, names, won, bonus) {
+  const exp = gameExp(won), ups = [];
+  const cards = save.cards.map(c => {
+    if (!names.includes(c.name)) return c;
+    const n = gainExp(c, exp + (bonus[c.name] || 0));
+    if (n.level > c.level) ups.push({ name: c.name, level: n.level });
+    return n;
+  });
+  const best = Object.entries(bonus).sort((a, b) => b[1] - a[1])[0];
+  return { save: { ...save, cards }, ups, exp, best: best ? { name: best[0], exp: best[1] } : { name: '', exp: 0 } };
+}
+function levelUps(save) { return save.cards.reduce((sum, c) => sum + c.level - 1, 0); }
+function teamLevel(save) { return 1 + Math.floor(levelUps(save) / TEAM_LEVEL_STEP); }
+function teamLevelText(save) {
+  return `팀 Lv.${teamLevel(save)} · 다음 팀 레벨까지 선수 레벨 업 ${levelUps(save) % TEAM_LEVEL_STEP}/${TEAM_LEVEL_STEP}`;
+}
+// 경기 종료 화면에 덧붙일 줄
+function expLines(before, result) {
+  const mvp = result.best.exp > 0 ? ` · 활약 1등 ${result.best.name} +${result.best.exp}` : '';
+  const lines = [`📈 출전 선수 10명 경험치 +${result.exp}${mvp}`];
+  const shown = result.ups.slice(0, 2).map(u => `${u.name} Lv.${u.level}`).join(' · ');   // 화면 폭 때문에 두 명까지만 이름
+  if (result.ups.length) lines.push(`⬆️ 레벨 업! ${shown}${result.ups.length > 2 ? ` 외 ${result.ups.length - 2}명` : ''}`);
+  if (teamLevel(result.save) > teamLevel(before)) lines.push(`🏆 팀 레벨 업! 팀 Lv.${teamLevel(result.save)}`);
+  return lines;
+}
+function sideNames(side) { return [side.pitcher, ...side.batters.map(p => p.name)]; }
 // 지금 타석에 설 타자를 「3번 김도영」처럼
-function batterLabel(side, orderIdx) { return `${orderIdx + 1}번 ${side.batters[orderIdx].name}`; }
+// 선수 등번호 (team.nums에 없으면 명단 실수이므로 바로 알림)
+function backNumber(team, name) {
+  if (!(name in team.nums)) throw new Error(`등번호 없음: ${team.short} ${name}`);
+  return String(team.nums[name]);
+}
+function batterLabel(side, orderIdx) {
+  const p = side.batters[orderIdx];
+  return `${orderIdx + 1}번 ${p.card === 'sig' ? CARD.sig.mark : ''}${p.name}`;
+}
 
 // ═════════════════════════════════════════════
 // 야구장 (실제 치수, 단위 피트) → 화면 원근 변환
@@ -299,8 +505,9 @@ function judgeTake(inZone) { return inZone ? 'strike' : 'ball'; }
 function isHitByPitch(p) { return p.x <= 318 && p.y >= 345; }
 
 // 스윙 타이밍 → 맞은 정도. diff = 스윙한 때 − 공 도착한 때(ms)
-function judgeSwing(diff, inZone) {
-  const a = Math.abs(diff);
+// bonus(ms): 타자 레벨만큼 타이밍이 어긋나도 봐줌 (levelSwingBonus)
+function judgeSwing(diff, inZone, bonus = 0) {
+  const a = Math.max(0, Math.abs(diff) - bonus);
   const order = ['perfect', 'good', 'weak', 'foul', 'miss'];
   let i = a <= 35 ? 0 : a <= 75 ? 1 : a <= 110 ? 2 : a <= SWING_WINDOW ? 3 : 4;
   if (!inZone && i < 4) i += 1;            // 존 밖 공은 치기 어려움
@@ -1059,12 +1266,13 @@ const CROWD_CLIPS = {
   strikeout: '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ggBkcXx4BBQ6jSDONAE+GYYCo//7UsTnAAtsp0mnpGsBh5HnirDwACXJnLRKNImQ/yYnm2TGZIjdrR0SoXqrojXbauqMUrRTSRz+HUUrP+KRlb8Xsy8287MiNvcoVPMOMlYMGxxWNHJEQdAxOFbcrsSzeuxAIg4doHIW4rT+E2LuQsMIvASAUtFOh6lSd67KIZSvRzH4SfQJzssjqA6RE8rmmd0FmnkqTSSx9REHEx4ZxiTBIZAzg8MXklruK3U1JWkkEItpe8hmAM8a5CgIVJBxSmVJAAAAikoj5IhUF5Q9NzGq//tSxOYAFEWFVbjHgAlojiijnpAALOLQiSmO8TMWlbLcnDSMqrK0st0QkgPk2lBYopUGkKMzmxhdPWv1eLCM4suGSIqaSsPF2JZGZszKkalHs7KIUn1T7BUvNNRHC1id8XN6TsNuYnCu3FEtKTFPi3LGEk2PWIP4vSjVvVMsrRTGkL2lpuy2JKOnUG4v83K3uDMo5HgdhZIlwlMcSVQEB4TVoQA9MJgLk5i8625FGhJYEflYIg1LCI/UiTe9tYUD9HTP26pqC/UTq0neBlJRJqH/+1LExYIL4OM4p6RwwX6RppjzDpCXNdTvt2GGqrmbYyzKrQiYWnB8DDpWfLlTcdnH6GHed/lrf5n//vO+9v/s6jQBAAIGEldRHsWIekliNNwMkmzOYB8hE8miSWhQrUWWk0lGzK85dW2dgq+QYKXlZD3Kqt7+XCUoLgklP7XpA4UvCvXHY6//i8i/1DxLQl/tKnLZdt9IoZ4qF/HrMW0JgAVXTASEICQHic0HQGh5BEm8CJ6cxFNs5wrDwnvkmhNQV1BNjYUYRg0OeDbmTqhp0v/7UsTEARMRVzdHvSPJe5OmlPYNqaiIgaPEUkUWlaeHc9Dsq4t/0+iz+r/9FZUNSSrNFxO4TIJKYzKT0vJ/Ocx/NJfkccqwkUFCUdInFwWo4BCh05zYJazUvmoVAq6eU8CsJHm4sBSOwJdoFLV4TgIkBSSAq7/s2DFMQU1FNC4wVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tSxKYAC8SjLyewa0klCuTYww4IVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+1LEsAPJeHEAB5hwwAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ=='
 };
 const crowdBuf = {};
+let crowdDone = 0;          // 풀기를 마친 녹음 수 (실패해도 셈) — 로딩 막대에 씀
 // 소리 장치가 켜질 때 한 번 풀어 둠
 function loadCrowdClips() {
   Object.entries(CROWD_CLIPS).forEach(([name, b64]) => {
     const bin = atob(b64), bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    audio.decodeAudioData(bytes.buffer).then(buf => { crowdBuf[name] = buf; }).catch(() => {});
+    audio.decodeAudioData(bytes.buffer).then(buf => { crowdBuf[name] = buf; }).catch(() => {}).finally(() => { crowdDone += 1; });
   });
 }
 // 녹음을 틀고 true. 아직 못 불러왔으면 false (그때는 합성 함성으로 대신)
@@ -1156,6 +1364,14 @@ let mode = null;          // 'friend' | 'ai'
 let game = emptyGame();
 let phase = 'menu';       // menu → cover → select → aim → ready → pitching → result
 let pitch = null, target = null, pitchSeed = 0;
+let gameBonus = {};        // 이번 경기 내 팀 선수 활약 경험치 (이름 → 경험치)
+// 내 팀(A) 선수 레벨. 팀을 안 골랐거나 상대 팀이면 1
+const myLevel = (team, name) => (sides !== null && me !== null && team === 'A' ? (me.cards.find(c => c.name === name) || { level: 1 }).level : 1);
+const batterBonusNow = () => {
+  const t = attackTeam(game);
+  return sides === null ? 0 : levelSwingBonus(myLevel(t, sides[t].batters[game.order[t]].name));
+};
+const levelPitchNow = p => { const t = defenseTeam(game); return sides === null ? p : levelPitch(p, myLevel(t, sides[t].pitcher)); };
 let pitchStart = 0, readyStart = 0, swingAt = null, aiSwingAt = null, swingAnimStart = null;
 let resultText = '', resultEnd = 0, revealAt = 0, catchAt = null, hbpAt = null;
 // 번트: 켜고 끄는 버튼. buntAt = 자세를 잡은 시각, buntOffAt = 배트를 뺀 시각 (자세 바꾸는 그림용)
@@ -1180,6 +1396,12 @@ const isAi = team => mode === 'ai' && team === 'B';
 let sides = null;          // { A: 출전 선수, B: 출전 선수 } — 팀을 고르고 뽑기가 끝나면 채워짐
 const teamName = team => sides === null ? `${team}팀` : (isAi(team) ? '🤖 ' : '') + sides[team].team.short;
 const batterName = team => sides === null ? '' : ` ${batterLabel(sides[team], game.order[team])}`;
+// 지금 타석에 선 타자의 등번호. 팀을 고르지 않은 판(sides 없음)은 예전처럼 7
+const shirtNumber = team => {
+  if (sides === null) return '7';
+  const idx = playTeams ? playTeams.order : game.order[team];
+  return backNumber(sides[team].team, sides[team].batters[idx].name);
+};
 const pitcherName = team => sides === null ? '' : ` ${sides[team].pitcher}`;
 const later = (ms, fn) => timers.push(setTimeout(fn, ms));
 
@@ -1204,19 +1426,21 @@ const stealWindow = () => phase === 'cover' && coverRole === 'batter' && !isAi(a
 // 경기 종료 화면에 보일 글 (순수 함수)
 function gameOverLines(g, nameOf) {
   const title = g.status === 'draw' ? '🤝 무승부!' : `🏆 ${nameOf(g.status)} 승리!`;
-  return ['경기 종료!', title, `${nameOf('A')} ${g.score.A}  :  ${g.score.B} ${nameOf('B')}`, '화면을 클릭하면 처음으로'];
+  return ['경기 종료!', title, `${nameOf('A')} ${g.score.A}  :  ${g.score.B} ${nameOf('B')}`, '화면을 클릭하면 로비로'];
 }
 function showGameOver() {
   timers.forEach(clearTimeout); timers = [];
   play = null; playTeams = null; stealOrder = {};
   say('경기 종료');
   SFX.fanfare();
-  showCover(gameOverLines(game, teamName), backToMenu);
+  const before = mode === 'ai' ? withResult(me, game.status, Date.now()) : me;   // 전적은 AI 경기만
+  const result = withGameExp(before, sideNames(sides.A), game.status === 'A', gameBonus);      // 경험치는 내 팀(A)이 한 모든 경기
+  writeSave(result.save);
+  if (result.ups.length) later(1200, () => SFX.fanfare());
+  const lines = gameOverLines(game, teamName);
+  showCover([...lines.slice(0, -1), ...expLines(before, result), lines[lines.length - 1]], backToMenu);
 }
-function backToMenu() {
-  menu.style.display = '';
-  setPhase('menu', '누구랑 할지 고르세요');
-}
+function backToMenu() { showLobby(); }
 
 function startPitchTurn() {
   timers.forEach(clearTimeout); timers = [];
@@ -1233,7 +1457,7 @@ function startPitchTurn() {
   refreshStyleButtons();
   if (isAi(pitcher)) {
     const c = aiChoosePitch(Math.random(), Math.random(), Math.random(), Math.random());
-    pitch = PITCHES[c.key]; target = c.target; pitchSeed = Math.random();
+    pitch = levelPitchNow(PITCHES[c.key]); target = c.target; pitchSeed = Math.random();
     const toBatter = () => showCover([`🏏 ${teamName(batter)}${batterName(batter)} 타자 차례`, '준비되면 화면을 클릭!'], startCountdown, 'batter');
     const lead = game.bases[0] ? 1 : game.bases[1] ? 2 : 0;
     if (lead && pickoffsLeft > 0 && Math.random() < 0.15) { doPickoff(lead, toBatter); return; }   // AI 투수 견제
@@ -1276,43 +1500,188 @@ document.getElementById('sound').addEventListener('click', e => {
   e.target.textContent = soundOn ? '🔊 소리 켜짐' : '🔇 소리 꺼짐';
   if (!soundOn && window.speechSynthesis) speechSynthesis.cancel();
 });
-menu.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-  initAudio();
-  mode = b.dataset.mode;
-  menu.style.display = 'none';
-  showTeamPick('A', null);
-}));
+// ═════════════════════════════════════════════
+// 로그인 → 로딩 → (처음이면) 팀 · 시그니처 → 1성 카드 → 하는 법 → 로비
+// ═════════════════════════════════════════════
+const STORE_KEY = 'aiGongbangBaseball';
+let me = null;            // 로그인한 사람의 저장 데이터 (로그인 전에만 null)
+const $ = id => document.getElementById(id);
+const PANELS = ['login', 'loading', 'gift', 'howto', 'myCards', 'menu', 'teamPick', 'starPick', 'draw'];
+const showOnly = id => PANELS.forEach(p => { $(p).style.display = p === id ? '' : 'none'; });
+const readStore = () => {
+  const st = parseStore(localStorage.getItem(STORE_KEY));
+  return { ...st, profiles: Object.fromEntries(Object.entries(st.profiles).map(([k, v]) => [k, normalizeSave(v)])) };
+};
+const levelMap = save => Object.fromEntries(save.cards.map(c => [c.name, c.level]));
+function writeSave(save) {
+  const st = readStore();
+  localStorage.setItem(STORE_KEY, JSON.stringify({ last: save.nick, profiles: { ...st.profiles, [save.nick]: save } }));
+  me = save;
+}
+const teamOf = save => TEAMS.find(t => t.id === save.team);
+
+function showLogin() {
+  const st = readStore(), saves = Object.values(st.profiles).sort((a, b) => b.lastPlayedAt - a.lastPlayedAt);
+  $('lgSaved').replaceChildren(...saves.map(sv => {
+    const btn = document.createElement('button'), team = teamOf(sv);
+    btn.textContent = `▶ ${sv.nick}${team ? ` · ${team.short} · ${sv.record.win}승 ${sv.record.loss}패` : ' · 팀 설정 전'}`;
+    btn.addEventListener('click', () => login(sv));
+    return btn;
+  }));
+  $('lgNewTitle').textContent = saves.length ? '또는 새 별명으로 시작' : '처음이면 별명을 정하세요';
+  $('lgMsg').textContent = ''; $('lgNick').value = '';
+  setPhase('menu', saves.length ? '이어서 할 별명을 누르세요' : '별명을 정하고 「시작하기」를 누르세요');
+  showOnly('login');
+}
+$('lgGo').addEventListener('click', () => {
+  const nick = $('lgNick').value.trim();
+  if (!isValidNick(nick)) { $('lgMsg').textContent = '별명은 2~10글자로 써 주세요'; return; }
+  if (nick in readStore().profiles) { $('lgMsg').textContent = '이미 있는 별명이에요. 위에서 눌러 이어서 하세요'; return; }
+  login(newSave(nick, Date.now()));
+});
+$('lgNick').addEventListener('keydown', e => { if (e.key === 'Enter') $('lgGo').click(); });
+function login(save) {
+  initAudio();                                    // 클릭한 순간에 소리 장치를 켜야 브라우저가 허락함
+  writeSave({ ...save, lastPlayedAt: Date.now() });
+  startLoading();
+}
+
+const LOADING_TIPS = ['팁: 공이 홈플레이트에 올 때 클릭해야 잘 맞아요', '팁: 점선 네모가 스트라이크 존이에요',
+  '팁: 시그니처 카드는 2026년에 가장 잘한 선수예요', '팁: 9회까지 하고, 동점이면 11회까지 연장해요',
+  '팁: 주자가 있으면 투수가 견제할 수 있어요'];
+function startLoading() {
+  showOnly('loading');
+  setPhase('menu', `${me.nick}님 환영해요!`);
+  $('ldTip').textContent = pick(LOADING_TIPS, Math.random());
+  const t0 = performance.now(), total = Object.keys(CROWD_CLIPS).length;
+  const tick = setInterval(() => {
+    const pct = loadingPercent(crowdDone, total, performance.now() - t0, 2200);
+    $('ldFill').style.width = `${pct}%`;
+    $('ldText').textContent = `${pct < 50 ? '관중 함성 불러오는 중' : pct < 100 ? '선수 카드 준비 중' : '준비 끝!'} ${pct}%`;
+    if (pct >= 100) { clearInterval(tick); later(300, goNext); }
+  }, 100);
+}
+function goNext() {
+  const step = nextStep(me);
+  if (step === 'team') {
+    showTeamPick('내 팀을 고르세요', '', choice => { writeSave(withTeam(me, choice)); showGift(); }, '정했어요 → 1성 카드 받기');
+  } else if (step === 'howto') showHowto(0, () => { writeSave({ ...me, tutorialDone: true }); showLobby(); });
+  else showLobby();
+}
+
+// 카드 묶음 그리기 (1성 지급 · 내 카드 화면 공통)
+function renderCards(gridId, save) {
+  const team = teamOf(save);
+  $(gridId).replaceChildren(...save.cards.map(c => {
+    const d = document.createElement('div');
+    d.className = `mini${c.grade === 'sig' ? ' sig' : ''}`; d.style.setProperty('--team', team.color);
+    const line = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
+    const bar = document.createElement('i'); bar.className = 'exp'; bar.style.setProperty('--p', `${c.exp}%`);   // 경험치 막대
+    d.append(line('small', `${CARD[c.grade].mark} ${c.role === 'P' ? '투수' : '타자'}`), line('b', backNumber(team, c.name)), line('span', c.name),
+             line('em', `Lv.${c.level}`), bar);
+    return d;
+  }));
+}
+function cardCountText(save) {
+  const sig = save.cards.filter(c => c.grade === 'sig').length;
+  return `${teamOf(save).name} 선수 ${save.cards.length}명 · ✍️ 시그니처 ${sig}장 · ★1 1성 ${save.cards.length - sig}장`;
+}
+function showGift() {
+  renderCards('gfGrid', me);
+  $('gfSub').textContent = cardCountText(me);
+  SFX.fanfare();
+  setPhase('menu', '🎁 팀 선수들이 1성 카드로 들어왔어요');
+  showOnly('gift');
+}
+$('gfDone').addEventListener('click', goNext);
+
+const HOWTO = [
+  { title: '🎮 게임 흐름', items: ['로비에서 🤖 AI와 경기 또는 👫 친구와 경기를 골라요', '9회까지 해요. 동점이면 11회까지 연장, 그래도 같으면 무승부',
+      '연장에서 초 공격이 점수를 내면, 말 공격이 역전해야 이겨요', 'AI와 한 경기는 승 · 패가 내 전적에 저장돼요'] },
+  { title: '⚾ 투수일 때', items: ['아래 버튼에서 구종(직구 · 슬라이더 · 커브 ...)을 골라요', '화면에서 던질 곳을 클릭해요 (점선 네모 = 스트라이크 존)',
+      '주자가 있으면 「견제」 1루 · 2루 · 3루 버튼으로 주자를 잡을 수 있어요 (타자 한 명에 3번)'] },
+  { title: '🏏 타자일 때', items: ['「타자 차례」 화면을 클릭하면 투수가 던져요', '공이 홈플레이트에 올 때 화면을 클릭하면 스윙!',
+      '아래 「타격 설정」으로 어퍼 · 레벨 · 다운스윙, 당겨치기 · 밀어치기를 바꿔요', '화면의 번트 버튼으로 번트, 타자 차례 화면에서 🏃 도루도 할 수 있어요'] },
+  { title: '🃏 카드', items: ['✍️ 시그니처 카드: 2026년에 그 팀에서 가장 잘한 선수. 4번 타자 · 선발 투수로 나가요',
+      '★1 1성 카드: 팀의 나머지 선수들이에요', '로비의 🃏 내 카드에서 모은 카드를 볼 수 있어요'] },
+  { title: '📈 레벨', items: ['경기를 끝까지 하면 출전한 내 선수 10명이 경험치 20을 받아요 (이기면 30)',
+      '활약하면 더 받아요: 안타 +5 · 2루타 +8 · 홈런 +15 · 타점 하나 +3 · 삼진 잡기 +5',
+      '경험치 100이 차면 선수 레벨 업! 선수 레벨이 합해 3번 오르면 팀 레벨 +1',
+      '레벨이 오르면 타자는 타이밍이 조금 어긋나도 잘 맞고, 투수는 공이 빨라져요'] },
+];
+let howtoDone = null;
+function showHowto(page, done) {
+  if (done) howtoDone = done;
+  const h = HOWTO[page];
+  $('htTitle').textContent = h.title;
+  const ul = document.createElement('ul');
+  ul.append(...h.items.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
+  $('htBody').replaceChildren(ul);
+  $('htPage').textContent = `${page + 1} / ${HOWTO.length}`;
+  $('htPrev').disabled = page === 0;
+  $('htNext').textContent = page === HOWTO.length - 1 ? '알겠어요! ▶ 로비로' : '다음 ▶';
+  $('htPrev').onclick = () => showHowto(page - 1);
+  $('htNext').onclick = () => (page === HOWTO.length - 1 ? howtoDone() : showHowto(page + 1));
+  setPhase('menu', '📖 게임 하는 법');
+  showOnly('howto');
+}
+
+function showLobby() {
+  const team = teamOf(me);
+  $('lbTitle').textContent = `${me.nick}님의 ${team.name}`;
+  $('lbTitle').style.color = '#fff';
+  $('lbRecord').textContent = recordText(me.record);
+  $('lbLevel').textContent = teamLevelText(me);
+  mode = null;
+  setPhase('menu', '하고 싶은 것을 고르세요');
+  showOnly('menu');
+}
+$('lbAi').addEventListener('click', () => {
+  mode = 'ai';
+  const mine = saveChoice(me, TEAMS);
+  showLineup(mine, randomChoice(TEAMS.filter(t => t !== mine.team), randoms(3)));
+});
+$('lbFriend').addEventListener('click', () => {
+  mode = 'friend';
+  const mine = saveChoice(me, TEAMS);
+  showTeamPick('친구 팀을 고르세요', mine.team.id, choice => showLineup(mine, choice), '정했어요 → 출전 선수 보기');
+});
+$('lbCards').addEventListener('click', () => {
+  renderCards('mcGrid', me); $('mcSub').textContent = `${teamLevelText(me)} — ${cardCountText(me)}`;
+  setPhase('menu', '🃏 내 카드'); showOnly('myCards');
+});
+$('mcBack').addEventListener('click', showLobby);
+$('lbHow').addEventListener('click', () => showHowto(0, showLobby));
+$('lbOut').addEventListener('click', showLogin);
 // ═════════════════════════════════════════════
 // 팀 고르기 → 선수 뽑기 → 경기 시작
 // ═════════════════════════════════════════════
 const teamPick = document.getElementById('teamPick'), drawPanel = document.getElementById('draw');
 const randoms = n => Array.from({ length: n }, Math.random);
 // slot: 'A' 먼저 공격 · 'B' 나중 공격. choiceA = 먼저 고른 쪽(같은 팀은 못 고름)
-function showTeamPick(slot, choiceA) {
-  const who = mode === 'ai' ? '내 팀' : slot === 'A' ? '먼저 공격할 팀' : '나중에 공격할 팀';
-  document.getElementById('tpTitle').textContent = `${who}을 고르세요`;
+// 팀 고르기 → 시그니처 카드 고르기 → next(choice). excludedId = 고를 수 없는 팀(상대가 이미 고른 팀, 없으면 '')
+function showTeamPick(title, excludedId, next, doneLabel) {
+  document.getElementById('tpTitle').textContent = title;
   guide.textContent = '팀을 고르세요';
   const grid = document.getElementById('tpGrid');
   grid.replaceChildren(...TEAMS.map(team => {
     const btn = document.createElement('button');
-    btn.textContent = team.name; btn.style.background = team.color; btn.disabled = choiceA !== null && team === choiceA.team;
-    btn.addEventListener('click', () => showStarPick(team, choice => {
-      if (slot === 'B') startDraw(choiceA, choice);
-      else if (mode === 'ai') startDraw(choice, randomChoice(TEAMS.filter(t => t !== team), randoms(3)));   // AI 쪽은 모두 뽑기
-      else showTeamPick('B', choice);
-    }));
+    btn.textContent = team.name; btn.style.background = team.color; btn.disabled = team.id === excludedId;
+    btn.addEventListener('click', () => showStarPick(team, next, doneLabel));
     return btn;
   }));
-  teamPick.style.display = '';
+  showOnly('teamPick');
 }
-// 주요 선수 고르기: 투수 1명 · 타자 1명을 다 고르면 「정했어요」가 켜짐. done(choice)로 넘김
+// 시그니처 카드 고르기: 투수 1명 · 타자 1명을 다 고르면 「정했어요」가 켜짐. done(choice)로 넘김
 const starPick = document.getElementById('starPick'), spDone = document.getElementById('spDone');
 let starDone = null;      // 「정했어요」를 눌렀을 때 할 일
-function showStarPick(team, done) {
+function showStarPick(team, done, doneLabel) {
   const picked = { pitcher: '', batter: '' };
-  const row = (id, key, names) => document.getElementById(id).replaceChildren(...names.map(name => {
-    const btn = document.createElement('button');
-    btn.textContent = name;
+  const row = (id, key, cards) => document.getElementById(id).replaceChildren(...cards.map(({ name, stat }) => {
+    const btn = document.createElement('button'), line = (cls, text) => { const e = document.createElement('span'); e.className = cls; e.textContent = text; return e; };
+    btn.className = 'sigCard';
+    btn.append(line('cTag', `✍️ ${CARD.sig.label}`), line('cNo', backNumber(team, name)), line('cName', name), line('cStat', stat));
+    btn.style.setProperty('--team', team.color);
     btn.addEventListener('click', () => {
       picked[key] = name;
       [...btn.parentElement.children].forEach(b => b.classList.toggle('on', b === btn));
@@ -1320,71 +1689,37 @@ function showStarPick(team, done) {
     });
     return btn;
   }));
-  document.getElementById('spTitle').textContent = `${team.name} 주요 선수를 고르세요`;
+  document.getElementById('spTitle').textContent = `${team.name} 시그니처 카드를 고르세요`;
   document.getElementById('spTitle').style.background = team.color;
-  row('spPitchers', 'pitcher', team.pitchers);
-  row('spBatters', 'batter', team.batters);
+  row('spPitchers', 'pitcher', team.sig.pitchers);
+  row('spBatters', 'batter', team.sig.batters);
   spDone.disabled = true;
+  spDone.textContent = doneLabel;
   starDone = () => done({ team, pitcher: picked.pitcher, batter: picked.batter });
-  guide.textContent = '투수 1명 · 타자 1명을 고르세요';
-  teamPick.style.display = 'none';
-  starPick.style.display = '';
+  guide.textContent = '시그니처 카드를 투수 1장 · 타자 1장 고르세요';
+  showOnly('starPick');
 }
 spDone.addEventListener('click', () => { starPick.style.display = 'none'; starDone(); });
-// 뽑기: 사람 팀은 「뽑기」 버튼을 누를 때마다 타자가 한 명씩 정해짐. AI 팀은 미리 다 뽑혀 있음
-const DRAW_COUNT = LINEUP_SIZE - 1, ROLL_MS = 480;
-let drawn = { A: 0, B: 0 };   // 팀별로 지금까지 뽑은 타자 수
-let rolling = false;          // 이름이 돌아가는 중에는 버튼 잠금
-function startDraw(choiceA, choiceB) {
-  sides = { A: buildSide(choiceA, randoms(LINEUP_SIZE)), B: buildSide(choiceB, randoms(LINEUP_SIZE)) };
+// 출전 선수 보기: 시그니처 카드 2장 + 나머지는 그 팀 1성 카드. 뽑기 없음
+function showLineup(choiceA, choiceB) {
+  sides = { A: buildSide(choiceA), B: buildSide(choiceB) };
   TEAM_COLOR = { A: choiceA.team.color, B: choiceB.team.color };
   game = emptyGame();
-  drawn = { A: 0, B: isAi('B') ? DRAW_COUNT : 0 };
-  rolling = false;
-  teamPick.style.display = 'none';
-  renderDraw();
-  drawPanel.style.display = '';
-}
-function renderDraw() {
   const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
   document.getElementById('drawCols').replaceChildren(...['A', 'B'].map(key => {
     const side = sides[key], col = document.createElement('div'), list = document.createElement('ol');
     const title = el('h3', teamName(key)); title.style.background = side.team.color;
-    list.append(...lineupRows(side, drawn[key]).map(text => el('li', text)));
+    list.append(...lineupRows(side, key === 'A' ? levelMap(me) : {}).map(text => el('li', text)));
     col.append(title, list);
-    const left = DRAW_COUNT - drawn[key];
-    if (left > 0) {
-      const btn = el('button', `🎲 뽑기 (남은 ${left}명)`);
-      btn.className = 'drawBtn'; btn.disabled = rolling;
-      btn.addEventListener('click', () => rollOne(key, list));
-      col.append(btn);
-    }
     return col;
   }));
-  const done = drawn.A === DRAW_COUNT && drawn.B === DRAW_COUNT;
-  document.getElementById('playBall').disabled = !done;
-  guide.textContent = done ? '선수가 다 정해졌어요!' : '🎲 뽑기 버튼을 눌러 선수를 뽑으세요';
-}
-// 한 명 뽑기: 이름이 잠깐 돌아가다가 멈춤
-function rollOne(key, list) {
-  if (rolling) return;
-  rolling = true;
-  const side = sides[key], slot = nextDrawSlot(side, drawn[key]), row = list.children[slot + 1];   // 첫 줄은 투수
-  document.querySelectorAll('.drawBtn').forEach(b => b.disabled = true);
-  row.classList.add('rolling');
-  const spin = setInterval(() => { row.textContent = `🎲 ${slot + 1}번 ${drawPlayers(side.team.batters, 1, randoms(1))[0]}`; }, 60);
-  setTimeout(() => {
-    clearInterval(spin);
-    drawn = { ...drawn, [key]: drawn[key] + 1 };
-    rolling = false;
-    SFX.mitt();
-    renderDraw();
-  }, ROLL_MS);
+  guide.textContent = '출전 선수가 정해졌어요!';
+  showOnly('draw');
 }
 document.getElementById('playBall').addEventListener('click', () => {
   drawPanel.style.display = 'none';
   say('플레이 볼');
-  game = emptyGame(); abs = []; meter = null;
+  game = emptyGame(); abs = []; meter = null; gameBonus = {};
   styles = { A: { ...DEFAULT_STYLE }, B: { ...DEFAULT_STYLE } };
   startPitchTurn();
 });
@@ -1410,7 +1745,7 @@ function doPickoff(k, after) {
   const outcome = pickoffOutcome(k, stealing, Math.random());
   play = buildPickoffPlay(k, outcome, prev.bases);
   play.start = now; play.prev = prev;
-  playTeams = { att: attackTeam(prev), def: defenseTeam(prev) };
+  playTeams = { att: attackTeam(prev), def: defenseTeam(prev), order: prev.order[attackTeam(prev)] };
   const r = applyPickoff(prev, k, outcome);
   game = r.game;
   pickoffsLeft -= 1;
@@ -1468,7 +1803,7 @@ styleButtons.forEach(b => b.addEventListener('click', () => {
 
 buttons.forEach(b => b.addEventListener('click', () => {
   if (phase !== 'select') return;
-  pitch = PITCHES[b.dataset.p];
+  pitch = levelPitchNow(PITCHES[b.dataset.p]);
   setPhase('aim', `🎯 「${pitch.name}」 ${pitch.desc}. 던질 곳을 클릭! (점선 = 스트라이크 존)`);
 }));
 // 브라우저가 소리를 잠갔다면 클릭할 때마다 다시 깨움
@@ -1500,13 +1835,13 @@ function toggleBunt() {
   if (buntOn) { buntAt = performance.now(); buntOffAt = null; } else buntOffAt = performance.now();
 }
 function swingSound() {
-  judgeSwing(swingAt - pitch.ms, absInZone(target)) === 'miss' ? SFX.swing() : SFX.hit();
+  judgeSwing(swingAt - pitch.ms, absInZone(target), batterBonusNow()) === 'miss' ? SFX.swing() : SFX.hit();
 }
 
 function finishPitch(now) {
   const inZone = absInZone(target);
   const style = styles[attackTeam(game)];
-  const tier = swingAt !== null ? styleTier(judgeSwing(swingAt - pitch.ms, inZone), style.dir, target) : null;
+  const tier = swingAt !== null ? styleTier(judgeSwing(swingAt - pitch.ms, inZone, batterBonusNow()), style.dir, target) : null;
   const diff = swingAt !== null ? swingAt - pitch.ms : 0;
   const u = sprayDir(diff, Math.random(), style.dir);
   let kind = tier === null ? (isHitByPitch(target) ? 'hbp' : judgeTake(inZone)) : battedKind(tier, Math.random(), style);
@@ -1519,6 +1854,11 @@ function finishPitch(now) {
   const prev = game;
   abs = absRecord(absClearNext ? [] : abs, target, inZone, kind, pitch, Math.random());
   const r = applyResult(prev, kind);
+  if (sides !== null) {                                               // 내 팀(A) 활약 경험치
+    const ex = activityExp(kind, r.msg, r.runs);
+    gameBonus = attackTeam(prev) === 'A' ? addBonus(gameBonus, sides.A.batters[prev.order.A].name, ex.bat)
+                                         : addBonus(gameBonus, sides.A.pitcher, ex.pitch);
+  }
   const walk = r.msg === '볼넷!';
   const stealPlay = stealing.length > 0 && ['strike', 'ball', 'miss'].includes(kind) && !walk && r.game.status === 'playing' && attackTeam(r.game) === attackTeam(prev);
   if (stealPlay) {
@@ -1531,7 +1871,7 @@ function finishPitch(now) {
   game = stealPlay ? applySteal(r.game, play.steal) : r.game;
   const stealMsg = stealPlay ? stealMessage(play.steal) : '';
   absClearNext = game.balls === 0 && game.strikes === 0;
-  playTeams = { att: attackTeam(prev), def: defenseTeam(prev) };
+  playTeams = { att: attackTeam(prev), def: defenseTeam(prev), order: prev.order[attackTeam(prev)] };
   resultText = stealPlay ? `${r.msg.replace('!', '')} · ${stealMsg}` : r.msg;
   revealAt = now + play.callT;
   resultEnd = now + Math.max(1800, play.end + 500);
@@ -2073,7 +2413,7 @@ function drawBatter(now) {
   ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2;
   seg([lerp(P.rs[0], P.fs[0], 0.62), P.fs[1] + 8], [lerp(P.rh[0], P.fh[0], 0.62), P.fh[1] - 14]);
   ctx.fillStyle = '#fff'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('7', lerp(P.rs[0], P.fh[0], 0.4) - 4, lerp(P.rs[1], P.fh[1], 0.45));
+  ctx.fillText(shirtNumber(team), lerp(P.rs[0], P.fh[0], 0.4) - 4, lerp(P.rs[1], P.fh[1], 0.45));
   limb([P.rh[0] - 2, P.rh[1] - 7], [P.fh[0] + 2, P.fh[1] - 7], 6, '#1e1e1e');
   // 큰 머리: 얼굴(홈 쪽을 봄) + 광택 헬멧(챙 · 귀 보호대 · 팀 글자). 손과 배트가 얼굴 앞에 오도록 먼저 그림
   drawChibiHead(P.head[0] + 2, P.head[1] - 6, 37, color, team, { helmet: true, facing: 1 });
@@ -2276,7 +2616,8 @@ function drawOverlay(now) {
   if (phase === 'cover') {
     ctx.fillStyle = 'rgba(10,30,10,.92)'; ctx.fillRect(-VIEW.x, -VIEW.y, 1000, 780);
     ctx.fillStyle = '#fff';
-    coverText.forEach((line, i) => { ctx.font = i === 0 ? 'bold 40px sans-serif' : '26px sans-serif'; ctx.fillText(line, 400, 230 + i * 55); });
+    const top = 230 - Math.max(0, coverText.length - 4) * 50;   // 줄이 많으면(경기 종료 + 레벨) 위로 올림
+    coverText.forEach((line, i) => { ctx.font = i === 0 ? 'bold 40px sans-serif' : '26px sans-serif'; ctx.fillText(line, 400, top + i * 50); });
   } else if (phase === 'ready') {
     ctx.fillStyle = '#ffdd33'; ctx.font = 'bold 44px sans-serif'; ctx.fillText('플레이볼!', 400, 310);
   } else if (phase === 'result' && now >= revealAt) {
@@ -2295,7 +2636,7 @@ function loop(now) {
     if (aiBunt && !buntOn && elapsed >= pitch.ms * 0.45) { buntOn = true; buntAt = now; }   // AI 번트 자세
     if (buntOn && elapsed >= pitch.ms) { finishPitch(now); }                // 번트는 공이 닿는 순간 결과
     else {
-    const contact = swingAt !== null && judgeSwing(swingAt - pitch.ms, absInZone(target)) !== 'miss';
+    const contact = swingAt !== null && judgeSwing(swingAt - pitch.ms, absInZone(target), batterBonusNow()) !== 'miss';
     if (contact && elapsed >= Math.max(swingAt, pitch.ms)) finishPitch(now);      // 맞는 순간 바로 타구로
     else if (swingAt === null && isHitByPitch(target) && elapsed >= pitch.ms) finishPitch(now);   // 데드볼
     else if (elapsed >= pitch.ms + SWING_WINDOW) finishPitch(now);
@@ -2319,7 +2660,7 @@ function loop(now) {
   drawScoreboard(now); drawBuntButton(now); drawTiming(); drawMeter(); drawAbs(); drawOverlay(now);
   requestAnimationFrame(loop);
 }
-guide.textContent = '누구랑 할지 고르세요';
+showLogin();
 requestAnimationFrame(loop);
 </script>
 </body>
