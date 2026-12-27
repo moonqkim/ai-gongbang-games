@@ -21,11 +21,16 @@ select{max-width:190px;background:#fff3d6;font-size:16px}
 button:disabled{opacity:.35;cursor:default}:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #n{min-width:5.5em;text-align:center}
 @media(max-width:480px){button{padding:0 12px}#full{display:none}select{max-width:130px}#n{min-width:4.4em}}
+#zoom{display:none}#big{position:fixed;inset:0;z-index:9;background:#fdfcf8;overflow:auto;-webkit-overflow-scrolling:touch}#big[hidden]{display:none}
+#big img{display:block;width:180%}#close{position:fixed;z-index:10;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));box-shadow:0 2px 8px #0006}#close[hidden]{display:none}
+@media(max-width:480px),(max-height:499px){#zoom{display:block}#full{display:none}button{padding:0 12px}#stage{padding:4px 0}nav{gap:7px;padding:6px 6px 12px}#n{min-width:3.6em}select{max-width:92px;padding:0 6px}}
+@media(max-height:499px) and (orientation:landscape){body{flex-direction:row}nav{flex-direction:column;flex-wrap:nowrap;padding:8px 12px}#big img{width:100%}}
 @media(prefers-reduced-motion:reduce){#shift{transition:none}}
 </style></head><body>
 <div id="stage"><div id="shift"><div id="book"></div></div></div>
 <nav><button id="prev">이전</button><span id="n" aria-live="polite">표지</span><button id="next">다음</button>
-<select id="toc" aria-label="차례"><option value="0">표지</option><option value="1">등장인물 · 차례</option><option value="2">1화 시간과 온도</option><option value="10">2화 저울과 비율</option><option value="13">3화 사전발효</option><option value="16">4화 오토리즈</option><option value="19">5화 진반죽과 폴딩</option><option value="24">6화 1차발효와 가스</option><option value="28">7화 2차발효</option><option value="30">8화 짙은 갈색</option><option value="33">9화 빅빵!!!</option><option value="35">마지막 화 한계점</option><option value="38">사부의 비법 노트</option></select><button id="full">전체 화면</button></nav>
+<select id="toc" aria-label="차례"><option value="0">표지</option><option value="1">등장인물 · 차례</option><option value="2">1화 시간과 온도</option><option value="10">2화 저울과 비율</option><option value="13">3화 사전발효</option><option value="16">4화 오토리즈</option><option value="19">5화 진반죽과 폴딩</option><option value="24">6화 1차발효와 가스</option><option value="28">7화 2차발효</option><option value="30">8화 짙은 갈색</option><option value="33">9화 빅빵!!!</option><option value="35">마지막 화 한계점</option><option value="38">사부의 비법 노트</option></select><button id="zoom">크게</button><button id="full">전체 화면</button></nav>
+<div id="big" hidden><img alt=""></div><button id="close" hidden>닫기</button>
 <script src="page-flip.js"></script>
 <script>
 {
@@ -37,7 +42,7 @@ function build(){
   if(flip){at=flip.getCurrentPageIndex();flip.destroy()}
   const old=$('book');if(old)old.remove();
   const book=document.createElement('div');book.id='book';$('shift').append(book);
-  const s=$('stage'),w=s.clientWidth-20,h=s.clientHeight-20,two=w>=760;
+  const s=$('stage'),g=Math.min(innerWidth,innerHeight)<500?6:20,w=s.clientWidth-g,h=s.clientHeight-g,two=w>=760&&Math.min(innerWidth,innerHeight)>=500;
   const pw=Math.floor(Math.min(h/RATIO,two?w/2:w)),ph=Math.floor(pw*RATIO);
   book.style.width=(two?pw*2:pw)+'px';
   pages.forEach(([f,alt],i)=>{const d=document.createElement('div'),cv=i===0||i===last;
@@ -61,7 +66,9 @@ function show(i){
 $('prev').onclick=()=>flip.flipPrev('bottom');$('next').onclick=()=>flip.flipNext('bottom');
 $('toc').onchange=e=>{const t=+e.target.value;flip.turnToPage(t);show(flip.getCurrentPageIndex())};
 $('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();p?.catch?.(()=>{})};
-addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;
+const big=on=>{$('big').hidden=$('close').hidden=!on;if(on){const m=$('big').firstChild;m.src='pages/'+pages[at][0]+'.jpg';m.alt=pages[at][1];$('big').scrollTo(0,0);$('close').focus()}else $('zoom').focus()};
+$('zoom').onclick=()=>big(true);$('close').onclick=()=>big(false);
+addEventListener('keydown',e=>{if(!$('big').hidden){if(e.key==='Escape')big(false);return}if(e.target.tagName==='SELECT')return;
   if(e.key==='ArrowRight'||e.key==='PageDown')flip.flipNext('bottom');else if(e.key==='ArrowLeft'||e.key==='PageUp')flip.flipPrev('bottom');
   else if(e.key==='Home'){flip.turnToPage(0);show(0)}else if(e.key==='End'){flip.turnToPage(last);show(last)}});
 let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(build,200)});
