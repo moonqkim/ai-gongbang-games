@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>반죽왕 오성급</title>
+<meta name="claude:search" content="제빵 기술 8가지를 소년 요리 만화로 그린 40쪽짜리 만화책. 두 쪽을 펼쳐 놓고 모서리를 끌거나 눌러서 종이책처럼 넘겨 본다. 성격 급한 견습생 오성급이 기다리는 법을 배우는 개그 만화이며, 나무 작업대 위에 책이 놓인 화면이다.">
+<style>
+*{box-sizing:border-box}html,body{height:100%;overflow:hidden}
+body{margin:0;background:#6d3f22 repeating-linear-gradient(90deg,#0000 0 178px,#3a1c0b88 178px 181px);color:#fff3d6;font:700 16px/1.4 "Apple SD Gothic Neo","Noto Sans KR",sans-serif;display:flex;flex-direction:column;height:100dvh}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:14px 10px 6px;overflow:hidden}
+#shift{transition:transform .7s ease}
+#book{filter:drop-shadow(0 12px 16px #1d0c04aa)}
+.pg{background:#fdfcf8;overflow:hidden}
+.pg img{display:block;width:95%;margin:2.5% auto 0;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.pg.cv{background:#ffc800}.pg.cv img{width:100%;height:100%;margin:0;object-fit:cover}
+.pg i{position:absolute;bottom:.7%;font:700 13px/1 "Apple SD Gothic Neo",sans-serif;color:#222}
+.pg.l i{left:3%}.pg.r i{right:3%}
+.pg:not(.cv)::after{content:"";position:absolute;inset:0;pointer-events:none}
+.pg.l::after{background:linear-gradient(270deg,#0004,#0001 4%,#0000 10%)}.pg.r::after{background:linear-gradient(90deg,#0004,#0001 4%,#0000 10%)}
+nav{display:flex;justify-content:center;align-items:center;gap:10px;padding:6px 12px 12px;flex-wrap:wrap}
+button,select{min-height:44px;padding:0 18px;border:0;border-radius:4px;background:#ffc800;color:#2a1206;font:inherit;cursor:pointer}
+select{max-width:190px;background:#fff3d6;font-size:16px}
+button:disabled{opacity:.35;cursor:default}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#n{min-width:5.5em;text-align:center}
+@media(max-width:480px){button{padding:0 12px}#full{display:none}select{max-width:130px}#n{min-width:4.4em}}
+@media(prefers-reduced-motion:reduce){#shift{transition:none}}
+</style></head><body>
+<div id="stage"><div id="shift"><div id="book"></div></div></div>
+<nav><button id="prev">이전</button><span id="n" aria-live="polite">표지</span><button id="next">다음</button>
+<select id="toc" aria-label="차례"><option value="0">표지</option><option value="1">등장인물 · 차례</option><option value="2">1화 시간과 온도</option><option value="10">2화 저울과 비율</option><option value="13">3화 사전발효</option><option value="16">4화 오토리즈</option><option value="19">5화 진반죽과 폴딩</option><option value="24">6화 1차발효와 가스</option><option value="28">7화 2차발효</option><option value="30">8화 짙은 갈색</option><option value="33">9화 빅빵!!!</option><option value="35">마지막 화 한계점</option><option value="38">사부의 비법 노트</option></select><button id="full">전체 화면</button></nav>
+<script src="page-flip.js"></script>
+<script>
+{
+const pages=[["00", "표지. 반죽왕 오성급"], ["01", "등장인물과 차례"], ["02", "이른 아침, 어느 작은 빵집 / 한 시간 만에 완성! 난 천재야!! / 따… 딱딱해?! / 네 빵에는 재료 두 가지가 빠졌다!! / 두, 두 가지나 빠졌다고요?!"], ["03", "좋은 빵에 가장 중요한 재료는 비싼 밀가루가 아니다. 충분한 시간이지 / 그럼 저는 언제 먹어요?! / 1~2시간짜리 빵 가스로만 부풀렸다. 모양은 빵, 맛은 심심 / 오래 기다린 빵 부푸는 동안 풍미와 산미가 생긴다 / 7시간이 걸려도 손이 가는 건 잠깐이다. 나머지는 반죽이 알아서 일하지 / 베이커의 첫 번째 도구, 그 이름은 인내"], ["04", "시간과 온도. 눈에 안 보여도 둘 다 빵의 재료다! / 기술 1 시간과 온도는 시소. 한쪽이 늘면 한쪽은 준다 / 따뜻한 반죽 빨리 부푼다 → 이스트는 적게 / 차가운 반죽 천천히 부푼다 → 이스트는 더 많이 / 섞은 뒤 온도를 꼭 잰다 목표 24~27℃ / 26℃ / 온도를 알면 기다릴 시간이 보인다!!"], ["05", "반죽 속 세계 밀가루의 당을 먹고 사는 작은 생물, 이스트가 산다 / ① 산소가 있을 때 숨 쉬며 식구 수를 늘린다 / ② 산소가 떨어지면 당을 먹고 발효를 시작한다 / 꺼억~! 우리가 뱉은 가스가 빵을 부풀린다! / 이산화탄소는 빵을 부풀리고, 알코올은 향의 재료가 된다"], ["06", "이스트만 일하는 줄 알았나?! 우린 박테리아!! / 밀가루에 원래 살던 박테리아. 산을 만들어 풍미를 쌓는다 / 오호… 밀 향에 새콤함까지. 이 합주는 시간이 있어야 들린다 / 너무 짧으면 맛이 밋밋하다 / 딱 좋을 때 발효의 최적점 / 너무 길면 술내와 신맛만"], ["07", "반죽 온도는 운이 아니야. 네 가지가 정하는 거야 / 반죽 온도를 정하는 넷 물 온도 · 밀가루 온도 · 실내 온도 · 오토리즈 시간 / 가장 바꾸기 쉬운 건 물! 더운물과 찬물을 섞어 맞춘다 / 21℃ 부엌에서 35℃ 물을 쓰면 30분 뒤 반죽은 약 26℃ / 물이 46℃쯤이면 이스트가 죽는다! / 멈춰! 이스트를 삶을 셈이야?!"], ["08", "사부의 옛이야기 「2℃의 차이」 / 건포도 피칸 빵… 나쁘진 않은데, 그냥 평범하군 / 발효를 더 길게 하자니 가게 일정이 다 꼬입니다! 르뱅 양? 시간? 아니면… / 물을 딱 2℃만 더 따뜻하게! / 반죽 온도 24℃ → 26℃ / 26℃ / 새콤함이 입안을 맴돈다아!! / 다른 건 그대로. 바꾼 건 2℃뿐"], ["09", "따뜻한 길 27℃에서 3시간 / 차가운 길 9℃에서 12시간 / 발효를 늘리려면 이스트를 줄이거나, 반죽을 차갑게 둔다 / 반죽아… 우리 같이 천천히 맛있어지자… / 27℃ 부엌 벌써 다 부풀었다 / 21℃ 부엌 아직 멀었다 / 시간은 참고! 시계 말고 반죽을 봐"], ["10", "컵으로 재다니! 저울을 모욕하지 마!! / 같은 2컵인데 무게가 다르다?! 눌러 담느냐, 체 치느냐의 차이 / 난 정량아. 밀가루를 100%로 두면 나머지는 전부 비율이 돼 / 밀가루 100% / 물 70% / 소금 2% / 이스트 2% / 밀가루 1000g이면 물은 700g. 이것이 베이커스 퍼센티지!"], ["11", "문제! 밀가루 1500g의 소금 2%는? / 사, 삼… 30그램! / 그럼 2¾컵의 70%는?! 몰라아아!! / 그러니까 무게로 재. 저울 하나면 그 고민이 사라져 / 30g / 르뱅은 떠 옮기는 새 가스가 빠져 부피로는 못 믿는다 / 예외 1~2g짜리 이스트는 계량스푼이 더 정확할 때도 있다 / 숨도 쉬지 마…"], ["12", "똑같아 보이는 두 빵. 레시피도 비슷하지 / 둘 다 저녁에 섞어서 아침에 굽네? 뭐가 달라? / 유명한 무반죽 빵 이스트 3배 물은 더 차갑게 / 사부의 빵 이스트 ⅓ · 물 3% 더 물 온도 16℃ 더 높게 / 게다가 1시간 30분 동안 폴딩 2번으로 힘을 준다 / 이스트가 적으면 따뜻하게! 또 시소다!!"], ["13", "본반죽 6~12시간 전에 일부를 미리 발효시킨다. 이것이 기술 2, 사전발효! / 버터와 견과류의 고소한 향… 프랑스 빵의 자존심, 풀리시라오 / 구수한 흙내음의 사나이! 이탈리아에서 온 비가다!! / 풀리시 밀가루와 물이 같은 무게. 묽다 / 비가 물이 밀가루의 60~70%. 되직하다 / 싸우지 말고 발효나 해!! / 둘 다 이스트는 아주 조금만 쓴다"], ["14", "제1회 풀리시 선발 대회! 1등은 누구냐?! / 사전발효도 최소 4시간은 기다려야 한다 / 덜 됨 맛도 부피도 작다 / 우승! 기포가 톡톡 터지는 순간 / 지나침 꺼지고 술내가 난다 / 으악 술 냄새!! / 빵 속살에 윤기가 돌면 발효가 잘된 증거지"], ["15", "르뱅 밀가루와 물, 공기 속 효모만으로 키운 반죽. 수천 년 동안 이것으로 빵을 부풀렸다 / 피자 5판 반죽에 필요한 이스트는 ⅛작은술도 안 된다 / 그런데 하룻밤이 지나면… 셀 수 없이 불어난다! / 여름 밤이 덥다 이스트를 줄인다 / 겨울 밤이 춥다 이스트를 늘린다 / 작다고 무시해서 죄송합니다!!"], ["16", "지금 당장 팍팍 치댄다!! / 멈춰라. 반죽도 쉬어야 한다 / 기술 3 오토리즈 밀가루와 물만! 소금 · 이스트는 대기 / 20~30분 쉬는 동안 효소가 일해 글루텐 그물이 생긴다 / …… / 안 치댔는데 쭈욱 늘어나!!"], ["17", "프랑스 빵 맛이 무너지던 시절 / 맛을 되찾으려 한 레이몽 칼벨 교수 / 빨리 많이 만들려고 너무 오래 섞은 반죽 / 빵이 산화해서 맛이 다 날아갔잖아?! / 먼저 쉬게 하라. 그러면 오래 섞지 않아도 된다 / 1970년대, 그가 붙인 이름이 오토리즈"], ["18", "바게트 수백 개! 늘려도 늘려도 도로 줄어든다 으악!! / 탄성 당기면 도로 돌아간다 / 신장성 당긴 대로 늘어난다 / 오토리즈를 하면 잘 늘어나는 힘이 커진다. 둘의 균형이 중요해! / 헉… 꿈이었나? 바게트는…? / 20분 됐어. 일어나"], ["19", "오늘의 반죽은 수분율 80%. 밀가루 100에 물 80이다 / 팬케이크 반죽이잖아!! / 망했다! 버려! 아니면 밀가루를 더 부어!! / 멈춰라!! 그 반죽은 정상이다!"], ["20", "으아악! 반죽이 날 먹는다!! / 손에 물을 묻혀라. 진반죽은 적이 아니다 / 기술 4 진반죽 가루 100에 물 75~80 / 오의, 폴딩! 끊어지기 직전까지 당겨 위로 덮어 접는다 / 1~2시간 동안 3~4번 접으면 퍼지던 반죽에 힘이 생긴다 / 퍼져 있던 녀석이 일어섰다!!"], ["21", "된반죽 모양을 잘 버틴다 / 진반죽 옆으로 퍼진다 / 된반죽 빵의 속 구멍이 촘촘하고 빽빽하다 / 진반죽 빵의 속 구멍이 크고 가볍다 / 울지 마라. 넌 가스를 더 많이 만드는 녀석이다 / 모자란 건 버티는 힘뿐. 힘은 접어서 길러 준다!"], ["22", "사부님! 폴딩은 언제 하는 겁니까?! / 첫 번은 섞고 10분 뒤. 다음은 반죽이 풀어졌을 때다 / ① 접는다 / 힘 빠져 퍼짐 / ② 또 접는다 / 3~4번이면 끝 / 그럼 백 번 접으면 백 배 세지겠네!! / 삑-! 과해도 안 돼. 상태를 보고 한 번씩만! / 나누기 1시간 전엔 마지막 폴딩을 끝낸다. 이제 가스를 모을 시간"], ["23", "물은 다 똑같이 마시는 거 아니었나? / 통밀 물을 많이 마신다 수분율 82%는 되어야 진반죽 / 프랑스 밀가루 조금만 마신다 물을 약 5% 줄인다 / 똑같이 80% 넣었는데 왜 넌 홍수야?! / 가루가 바뀌면 물도 바꿔야지. 조금씩 더하고 빼면서 찾아 / 숫자보다 손끝의 느낌"], ["24", "부풀어라… 부풀어라… 지금 당장…!! / 1시간 뒤 / 3시간 뒤 / 5시간 뒤 / 손 떼! 아직 레시피만큼 안 부풀었어! / 서두르면 맛을 잃는다. 2배, 때로는 3배가 될 때까지 기다려라! / 기술 5 1차발효를 충분히 한다"], ["25", "가스를 빼 주마! 반죽 펀치!! / 안 돼요! 우리가 바로 풍미라고요!! / 펀치는 없다. 다섯 시간 모은 가스를 1초 만에 버릴 셈이냐 / 헉! 때리는 거 아니었어요?! / 기술 6  반죽을 조심스럽게 다룬다. 폴딩부터 굽기까지 쭉!"], ["26", "이건 폭탄이다… 건드리면 터지는 가스 폭탄… / ① 통 가장자리와 손에 덧가루를 뿌린다 / ② 손을 바닥까지 넣어 밑에서부터 떼어 낸다 / ③ 밑을 받쳐 들고 작업대로 옮긴다 / ④ 덧가루 선을 따라 칼로 자른다 / 귀찮아! 손으로 뜯으면 되지! / 뜯으면 글루텐 그물도 같이 찢어진다"], ["27", "발효바구니 반죽을 넣기 전 표면에 덧가루를 넉넉히 뿌린다 / 안 떨어져!! 덧가루 깜빡했다!! / 뿌려 두면 이렇게 스르르 빠져나오지 / 반죽을 들 때는 어디로 드느냐가 중요하다 / 손끝으로 집으면 힘이 한곳에 몰린다 / 손날로 받치면 힘이 고루 퍼진다"], ["28", "오후 섞고 접는다 실온에서 5시간쯤 1차발효 / 저녁 모양을 잡아 바구니에 담는다 / 밤 마르지 않게 싸서 바로 냉장고로 / 자는 동안 반죽은 천천히 맛을 쌓는다 / 좋은 아침! 실온에 안 꺼내 두고 바로 굽는다! / 주의! 차갑게 두는 건 1차나 2차 중 한 번만. 둘 다 하면 안 된다"], ["29", "기술 7 2차발효의 최적점은… 손가락이 안다! / 바로 튀어나옴 아직 멀었다 / 천천히 올라옴 지금 굽는다! / 푹 주저앉음 지나쳤다 / 보통 이스트 빵 알맞은 때가 10~15분 만에 지나가기도 한다 / 르뱅 빵 훨씬 느긋하다 / 천천히 와~"], ["30", "불타올라라! 나의 더치오븐!! / 246℃, 뚜껑 닫고 30분 갇힌 김이 빵을 부풀린다 / 뚜껑 열고 20분쯤 더 이제 껍질을 굽는다 / 아직이다! 더 짙게!! / 기술 8 짙은 밤색이 될 때까지 굽는다"], ["31", "246℃라고 써 놓고 실제론 몇 도야? 바른대로 말해! / 사, 사실은… 눈금이랑 다를 때가 많습니다… / 너무 뜨거우면 속이 익기 전에 껍질부터 탄다 / 너무 낮으면 껍질이 두껍고 딱딱해진다 / 바닥은 더 뜨겁다 가운데 칸에서! / 온도계 하나면 돼. 빵이 30분 만에 다 되면 높고, 1시간 걸리면 낮은 거야"], ["32", "노릇함에서 멈추지 마라. 갈색을 지나 짙은 밤색까지! / 탄다! 탄다고요 사부님!! / 타는 게 아니다. 고기를 구울 때 나는 그 향, 마이야르 반응이다! / 껍질에서 태어난 구수한 향은… / 속살까지 스며든다"], ["33", "나는 심사위원 백미각. 시시한 빵이면 간판을 내리시오 / 얇고 바삭한 껍질이 부서지는 순간… / 빅빵!!! / 껍질의 구수함이 속살까지 팽창한다! 내 입속에서 지금 우주가 태어났소!!"], ["34", "빵 한 입에 우주까지 다녀왔나 본데 / 빅뱅이라 '빅빵'… 말장난이었어 / 이제 기다릴 줄 아는구나, 오성급 / 26℃에 5시간… 다 적고 다음엔 더 맛있게 / 오래 두면 좋죠?! 사흘째!! / 너무 두면 무너진다… 그게 한계점이다 / 충분히, 하지만 지나치지 않게!"], ["35", "그럼 도대체 얼마나 둬야 했던 거예요… / 나도 모른다. 그래서 매일 조금씩 찾는다 / 무너지기 바로 전 그곳이 제일 맛있다 / 한 걸음만 더 가면… 끝 / 「모르겠군. 내일 또 해 보자」 그 말을 수없이 되풀이했다 / 저도 찾겠어요! 제 빵의 한계점!!"], ["36", "빵이 망하면 울지 말고 수사를 한다! / 좋아. 용의자는 여섯이야 / 반죽 온도 섞은 뒤 몇 도? 목표와 맞았나? / 발효 시간 너무 길거나 짧지 않았나? / 폴딩 횟수는 충분? 힘이 있었나? / 굽기 오븐 온도와 굽는 시간은? / 계량 소금 · 이스트를 정확히 쟀나? / 밀가루 · 날씨 새 가루였나? 부엌이 더웠나? / 범인은 72시간! 바로 너! / 제, 제가… 너무 길었습니다"], ["37", "그리고 어느 날 아침. 오성급은 더 이상 서두르지 않았다 / 천천히 해. 기다릴게 / 재료는 똑같은데 왜 이렇게 맛있지?! / 재료 하나가 더 들어갔으니까. 끝"], ["38", "시간과 온도도 재료다: 섞은 뒤 반죽 온도는 24~27℃. 재서 적어 둔다 / 사전발효를 쓴다: 6~12시간 전에 풀리시나 비가를 미리 만든다 / 오토리즈로 쉬게 한다: 밀가루와 물만 섞고 20~30분. 소금 · 이스트는 그다음 / 진반죽을 접는다: 손에 물을 묻히고, 1~2시간 동안 3~4번 폴딩 / 1차발효를 충분히: 레시피가 말한 2배, 3배까지 서두르지 않는다 / 반죽을 조심스럽게: 펀치 금지. 덧가루를 뿌리고 가스를 지킨다 / 2차발효의 최적점: 찌른 자국이 천천히 올라오면 굽는다 / 짙은 밤색으로 굽는다: 246℃ 더치오븐, 닫고 30분 + 열고 20분쯤"], ["39", "뒤표지. 서두르면 돌덩이, 기다리면 우주."]];
+const $=i=>document.getElementById(i),last=pages.length-1,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const RATIO=1.505;let flip,at=0;
+try{at=Math.min(last,Math.max(0,+localStorage.getItem('dough-page')||0))}catch(e){}
+function build(){
+  if(flip){at=flip.getCurrentPageIndex();flip.destroy()}
+  const old=$('book');if(old)old.remove();
+  const book=document.createElement('div');book.id='book';$('shift').append(book);
+  const s=$('stage'),w=s.clientWidth-20,h=s.clientHeight-20,two=w>=760;
+  const pw=Math.floor(Math.min(h/RATIO,two?w/2:w)),ph=Math.floor(pw*RATIO);
+  book.style.width=(two?pw*2:pw)+'px';
+  pages.forEach(([f,alt],i)=>{const d=document.createElement('div'),cv=i===0||i===last;
+    d.className='pg '+(cv?'cv':i%2?'l':'r');if(cv)d.dataset.density='hard';
+    const m=new Image();m.src='pages/'+f+'.jpg';m.alt=alt;m.draggable=false;d.append(m);
+    if(!cv){const k=document.createElement('i');k.textContent=i;d.append(k)}book.append(d)});
+  flip=new St.PageFlip(book,{width:pw,height:ph,size:'fixed',usePortrait:!two,showCover:true,flippingTime:calm?1:850,maxShadowOpacity:.45,mobileScrollSupport:false,startPage:at,swipeDistance:20});
+  flip.loadFromHTML(book.querySelectorAll('.pg'));
+  flip.on('flip',e=>show(e.data));
+  flip.on('changeState',e=>{if(e.data==='flipping'||e.data==='user_fold')$('shift').style.transform=''; else if(e.data==='read')show(flip.getCurrentPageIndex())});
+  show(at);
+}
+function show(i){
+  at=i;const two=flip.getOrientation()==='landscape';
+  $('shift').style.transform=!two?'':i===0?'translateX(-25%)':i===last?'translateX(25%)':'';
+  $('n').textContent=i===0?'표지':i>=last?'뒤표지':two?(i%2?i:i-1)+'–'+(i%2?i+1:i)+' / '+(last-1):i+' / '+(last-1);
+  $('prev').disabled=i===0;$('next').disabled=i>=last;
+  let v=0;for(const o of $('toc').options)if(+o.value<=(two&&i%2?i+1:i))v=o.value;$('toc').value=v;
+  try{localStorage.setItem('dough-page',i)}catch(e){}
+}
+$('prev').onclick=()=>flip.flipPrev('bottom');$('next').onclick=()=>flip.flipNext('bottom');
+$('toc').onchange=e=>{const t=+e.target.value;flip.turnToPage(t);show(flip.getCurrentPageIndex())};
+$('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();p?.catch?.(()=>{})};
+addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;
+  if(e.key==='ArrowRight'||e.key==='PageDown')flip.flipNext('bottom');else if(e.key==='ArrowLeft'||e.key==='PageUp')flip.flipPrev('bottom');
+  else if(e.key==='Home'){flip.turnToPage(0);show(0)}else if(e.key==='End'){flip.turnToPage(last);show(last)}});
+let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(build,200)});
+build();
+}
+</script></body></html>
